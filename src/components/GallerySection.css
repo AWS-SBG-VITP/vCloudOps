@@ -1,5 +1,6 @@
 .gallery-section {
   isolation: isolate;
+  padding-bottom: clamp(4rem, 8vw, 8rem);
 }
 
 .gallery-carousel-shell {
@@ -83,9 +84,10 @@
 }
 
 .gallery-carousel .circular-carousel__caption {
-  bottom: 13px;
+  bottom: -165px;
   gap: 5px;
-  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.9);
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.95), 0 0 24px rgba(7, 19, 41, 0.9);
+  z-index: 25;
 }
 
 .gallery-carousel .circular-carousel__title {
@@ -109,13 +111,15 @@
 }
 
 .gallery-carousel-footer {
+  position: relative;
+  z-index: 25;
   display: grid;
   grid-template-columns: 40px minmax(0, auto) 40px;
   align-items: center;
   justify-content: center;
   gap: 14px;
   width: min(760px, 100%);
-  margin: 8px auto 0;
+  margin: 195px auto 0;
 }
 
 .gallery-rotate {
@@ -244,9 +248,18 @@
     height: 390px !important;
   }
 
+  .gallery-rocket-center {
+    width: clamp(230px, 62vw, 300px);
+  }
+
+  .gallery-carousel .circular-carousel__caption {
+    bottom: -130px;
+  }
+
   .gallery-carousel-footer {
     grid-template-columns: 36px minmax(0, 1fr) 36px;
     gap: 8px;
+    margin: 160px auto 0;
   }
 
   .gallery-rotate {

@@ -1,7 +1,7 @@
 import { useRef } from 'react'
 import { gsap } from 'gsap'
 import { useGSAP } from '@gsap/react'
-import { ArrowUpRight } from '@phosphor-icons/react'
+import { ArrowUpRight, ArrowRight } from '@phosphor-icons/react'
 import ScrollCue from './ScrollCue'
 import ParticleText from './ParticleText'
 import { scrollToTarget } from '../utils/smoothScroll'
@@ -13,6 +13,181 @@ const STATS = [
   { num: 6, suffix: '+', label: 'Live Deployments' },
   { num: 100, suffix: '%', label: 'Student-Driven' },
 ]
+
+function HeroStatCard({ stat, counterRef }) {
+  const cardRef = useRef(null)
+
+  const handleMouseMove = (e) => {
+    const card = cardRef.current
+    if (!card) return
+    const rect = card.getBoundingClientRect()
+    const x = e.clientX - rect.left
+    const y = e.clientY - rect.top
+    const centerX = rect.width / 2
+    const centerY = rect.height / 2
+    const rotateX = ((y - centerY) / centerY) * -7
+    const rotateY = ((x - centerX) / centerX) * 7
+
+    card.style.setProperty('--mouse-x', `${x}px`)
+    card.style.setProperty('--mouse-y', `${y}px`)
+    card.style.transform = `perspective(700px) rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg) translateZ(8px)`
+  }
+
+  const handleMouseLeave = () => {
+    const card = cardRef.current
+    if (!card) return
+    card.style.setProperty('--mouse-x', '50%')
+    card.style.setProperty('--mouse-y', '50%')
+    card.style.transform = 'perspective(700px) rotateX(0deg) rotateY(0deg) translateZ(0px)'
+  }
+
+  return (
+    <div
+      className="hero-stat-card group relative p-[1px] rounded-2xl bg-white/10 border border-white/10 backdrop-blur-md transition-[border-color,box-shadow,transform] duration-300 hover:border-sky-400/60 hover:shadow-[0_12px_28px_rgba(56,189,248,0.22),0_0_20px_rgba(56,189,248,0.18)] will-change-transform"
+      style={{ transformStyle: 'preserve-3d' }}
+    >
+      {/* Interactive Border Spotlight Glow */}
+      <div
+        className="pointer-events-none absolute -inset-[1px] rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-300"
+        style={{
+          background: 'radial-gradient(220px circle at var(--mouse-x, 50%) var(--mouse-y, 50%), rgba(56, 189, 248, 0.45), transparent 70%)',
+        }}
+      />
+
+      {/* Main Interactive Black Box Surface */}
+      <div
+        ref={cardRef}
+        onMouseMove={handleMouseMove}
+        onMouseLeave={handleMouseLeave}
+        className="relative flex flex-col items-center justify-center gap-0.5 sm:gap-1 py-3.5 sm:py-4 px-2.5 sm:px-3 rounded-[calc(1rem-1px)] overflow-hidden transition-transform duration-200 ease-out cursor-default select-none"
+        style={{
+          background: `
+            radial-gradient(240px circle at var(--mouse-x, 50%) var(--mouse-y, 50%), rgba(56, 189, 248, 0.18), transparent 70%),
+            radial-gradient(140px circle at var(--mouse-x, 50%) var(--mouse-y, 50%), rgba(99, 102, 241, 0.14), transparent 60%),
+            linear-gradient(145deg, rgba(10, 18, 38, 0.94) 0%, rgba(3, 7, 18, 0.98) 50%, rgba(5, 12, 26, 0.95) 100%)
+          `,
+          boxShadow: 'inset 0 1px 1px rgba(255, 255, 255, 0.14), inset 0 0 16px rgba(56, 189, 248, 0.04), 0 4px 20px rgba(0, 0, 0, 0.6)',
+          transformStyle: 'preserve-3d',
+        }}
+      >
+        {/* Subtle Cyber Grid Dots Texture that illuminates on hover */}
+        <div
+          className="pointer-events-none absolute inset-0 opacity-[0.08] group-hover:opacity-[0.24] transition-opacity duration-300"
+          style={{
+            backgroundImage: 'radial-gradient(rgba(56, 189, 248, 0.8) 1px, transparent 1px)',
+            backgroundSize: '12px 12px',
+          }}
+        />
+
+        {/* Top Specular Edge Glow Light */}
+        <div className="pointer-events-none absolute inset-x-3 top-0 h-[1px] bg-gradient-to-r from-transparent via-sky-400/60 to-transparent opacity-60 group-hover:opacity-100 group-hover:via-sky-300 transition-opacity duration-300" />
+
+        {/* Soft Ambient Corner Glow Accents */}
+        <div className="pointer-events-none absolute -top-8 -right-8 w-16 h-16 rounded-full bg-sky-500/15 blur-lg group-hover:bg-sky-400/30 transition-all duration-300" />
+        <div className="pointer-events-none absolute -bottom-8 -left-8 w-16 h-16 rounded-full bg-indigo-500/15 blur-lg group-hover:bg-indigo-400/25 transition-all duration-300" />
+
+        {/* Counter Number */}
+        <span
+          ref={counterRef}
+          className="relative z-10 text-2xl sm:text-2xl md:text-3xl font-black tracking-tight text-white font-mono tabular-nums transition-all duration-300 group-hover:text-transparent group-hover:bg-clip-text group-hover:bg-gradient-to-r group-hover:from-white group-hover:via-sky-100 group-hover:to-sky-300 group-hover:drop-shadow-[0_0_14px_rgba(56,189,248,0.55)]"
+        >
+          0{stat.suffix}
+        </span>
+
+        {/* Label */}
+        <span className="relative z-10 text-[10px] sm:text-xs tracking-wider uppercase font-bold text-slate-300 text-center transition-colors duration-300 group-hover:text-sky-200">
+          {stat.label}
+        </span>
+      </div>
+    </div>
+  )
+}
+
+function AboutClubButton({ onNav }) {
+  const btnRef = useRef(null)
+
+  const handleMouseMove = (e) => {
+    const btn = btnRef.current
+    if (!btn) return
+    const rect = btn.getBoundingClientRect()
+    const x = e.clientX - rect.left
+    const y = e.clientY - rect.top
+    btn.style.setProperty('--btn-x', `${x}px`)
+    btn.style.setProperty('--btn-y', `${y}px`)
+  }
+
+  const handleMouseLeave = () => {
+    const btn = btnRef.current
+    if (!btn) return
+    btn.style.setProperty('--btn-x', '50%')
+    btn.style.setProperty('--btn-y', '50%')
+  }
+
+  return (
+    <a
+      ref={btnRef}
+      href="#about"
+      onClick={onNav}
+      onMouseMove={handleMouseMove}
+      onMouseLeave={handleMouseLeave}
+      className="hero-cta hero-cta-secondary group relative w-full sm:w-auto max-w-[270px] sm:max-w-none inline-flex items-center justify-center p-[1px] rounded-full transition-[box-shadow,transform] duration-300 hover:scale-[1.03] active:scale-[0.98] select-none hover:shadow-[0_8px_24px_rgba(56,189,248,0.25),0_0_20px_rgba(56,189,248,0.15)] will-change-transform"
+      style={{
+        background: 'linear-gradient(135deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.05) 50%, rgba(56, 189, 248, 0.2) 100%)',
+      }}
+    >
+      {/* Interactive Border Spotlight Glow */}
+      <div
+        className="pointer-events-none absolute -inset-[1px] rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-300"
+        style={{
+          background: 'radial-gradient(130px circle at var(--btn-x, 50%) var(--btn-y, 50%), rgba(56, 189, 248, 0.65), rgba(99, 102, 241, 0.35) 45%, transparent 70%)',
+        }}
+      />
+
+      {/* Ambient Radial Halo Glow */}
+      <div
+        className="pointer-events-none absolute -inset-1 rounded-full opacity-0 group-hover:opacity-75 blur-md transition-opacity duration-300"
+        style={{
+          background: 'radial-gradient(140px circle at var(--btn-x, 50%) var(--btn-y, 50%), rgba(56, 189, 248, 0.35), transparent 70%)',
+        }}
+      />
+
+      {/* Main Obsidian Glass Button Surface */}
+      <div
+        className="relative z-10 w-full sm:w-auto inline-flex items-center justify-between sm:justify-center gap-3 pl-5 pr-2 py-2 rounded-full overflow-hidden transition-colors duration-300"
+        style={{
+          background: `
+            radial-gradient(150px circle at var(--btn-x, 50%) var(--btn-y, 50%), rgba(56, 189, 248, 0.22), transparent 70%),
+            radial-gradient(90px circle at var(--btn-x, 50%) var(--btn-y, 50%), rgba(99, 102, 241, 0.16), transparent 60%),
+            linear-gradient(145deg, rgba(8, 17, 36, 0.94) 0%, rgba(3, 7, 18, 0.98) 55%, rgba(6, 13, 29, 0.96) 100%)
+          `,
+          boxShadow: 'inset 0 1px 1px rgba(255, 255, 255, 0.15), inset 0 0 12px rgba(56, 189, 248, 0.05)',
+        }}
+      >
+        {/* Subtle Cyber Grid Dots Texture */}
+        <div
+          className="pointer-events-none absolute inset-0 opacity-[0.08] group-hover:opacity-[0.25] transition-opacity duration-300"
+          style={{
+            backgroundImage: 'radial-gradient(rgba(56, 189, 248, 0.8) 1px, transparent 1px)',
+            backgroundSize: '10px 10px',
+          }}
+        />
+
+        {/* Top Specular Edge Glow Light */}
+        <div className="pointer-events-none absolute inset-x-4 top-0 h-[1px] bg-gradient-to-r from-transparent via-sky-400/60 to-transparent opacity-50 group-hover:opacity-100 group-hover:via-sky-300 transition-opacity duration-300" />
+
+        {/* Button Text */}
+        <span className="relative z-10 font-semibold text-xs sm:text-sm md:text-base text-slate-100 transition-all duration-300 group-hover:text-transparent group-hover:bg-clip-text group-hover:bg-gradient-to-r group-hover:from-white group-hover:via-sky-100 group-hover:to-sky-300 group-hover:drop-shadow-[0_0_12px_rgba(56,189,248,0.55)]">
+          About the Club
+        </span>
+
+        {/* Circular Icon Badge */}
+        <div className="relative z-10 w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-white/[0.08] border border-white/10 flex items-center justify-center transition-all duration-300 group-hover:border-sky-400/60 group-hover:bg-sky-400/20 group-hover:translate-x-0.5 group-hover:shadow-[0_0_12px_rgba(56,189,248,0.35)]">
+          <ArrowRight weight="bold" className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-slate-300 group-hover:text-sky-300 transition-colors duration-300" />
+        </div>
+      </div>
+    </a>
+  )
+}
 
 export default function Hero() {
   const containerRef = useRef(null)
@@ -263,36 +438,18 @@ export default function Hero() {
         </a>
 
         {/* Secondary CTA */}
-        <a
-          href="#about"
-          onClick={(e) => handleNav(e, '#about')}
-          className="hero-cta hero-cta-secondary group w-full sm:w-auto max-w-[270px] sm:max-w-none inline-flex items-center justify-center p-0.5 rounded-full bg-white/10 hover:bg-white/20 transition-[background-color,transform] duration-300 hover:scale-[1.02] active:scale-[0.98]"
-        >
-          <div className="w-full sm:w-auto inline-flex items-center justify-center px-5 sm:px-6 py-2 sm:py-2.5 rounded-full bg-[#050B18]/80 text-white font-semibold text-xs sm:text-sm md:text-base border border-white/10 shadow-[inset_0_1px_1px_rgba(255,255,255,0.1)] group-hover:border-sky-400/40 group-hover:bg-[#071126] transition-all">
-            About the Club
-          </div>
-        </a>
+        <AboutClubButton onNav={(e) => handleNav(e, '#about')} />
       </div>
 
       {/* Responsive Stats Grid */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-2.5 sm:gap-3.5 md:gap-4 w-full max-w-3xl px-3 sm:px-2 mb-4 sm:mb-6">
-        {STATS.map(({ suffix, label }, index) => (
-          <div
-            key={label}
-            className="hero-stat-card p-1 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-md contain-paint transition-[border-color,box-shadow,transform] duration-300 hover:border-sky-400/40 hover:-translate-y-0.5 hover:shadow-[0_8px_20px_rgba(56,189,248,0.12)] will-change-transform"
-          >
-            <div className="flex flex-col items-center justify-center gap-0.5 sm:gap-1 py-3 sm:py-4 px-2 sm:px-3 rounded-[calc(1rem-2px)] bg-[#050505]/80 shadow-[inset_0_1px_1px_rgba(255,255,255,0.1)]">
-              <span
-                ref={(el) => (counterRefs.current[index] = el)}
-                className="text-2xl sm:text-2xl md:text-3xl font-black tracking-tight text-white drop-shadow-[0_2px_10px_rgba(255,255,255,0.18)] font-mono tabular-nums"
-              >
-                0{suffix}
-              </span>
-              <span className="text-[10px] sm:text-xs tracking-wider uppercase font-bold text-slate-300 text-center">
-                {label}
-              </span>
-            </div>
-          </div>
+        {STATS.map((stat, index) => (
+          <HeroStatCard
+            key={stat.label}
+            stat={stat}
+            index={index}
+            counterRef={(el) => (counterRefs.current[index] = el)}
+          />
         ))}
       </div>
 
