@@ -869,7 +869,14 @@ const CircularCarousel = forwardRef(function CircularCarousel({
       >
         <div
           className="circular-carousel__frame"
-          style={{ height: axis === 'x' ? size : cardH, borderRadius: frameRadius }}
+          style={{
+            height: axis === 'x' ? size : cardH,
+            borderRadius: frameRadius,
+            borderTop: '1px solid rgba(56, 189, 248, 0.4)',
+            borderBottom: '1px solid rgba(56, 189, 248, 0.4)',
+            borderLeft: first ? '1px solid rgba(56, 189, 248, 0.4)' : 'none',
+            borderRight: last ? '1px solid rgba(56, 189, 248, 0.4)' : 'none',
+          }}
         >
           <img
             className="circular-carousel__photo"
