@@ -1,7 +1,7 @@
-const WHEEL_RESET_GAP_MS = 60
-const WHEEL_DISTANCE_FIRST = 10
-const WHEEL_DISTANCE_REPEAT = 22
-const WHEEL_REPEAT_INTERVAL_MS = 140
+const WHEEL_RESET_GAP_MS = 120
+const WHEEL_DISTANCE_FIRST = 40
+const WHEEL_DISTANCE_REPEAT = 65
+const WHEEL_REPEAT_INTERVAL_MS = 400
 
 export function wheelGestureDirection(state, deltaY, now, deltaX = 0) {
   const newGesture = now - state.lastAt >= WHEEL_RESET_GAP_MS

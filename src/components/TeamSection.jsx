@@ -62,10 +62,10 @@ const TEAMS = [
   { id: 'cybersecurity', label: 'Cybersecurity', color: '#ff5e5e', logo: '/team-logos/cybersecurity.webp', members: MEMBERS.filter((member) => member.domain === 'Cybersecurity') },
 ]
 
-const AUTO_OPEN_DELAY = 300
-const CARD_TRANSITION_MS = 220
-const CLOSE_TRANSITION_MS = 180
-const DOMAIN_TRANSITION_MS = 200
+const AUTO_OPEN_DELAY = 600
+const CARD_TRANSITION_MS = 480
+const CLOSE_TRANSITION_MS = 340
+const DOMAIN_TRANSITION_MS = 500
 const PIN_EDGE_INSET = 32
 const DOMAIN_BOX_WIDTH = 260
 const DOMAIN_GAP = 52
@@ -320,7 +320,7 @@ function MemberView({ team, activeIndex, setActiveIndex, onClose, reduced, opene
       const delta = touchGestureDelta(touchGestureRef.current, event.changedTouches)
       const axis = touchGestureRef.current?.axis
       touchGestureRef.current = null
-      if (!delta || !axis || closingRef.current || Math.abs(delta[axis]) < 20) return
+      if (!delta || !axis || closingRef.current || Math.abs(delta[axis]) < 36) return
       const direction = Math.sign(delta[axis])
       if (gestureLock.current) {
         if (entranceDoneRef.current) pendingGestureRef.current = direction
@@ -657,7 +657,7 @@ export default function TeamSection() {
       const delta = touchGestureDelta(touchGestureRef.current, event.changedTouches)
       const axis = touchGestureRef.current?.axis
       touchGestureRef.current = null
-      if (delta && axis && (axis === 'x' || pinActiveRef.current) && Math.abs(delta[axis]) >= 25) step(Math.sign(delta[axis]), true)
+      if (delta && axis && (axis === 'x' || pinActiveRef.current) && Math.abs(delta[axis]) >= 40) step(Math.sign(delta[axis]), true)
     }
     const onKeyDown = (event) => {
       const insideCarousel = event.target instanceof Element && Boolean(event.target.closest('.team-domain-carousel'))
@@ -844,7 +844,7 @@ export default function TeamSection() {
         pinSpacing: true,
         anticipatePin: 1,
         start: 'center center',
-        end: () => `+=${Math.max(window.innerHeight * .38, 280) * (TEAMS.length - 1)}`,
+        end: () => `+=${Math.max(window.innerHeight * .7, 500) * (TEAMS.length - 1)}`,
         invalidateOnRefresh: true,
         onEnter: () => { pinActiveRef.current = true; if (!ScrollTrigger.isRefreshing && !selectedTeamRef.current && !pendingAdjacentTeamIdRef.current) enterSection(1) },
         onEnterBack: () => { pinActiveRef.current = true; if (!ScrollTrigger.isRefreshing && !selectedTeamRef.current && !pendingAdjacentTeamIdRef.current) enterSection(-1) },
