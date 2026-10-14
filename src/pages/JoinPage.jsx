@@ -13,11 +13,13 @@ import {
   ArrowUpRight,
   DiscordLogo,
   Compass,
+  FileText,
 } from '@phosphor-icons/react'
 import { initSmoothScroll, scrollToTarget } from '../utils/smoothScroll'
 import SpaceBackground from '../components/SpaceBackground'
 import Navbar from '../components/Navbar'
 import Footer from '../components/Footer'
+import { RECRUITMENT_FORM_URL } from '../components/RecruitmentPopup'
 
 const DOMAINS = [
   {
@@ -224,41 +226,60 @@ export default function JoinPage() {
             }}
           />
 
+          {/* Pulsing Recruitment Live Badge */}
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-xs font-mono font-semibold tracking-wider uppercase mb-5">
+            <span className="relative flex h-2 w-2">
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+              <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
+            </span>
+            <span>Recruitments Live • 2026–27</span>
+          </div>
+
           {/* Headline */}
           <h1 className="text-3xl sm:text-5xl md:text-6xl font-extrabold tracking-tight text-white mb-6 leading-[1.1] drop-shadow-[0_2px_16px_rgba(255,255,255,0.15)]">
-            Applications <span className="text-transparent bg-clip-text bg-gradient-to-r from-sky-400 via-cyan-300 to-indigo-300">Opening Soon</span>
+            Applications <span className="text-transparent bg-clip-text bg-gradient-to-r from-sky-400 via-cyan-300 to-indigo-300">Are Now Open</span>
           </h1>
 
-          {/* User Requested Body Text */}
+          {/* Body Text */}
           <div className="space-y-4 max-w-2xl mx-auto mb-9">
             <p className="text-base sm:text-lg md:text-xl font-medium text-slate-200 leading-relaxed">
-              We haven&apos;t kicked off our recruitment drive just yet, but the doors are opening shortly.
+              Our official recruitment drive for Coheads and Core Members is underway!
             </p>
             <p className="text-xs sm:text-sm md:text-base text-slate-400 leading-relaxed font-normal">
-              We’re looking for tech-driven minds ready to build, break, and scale impactful projects alongside a focused team of peers. Whether you write low-level code, architect cloud systems, or build slick interfaces, keep your eyes on this page.
+              We’re looking for tech-driven minds and passionate builders ready to architect cloud pipelines, develop scalable software, lead events, and grow alongside a dedicated community. Explore the domains below and submit your application today.
             </p>
           </div>
 
           {/* Action Links */}
           <div className="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4 w-full sm:w-auto">
+            <a
+              href={RECRUITMENT_FORM_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="group inline-flex items-center justify-center gap-2.5 px-7 py-3 rounded-full bg-gradient-to-r from-sky-400 via-cyan-300 to-sky-200 text-slate-950 font-bold text-xs sm:text-sm transition-all duration-300 hover:shadow-[0_0_28px_rgba(56,189,248,0.5)] hover:scale-[1.02] active:scale-[0.98] w-full sm:w-auto cursor-pointer"
+            >
+              <FileText weight="bold" className="w-4 h-4 text-slate-950" />
+              <span>Apply Now (Official Form)</span>
+              <ArrowUpRight weight="bold" className="w-3.5 h-3.5 text-slate-950 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+            </a>
+
             <button
               type="button"
               onClick={handleScrollToDomains}
-              className="group inline-flex items-center justify-center gap-2 px-7 py-3 rounded-full bg-gradient-to-r from-sky-400 to-sky-200 text-slate-950 font-bold text-xs sm:text-sm transition-all duration-300 hover:shadow-[0_0_28px_rgba(56,189,248,0.5)] hover:scale-[1.02] active:scale-[0.98] w-full sm:w-auto cursor-pointer"
+              className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-white/5 hover:bg-white/10 border border-white/12 text-slate-200 hover:text-white font-semibold text-xs sm:text-sm transition-all duration-300 hover:border-sky-400/40 w-full sm:w-auto shadow-[inset_0_1px_1px_rgba(255,255,255,0.08)] cursor-pointer"
             >
-              <Compass weight="bold" className="w-4 h-4 text-slate-950" />
+              <Compass weight="bold" className="w-4 h-4 text-sky-400" />
               <span>Explore Available Domains</span>
-              <ArrowUpRight weight="bold" className="w-3.5 h-3.5 text-slate-950 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
             </button>
 
             <a
               href="https://discord.gg/yMZhKMhc2n"
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center justify-center gap-2 px-7 py-3 rounded-full bg-white/5 hover:bg-white/10 border border-white/12 text-slate-200 hover:text-white font-semibold text-xs sm:text-sm transition-all duration-300 hover:border-sky-400/40 w-full sm:w-auto shadow-[inset_0_1px_1px_rgba(255,255,255,0.08)]"
+              className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-white/5 hover:bg-white/10 border border-white/12 text-slate-200 hover:text-white font-semibold text-xs sm:text-sm transition-all duration-300 hover:border-sky-400/40 w-full sm:w-auto shadow-[inset_0_1px_1px_rgba(255,255,255,0.08)]"
             >
               <DiscordLogo weight="fill" className="w-4 h-4 text-sky-400" />
-              <span>Join Discord Community</span>
+              <span>Discord</span>
             </a>
           </div>
 
