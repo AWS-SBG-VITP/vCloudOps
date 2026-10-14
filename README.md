@@ -68,7 +68,7 @@ The application is built on an **Ethereal Glass** architectural design system wi
 ### 5. Interactive Accordion Workshops & Events (`EventsSection.jsx` & `AccordionGallery.jsx`)
 - **Pinned Responsive Storyboard**: Pinned full-viewport track with dynamically scaled scroll distance and responsive scrub (`0.35s` on mobile, `0.8s` on desktop).
 - **Fluid Mobile Accordion Morphing**: Seamless height transitions (`64px` collapsed -> `clamp(350px, 49vh, 395px)` expanded) with coordinated content slide-and-fade, eliminating jarring `display: none` snapping.
-- **Desktop 3D Tilt Kinetics**: Expanded cards track mouse coordinates for subtle perspective rotation.
+- **Desktop 3D Tilt Kinetics**: Expanded cards track the with movement mouse coordinates for subtle perspective rotation.
 
 ### 6. Interactive Roster & Domains (`TeamSection.jsx`)
 - **Orbital Dock Carousel**: Interactive 3D deck displaying team leads and members across 10 specialized domains.
