@@ -5,6 +5,7 @@ import Home from './pages/Home'
 import GlowCursor from './components/GlowCursor'
 import { TransitionProvider } from './context/TransitionContext'
 import CosmicWarpTransition from './components/CosmicWarpTransition'
+import RecruitmentPopup from './components/RecruitmentPopup'
 
 const JoinPage = lazy(() => import('./pages/JoinPage'))
 
@@ -43,6 +44,7 @@ function App() {
           maxDevicePixelRatio={1.25}
           global
         >
+          <RecruitmentPopup />
           <Suspense fallback={null}>
             <Routes>
               <Route path="/" element={<Home />} />
