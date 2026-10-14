@@ -19,7 +19,7 @@ import { initSmoothScroll, scrollToTarget } from '../utils/smoothScroll'
 import SpaceBackground from '../components/SpaceBackground'
 import Navbar from '../components/Navbar'
 import Footer from '../components/Footer'
-import { RECRUITMENT_FORM_URL } from '../components/RecruitmentPopup'
+import { RECRUITMENT_FORM_URL, DOMAIN_DETAILS_DOC_URL } from '../components/RecruitmentPopup'
 
 const DOMAINS = [
   {
@@ -30,7 +30,9 @@ const DOMAINS = [
     glowRgba: 'rgba(129, 140, 248, 0.22)',
     borderHover: 'hover:border-indigo-400/40',
     category: 'technical',
-    description: 'Native iOS and Android apps with real-time cloud sync.',
+    categoryLabel: 'Technical',
+    description: 'Native iOS and Android apps with real-time cloud sync, scalable state management, and modern mobile UX.',
+    tags: ['Flutter', 'React Native', 'Swift', 'Kotlin', 'Cloud Sync'],
   },
   {
     id: 'web-dev',
@@ -40,17 +42,21 @@ const DOMAINS = [
     glowRgba: 'rgba(34, 197, 94, 0.22)',
     borderHover: 'hover:border-emerald-400/40',
     category: 'technical',
-    description: 'Modern full-stack web platforms and cloud-native services.',
+    categoryLabel: 'Technical',
+    description: 'Modern full-stack web platforms, edge-rendered applications, performance tuning, and cloud-native services.',
+    tags: ['Next.js', 'React', 'Node.js', 'PostgreSQL', 'Tailwind CSS'],
   },
   {
     id: 'cloud',
-    name: 'Cloud',
+    name: 'Cloud & DevOps',
     icon: Cloud,
     accentColor: '#F59E0B', // Solar Gold
     glowRgba: 'rgba(245, 158, 11, 0.22)',
     borderHover: 'hover:border-amber-400/40',
     category: 'technical',
-    description: 'Automated CI/CD pipelines, Kubernetes, and cloud infra.',
+    categoryLabel: 'Technical',
+    description: 'Automated CI/CD pipelines, Kubernetes orchestration, infrastructure as code, and production AWS deployments.',
+    tags: ['AWS EC2/S3', 'Docker', 'Kubernetes', 'Terraform', 'GitHub Actions'],
   },
   {
     id: 'cloud-security',
@@ -60,7 +66,9 @@ const DOMAINS = [
     glowRgba: 'rgba(244, 63, 94, 0.22)',
     borderHover: 'hover:border-rose-400/40',
     category: 'security',
-    description: 'Zero-trust architecture, threat defense, and security audits.',
+    categoryLabel: 'AI & Security',
+    description: 'Zero-trust architecture, threat defense, cloud IAM security audits, vulnerability scanning, and pen-testing.',
+    tags: ['Zero-Trust', 'IAM Security', 'Threat Modeling', 'Pen-Testing', 'Audits'],
   },
   {
     id: 'aiml',
@@ -70,17 +78,21 @@ const DOMAINS = [
     glowRgba: 'rgba(249, 115, 22, 0.22)',
     borderHover: 'hover:border-orange-400/40',
     category: 'security',
-    description: 'Generative models, neural networks, and scalable MLOps.',
+    categoryLabel: 'AI & Security',
+    description: 'Generative models, neural networks, scalable MLOps, deep learning inference, and prompt engineering.',
+    tags: ['PyTorch', 'Hugging Face', 'LLMs', 'MLOps', 'Computer Vision'],
   },
   {
     id: 'comp-prog',
-    name: 'Comp Prog',
+    name: 'Comp Programming',
     icon: Terminal,
     accentColor: '#38BDF8', // Electric Cyan
     glowRgba: 'rgba(56, 189, 248, 0.22)',
     borderHover: 'hover:border-sky-400/40',
     category: 'technical',
-    description: 'Advanced algorithms, data structures, and ICPC prep.',
+    categoryLabel: 'Technical',
+    description: 'Advanced algorithms, competitive programming, data structures mastery, ICPC prep, and coding contests.',
+    tags: ['Algorithms', 'Data Structures', 'C++', 'ICPC Prep', 'Math'],
   },
   {
     id: 'operations',
@@ -90,7 +102,9 @@ const DOMAINS = [
     glowRgba: 'rgba(168, 85, 247, 0.22)',
     borderHover: 'hover:border-purple-400/40',
     category: 'operations',
-    description: 'Sprint roadmaps, hackathon logistics, and team execution.',
+    categoryLabel: 'Operations',
+    description: 'Sprint roadmaps, hackathon logistics, cross-domain coordination, venue operations, and high-impact execution.',
+    tags: ['Sprint Planning', 'Event Logistics', 'Hackathons', 'Execution'],
   },
   {
     id: 'finance-spons',
@@ -100,27 +114,33 @@ const DOMAINS = [
     glowRgba: 'rgba(16, 185, 129, 0.22)',
     borderHover: 'hover:border-emerald-400/40',
     category: 'operations',
-    description: 'Corporate partnerships, cloud credits, and grant funding.',
+    categoryLabel: 'Operations',
+    description: 'Corporate partnerships, cloud provider credits, budget allocation, grant fundraising, and sponsor outreach.',
+    tags: ['Sponsorships', 'Cloud Grants', 'Budget Allocation', 'Pitch Decks'],
   },
   {
     id: 'multi-media',
-    name: 'Multi media',
+    name: 'Multi Media',
     icon: Palette,
     accentColor: '#60A5FA', // Celestial Azure
     glowRgba: 'rgba(96, 165, 250, 0.22)',
     borderHover: 'hover:border-blue-400/40',
     category: 'creative',
-    description: 'UI/UX design systems, 3D assets, and motion graphics.',
+    categoryLabel: 'Creative',
+    description: 'UI/UX design systems, 3D asset generation, motion graphics, poster artworks, video editing, and visual identity.',
+    tags: ['Figma', 'UI/UX Systems', 'Blender 3D', 'After Effects', 'Design'],
   },
   {
     id: 'publicity-outreach',
-    name: 'Publicity and Outreach',
+    name: 'Publicity & Outreach',
     icon: Megaphone,
     accentColor: '#0EA5E9', // Deep Ocean Blue
     glowRgba: 'rgba(14, 165, 233, 0.22)',
     borderHover: 'hover:border-sky-500/40',
     category: 'creative',
-    description: 'Campus brand growth, developer outreach, and media campaigns.',
+    categoryLabel: 'Creative',
+    description: 'Campus brand growth, developer community engagement, social media campaigns, PR, and student relations.',
+    tags: ['Campaign Strategy', 'Media & PR', 'Community Growth', 'Copywriting'],
   },
 ]
 
@@ -216,8 +236,8 @@ export default function JoinPage() {
 
       {/* ── Main Content Container ── */}
       <main className="relative px-4 sm:px-6 md:px-8 max-w-7xl mx-auto" style={{ zIndex: 1 }}>
-        {/* ── Hero Announcement (Full Viewport Height: nothing below is visible initially) ── */}
-        <section className="relative flex flex-col items-center justify-center text-center min-h-[100dvh] pt-20 pb-16 max-w-3xl mx-auto">
+        {/* ── Hero Announcement (Full Viewport Height) ── */}
+        <section className="relative flex flex-col items-center justify-center text-center min-h-[100dvh] pt-24 pb-16 max-w-3xl mx-auto">
           {/* Subtle Ambient Cosmic Glow */}
           <div
             className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[380px] sm:w-[560px] md:w-[720px] h-[300px] sm:h-[420px] pointer-events-none opacity-35 -z-10"
@@ -227,7 +247,7 @@ export default function JoinPage() {
           />
 
           {/* Pulsing Recruitment Live Badge */}
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-xs font-mono font-semibold tracking-wider uppercase mb-5">
+          <div className="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-xs font-mono font-semibold tracking-wider uppercase mb-6">
             <span className="relative flex h-2 w-2">
               <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
               <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
@@ -235,75 +255,95 @@ export default function JoinPage() {
             <span>Recruitments Live • 2026–27</span>
           </div>
 
-          {/* Headline */}
+          {/* Headline: Solid Typography (Zero AI gradient-text anti-pattern) */}
           <h1 className="text-3xl sm:text-5xl md:text-6xl font-extrabold tracking-tight text-white mb-6 leading-[1.1] drop-shadow-[0_2px_16px_rgba(255,255,255,0.15)]">
-            Applications <span className="text-transparent bg-clip-text bg-gradient-to-r from-sky-400 via-cyan-300 to-indigo-300">Are Now Open</span>
+            Applications <span className="text-sky-400">Are Now Open</span>
           </h1>
 
           {/* Body Text */}
-          <div className="space-y-4 max-w-2xl mx-auto mb-9">
+          <div className="space-y-4 max-w-2xl mx-auto mb-10">
             <p className="text-base sm:text-lg md:text-xl font-medium text-slate-200 leading-relaxed">
               Our official recruitment drive for Coheads and Core Members is underway!
             </p>
-            <p className="text-xs sm:text-sm md:text-base text-slate-400 leading-relaxed font-normal">
-              We’re looking for tech-driven minds and passionate builders ready to architect cloud pipelines, develop scalable software, lead events, and grow alongside a dedicated community. Explore the domains below and submit your application today.
+            <p className="text-sm sm:text-base text-slate-300 leading-relaxed font-normal">
+              We’re looking for tech-driven minds and passionate builders ready to architect cloud pipelines, develop scalable software, lead events, and grow alongside a dedicated community. Explore our 10 domains below and submit your application today.
             </p>
           </div>
 
           {/* Action Links */}
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4 w-full sm:w-auto">
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4 w-full sm:w-auto flex-wrap">
             <a
               href={RECRUITMENT_FORM_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="group inline-flex items-center justify-center gap-2.5 px-7 py-3 rounded-full bg-gradient-to-r from-sky-400 via-cyan-300 to-sky-200 text-slate-950 font-bold text-xs sm:text-sm transition-all duration-300 hover:shadow-[0_0_28px_rgba(56,189,248,0.5)] hover:scale-[1.02] active:scale-[0.98] w-full sm:w-auto cursor-pointer"
+              className="group inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-full bg-sky-400 hover:bg-sky-300 text-slate-950 font-bold text-sm transition-all duration-300 hover:shadow-[0_0_28px_rgba(56,189,248,0.55)] hover:scale-[1.02] active:scale-[0.98] w-full sm:w-auto cursor-pointer"
             >
               <FileText weight="bold" className="w-4 h-4 text-slate-950" />
               <span>Apply Now (Official Form)</span>
               <ArrowUpRight weight="bold" className="w-3.5 h-3.5 text-slate-950 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
             </a>
 
+            <a
+              href={DOMAIN_DETAILS_DOC_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-white/5 hover:bg-white/10 border border-white/15 text-slate-200 hover:text-white font-semibold text-sm transition-all duration-300 hover:border-sky-400/40 w-full sm:w-auto shadow-[inset_0_1px_1px_rgba(255,255,255,0.08)] cursor-pointer"
+            >
+              <span>Domain Full Details (Doc)</span>
+              <ArrowUpRight weight="bold" className="w-3.5 h-3.5 text-sky-400" />
+            </a>
+
             <button
               type="button"
               onClick={handleScrollToDomains}
-              className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-white/5 hover:bg-white/10 border border-white/12 text-slate-200 hover:text-white font-semibold text-xs sm:text-sm transition-all duration-300 hover:border-sky-400/40 w-full sm:w-auto shadow-[inset_0_1px_1px_rgba(255,255,255,0.08)] cursor-pointer"
+              className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-white/5 hover:bg-white/10 border border-white/15 text-slate-200 hover:text-white font-semibold text-sm transition-all duration-300 hover:border-sky-400/40 w-full sm:w-auto shadow-[inset_0_1px_1px_rgba(255,255,255,0.08)] cursor-pointer"
             >
               <Compass weight="bold" className="w-4 h-4 text-sky-400" />
-              <span>Explore Available Domains</span>
+              <span>Explore Domains</span>
             </button>
 
             <a
               href="https://discord.gg/yMZhKMhc2n"
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-white/5 hover:bg-white/10 border border-white/12 text-slate-200 hover:text-white font-semibold text-xs sm:text-sm transition-all duration-300 hover:border-sky-400/40 w-full sm:w-auto shadow-[inset_0_1px_1px_rgba(255,255,255,0.08)]"
+              className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-white/5 hover:bg-white/10 border border-white/12 text-slate-200 hover:text-white font-semibold text-sm transition-all duration-300 hover:border-sky-400/40 w-full sm:w-auto shadow-[inset_0_1px_1px_rgba(255,255,255,0.08)]"
             >
               <DiscordLogo weight="fill" className="w-4 h-4 text-sky-400" />
               <span>Discord</span>
             </a>
           </div>
 
-          {/* Minimalist Space Scroll Cue */}
+          {/* Smooth Space Scroll Cue */}
           <button
             type="button"
             onClick={handleScrollToDomains}
             aria-label="Scroll down to domains"
-            className="absolute bottom-6 sm:bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 text-slate-500 hover:text-sky-400 transition-colors group cursor-pointer"
+            className="absolute bottom-6 sm:bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 text-slate-400 hover:text-sky-400 transition-colors group cursor-pointer"
           >
             <span className="text-[10px] font-mono tracking-widest uppercase font-semibold">
-              Scroll to Explore
+              Scroll to Explore Domains
             </span>
             <div className="w-5 h-8 rounded-full border border-white/20 group-hover:border-sky-400/50 flex items-start justify-center p-1 transition-colors">
-              <div className="w-1 h-2 rounded-full bg-sky-400 animate-bounce" />
+              <div className="w-1.5 h-2 rounded-full bg-sky-400 animate-pulse" />
             </div>
           </button>
         </section>
 
-        {/* ── Domains Showcase (Smoothly scrolled to on a single scroll) ── */}
-        <section id="domains-grid" className="scroll-mt-24 pt-8 pb-24">
-          {/* Centered Minimalist Space Filter Bar */}
-          <div className="flex items-center justify-center mb-12">
-            <div className="inline-flex items-center p-1 rounded-full bg-white/[0.03] border border-white/10 backdrop-blur-2xl shadow-[inset_0_1px_1px_rgba(255,255,255,0.08)]">
+        {/* ── Domains Showcase ── */}
+        <section id="domains-grid" className="scroll-mt-24 pt-12 pb-28">
+          {/* Section Heading & Subtitle */}
+          <div className="text-center max-w-2xl mx-auto mb-10 space-y-3">
+            <h2 className="text-2xl sm:text-3xl md:text-4xl font-extrabold text-white tracking-tight">
+              Explore Our Domains
+            </h2>
+            <p className="text-sm sm:text-base text-slate-300 leading-relaxed font-normal">
+              From building production cloud systems and writing low-level code to driving sponsorship deals and architecting design systems, find where your craft thrives.
+            </p>
+          </div>
+
+          {/* Centered Minimalist Filter Bar */}
+          <div className="flex items-center justify-center mb-14">
+            <div className="inline-flex items-center p-1.5 rounded-full bg-white/[0.03] border border-white/10 backdrop-blur-2xl shadow-[inset_0_1px_1px_rgba(255,255,255,0.08)] gap-1 flex-wrap justify-center">
               {CATEGORIES.map((cat) => {
                 const active = selectedCategory === cat.id
                 return (
@@ -311,10 +351,10 @@ export default function JoinPage() {
                     key={cat.id}
                     type="button"
                     onClick={() => setSelectedCategory(cat.id)}
-                    className={`px-4 py-2 rounded-full text-xs font-semibold transition-all duration-300 cursor-pointer ${
+                    className={`px-4 sm:px-5 py-2 rounded-full text-xs sm:text-sm font-semibold transition-all duration-300 cursor-pointer ${
                       active
-                        ? 'bg-sky-400 text-slate-950 font-bold shadow-[0_0_16px_rgba(56,189,248,0.45)]'
-                        : 'text-slate-400 hover:text-white hover:bg-white/5'
+                        ? 'bg-sky-400 text-slate-950 font-bold shadow-[0_0_18px_rgba(56,189,248,0.45)]'
+                        : 'text-slate-300 hover:text-white hover:bg-white/5'
                     }`}
                   >
                     {cat.label}
@@ -324,14 +364,14 @@ export default function JoinPage() {
             </div>
           </div>
 
-          {/* Ultra-Minimalist Space Domain Cards Grid */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
+          {/* Spacious & Readable Domain Cards Grid */}
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-7">
             {filteredDomains.map((domain) => {
               const IconComponent = domain.icon
               return (
                 <div
                   key={domain.id}
-                  className={`group relative p-[1px] rounded-3xl bg-gradient-to-b from-white/12 via-white/[0.03] to-transparent border border-white/10 transition-all duration-500 hover:-translate-y-1.5 hover:border-white/25 hover:shadow-[0_20px_40px_rgba(0,0,0,0.7)] ${domain.borderHover}`}
+                  className={`group relative p-[1px] rounded-3xl bg-gradient-to-b from-white/15 via-white/[0.04] to-transparent border border-white/10 transition-all duration-500 hover:-translate-y-1.5 hover:border-white/30 hover:shadow-[0_24px_50px_rgba(0,0,0,0.75)] ${domain.borderHover}`}
                 >
                   {/* Subtle Localized Nebula Backlight on Hover */}
                   <div
@@ -342,29 +382,60 @@ export default function JoinPage() {
                   />
 
                   {/* Inner Obsidian Glass Core */}
-                  <div className="relative h-full flex flex-col justify-start rounded-[calc(1.5rem-1px)] bg-[#040814]/85 backdrop-blur-2xl p-6 sm:p-7 shadow-[inset_0_1px_1px_rgba(255,255,255,0.08)]">
-                    {/* Top Row: Floating Celestial Icon Pod */}
-                    <div className="mb-5">
-                      <div
-                        className="w-11 h-11 rounded-2xl flex items-center justify-center transition-all duration-500 border border-white/10 bg-white/[0.04] group-hover:scale-110 group-hover:border-white/20"
-                        style={{
-                          color: domain.accentColor,
-                          boxShadow: `0 0 20px ${domain.accentColor}25`,
-                        }}
-                      >
-                        <IconComponent weight="duotone" className="w-5 h-5" />
+                  <div className="relative h-full flex flex-col justify-between rounded-[calc(1.5rem-1px)] bg-[#040814]/90 backdrop-blur-2xl p-7 sm:p-8 shadow-[inset_0_1px_1px_rgba(255,255,255,0.08)]">
+                    <div>
+                      {/* Top Row: Icon Pod + Category Tag */}
+                      <div className="flex items-center justify-between gap-3 mb-6">
+                        <div
+                          className="w-12 h-12 rounded-2xl flex items-center justify-center transition-all duration-500 border border-white/10 bg-white/[0.04] group-hover:scale-110 group-hover:border-white/20"
+                          style={{
+                            color: domain.accentColor,
+                            boxShadow: `0 0 24px ${domain.accentColor}25`,
+                          }}
+                        >
+                          <IconComponent weight="duotone" className="w-6 h-6" />
+                        </div>
+
+                        <span className="px-3 py-1 rounded-full text-[10px] font-mono font-semibold uppercase tracking-wider bg-white/5 border border-white/10 text-slate-300">
+                          {domain.categoryLabel}
+                        </span>
                       </div>
+
+                      {/* Domain Title */}
+                      <h3 className="text-xl sm:text-2xl font-bold tracking-tight text-white mb-3 group-hover:text-sky-200 transition-colors">
+                        {domain.name}
+                      </h3>
+
+                      {/* Spacious Description */}
+                      <p className="text-sm text-slate-300 leading-relaxed font-normal mb-6">
+                        {domain.description}
+                      </p>
                     </div>
 
-                    {/* Domain Title */}
-                    <h3 className="text-xl font-bold tracking-tight text-white mb-2 group-hover:text-sky-200 transition-colors">
-                      {domain.name}
-                    </h3>
+                    {/* Bottom Area: Tech Stack & Competencies */}
+                    <div className="pt-4 border-t border-white/8 space-y-4">
+                      <div className="flex flex-wrap gap-1.5">
+                        {domain.tags.map((tag) => (
+                          <span
+                            key={tag}
+                            className="text-[11px] font-mono px-2.5 py-1 rounded-lg bg-white/[0.04] border border-white/8 text-slate-300 group-hover:border-white/15 transition-colors"
+                          >
+                            {tag}
+                          </span>
+                        ))}
+                      </div>
 
-                    {/* Concise 1-Line Description */}
-                    <p className="text-xs sm:text-sm text-slate-400 leading-relaxed font-normal">
-                      {domain.description}
-                    </p>
+                      {/* Direct Apply CTA link */}
+                      <a
+                        href={RECRUITMENT_FORM_URL}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 text-xs font-semibold text-sky-400 group-hover:text-sky-300 transition-colors"
+                      >
+                        <span>Apply for {domain.name}</span>
+                        <ArrowUpRight weight="bold" className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                      </a>
+                    </div>
                   </div>
                 </div>
               )
