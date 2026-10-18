@@ -14,12 +14,17 @@ import {
   DiscordLogo,
   Compass,
   FileText,
+  Sparkle,
+  CalendarCheck,
+  UsersThree,
 } from '@phosphor-icons/react'
 import { initSmoothScroll, scrollToTarget } from '../utils/smoothScroll'
 import SpaceBackground from '../components/SpaceBackground'
 import Navbar from '../components/Navbar'
 import Footer from '../components/Footer'
-import { RECRUITMENT_FORM_URL, DOMAIN_DETAILS_DOC_URL } from '../components/RecruitmentPopup'
+
+export const DOMAIN_DETAILS_DOC_URL =
+  'https://docs.google.com/document/d/1p___OpDNrDgqbVY4qeO7JE-gasVLPC4NH5fVnHik9OA/edit?tab=t.0#heading=h.u7ml3893kksh'
 
 const DOMAINS = [
   {
@@ -246,70 +251,97 @@ export default function JoinPage() {
             }}
           />
 
-          {/* Pulsing Recruitment Live Badge */}
-          <div className="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-xs font-mono font-semibold tracking-wider uppercase mb-6">
-            <span className="relative flex h-2 w-2">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
-            </span>
-            <span>Recruitments Live • 2026–27</span>
+          {/* Status Badge: Recruitment Concluded */}
+          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-amber-500/10 border border-amber-500/25 text-amber-300 text-xs font-mono font-semibold tracking-wider uppercase mb-6">
+            <span className="w-2 h-2 rounded-full bg-amber-400" />
+            <span>Recruitment 2026–27 Concluded</span>
           </div>
 
-          {/* Headline: Solid Typography (Zero AI gradient-text anti-pattern) */}
+          {/* Headline: Solid Typography */}
           <h1 className="text-3xl sm:text-5xl md:text-6xl font-extrabold tracking-tight text-white mb-6 leading-[1.1] drop-shadow-[0_2px_16px_rgba(255,255,255,0.15)]">
-            Applications <span className="text-sky-400">Are Now Open</span>
+            Recruitment Closed <span className="text-sky-400">— See You Next Year!</span>
           </h1>
 
-          {/* Body Text */}
-          <div className="space-y-4 max-w-2xl mx-auto mb-10">
+          {/* Inspiring Warm Message */}
+          <div className="space-y-4 max-w-2xl mx-auto mb-9">
             <p className="text-base sm:text-lg md:text-xl font-medium text-slate-200 leading-relaxed">
-              Our official recruitment drive for Coheads and Core Members is underway!
+              Our official recruitment drive for the 2026–27 cohort has officially wrapped up. A massive thank you to everyone who applied!
             </p>
             <p className="text-sm sm:text-base text-slate-300 leading-relaxed font-normal">
-              We’re looking for tech-driven minds and passionate builders ready to architect cloud pipelines, develop scalable software, lead events, and grow alongside a dedicated community. Explore our 10 domains below and submit your application today.
+              We received an overwhelming number of brilliant applications from talented builders across campus. If you didn’t get a chance to apply or weren't selected this time, don’t be discouraged — your journey with cloud computing, DevOps, and our community is just getting started.
             </p>
+            <p className="text-sm sm:text-base text-slate-300 leading-relaxed font-normal">
+              Keep building cool projects, attend our open workshops and hackathons, collaborate with us, and <strong className="text-white font-semibold">come back stronger next year</strong>!
+            </p>
+          </div>
+
+          {/* 3 Value Pillars for Next Steps */}
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 max-w-2xl mx-auto mb-10 w-full text-left">
+            <div className="p-4 rounded-2xl bg-white/[0.03] border border-white/10 flex flex-col justify-between">
+              <div>
+                <div className="flex items-center gap-1.5 text-sky-400 font-bold text-xs uppercase font-mono mb-1.5">
+                  <Sparkle weight="bold" className="w-3.5 h-3.5" />
+                  <span>Build Skills</span>
+                </div>
+                <div className="text-sm font-semibold text-white mb-1">Explore Tech Stacks</div>
+                <div className="text-xs text-slate-400 leading-relaxed">Study our 10 domain guidelines below to prepare for the next recruitment cycle.</div>
+              </div>
+            </div>
+
+            <div className="p-4 rounded-2xl bg-white/[0.03] border border-white/10 flex flex-col justify-between">
+              <div>
+                <div className="flex items-center gap-1.5 text-amber-400 font-bold text-xs uppercase font-mono mb-1.5">
+                  <CalendarCheck weight="bold" className="w-3.5 h-3.5" />
+                  <span>Open Events</span>
+                </div>
+                <div className="text-sm font-semibold text-white mb-1">Join Our Workshops</div>
+                <div className="text-xs text-slate-400 leading-relaxed">Participate in open tech sprints, speaker sessions, and national hackathons.</div>
+              </div>
+            </div>
+
+            <div className="p-4 rounded-2xl bg-white/[0.03] border border-white/10 flex flex-col justify-between">
+              <div>
+                <div className="flex items-center gap-1.5 text-emerald-400 font-bold text-xs uppercase font-mono mb-1.5">
+                  <UsersThree weight="bold" className="w-3.5 h-3.5" />
+                  <span>Community</span>
+                </div>
+                <div className="text-sm font-semibold text-white mb-1">Connect on Discord</div>
+                <div className="text-xs text-slate-400 leading-relaxed">Collaborate with peers, ask questions, and share projects with our crew.</div>
+              </div>
+            </div>
           </div>
 
           {/* Action Links */}
           <div className="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4 w-full sm:w-auto flex-wrap">
-            <a
-              href={RECRUITMENT_FORM_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="group inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-full bg-sky-400 hover:bg-sky-300 text-slate-950 font-bold text-sm transition-all duration-300 hover:shadow-[0_0_28px_rgba(56,189,248,0.55)] hover:scale-[1.02] active:scale-[0.98] w-full sm:w-auto cursor-pointer"
-            >
-              <FileText weight="bold" className="w-4 h-4 text-slate-950" />
-              <span>Apply Now (Official Form)</span>
-              <ArrowUpRight weight="bold" className="w-3.5 h-3.5 text-slate-950 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-            </a>
-
-            <a
-              href={DOMAIN_DETAILS_DOC_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-white/5 hover:bg-white/10 border border-white/15 text-slate-200 hover:text-white font-semibold text-sm transition-all duration-300 hover:border-sky-400/40 w-full sm:w-auto shadow-[inset_0_1px_1px_rgba(255,255,255,0.08)] cursor-pointer"
-            >
-              <span>Domain Full Details (Doc)</span>
-              <ArrowUpRight weight="bold" className="w-3.5 h-3.5 text-sky-400" />
-            </a>
-
             <button
               type="button"
               onClick={handleScrollToDomains}
-              className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-white/5 hover:bg-white/10 border border-white/15 text-slate-200 hover:text-white font-semibold text-sm transition-all duration-300 hover:border-sky-400/40 w-full sm:w-auto shadow-[inset_0_1px_1px_rgba(255,255,255,0.08)] cursor-pointer"
+              className="group inline-flex items-center justify-center gap-2.5 px-8 py-3.5 rounded-full bg-sky-400 hover:bg-sky-300 text-slate-950 font-bold text-sm transition-all duration-300 hover:shadow-[0_0_28px_rgba(56,189,248,0.55)] hover:scale-[1.02] active:scale-[0.98] w-full sm:w-auto cursor-pointer"
             >
-              <Compass weight="bold" className="w-4 h-4 text-sky-400" />
-              <span>Explore Domains</span>
+              <Compass weight="bold" className="w-4 h-4 text-slate-950" />
+              <span>Explore Domains for Next Year</span>
+              <ArrowUpRight weight="bold" className="w-3.5 h-3.5 text-slate-950 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
             </button>
 
             <a
               href="https://discord.gg/yMZhKMhc2n"
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-white/5 hover:bg-white/10 border border-white/12 text-slate-200 hover:text-white font-semibold text-sm transition-all duration-300 hover:border-sky-400/40 w-full sm:w-auto shadow-[inset_0_1px_1px_rgba(255,255,255,0.08)]"
+              className="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-full bg-white/5 hover:bg-white/10 border border-white/15 text-slate-200 hover:text-white font-semibold text-sm transition-all duration-300 hover:border-sky-400/40 w-full sm:w-auto shadow-[inset_0_1px_1px_rgba(255,255,255,0.08)]"
             >
               <DiscordLogo weight="fill" className="w-4 h-4 text-sky-400" />
-              <span>Discord</span>
+              <span>Join Discord Community</span>
+            </a>
+
+            <a
+              href={DOMAIN_DETAILS_DOC_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-white/5 hover:bg-white/10 border border-white/15 text-slate-200 hover:text-white font-semibold text-sm transition-all duration-300 hover:border-sky-400/40 w-full sm:w-auto shadow-[inset_0_1px_1px_rgba(255,255,255,0.08)]"
+            >
+              <FileText weight="bold" className="w-4 h-4 text-sky-400" />
+              <span>Domain Guidelines (Doc)</span>
+              <ArrowUpRight weight="bold" className="w-3.5 h-3.5 text-slate-400" />
             </a>
           </div>
 
@@ -334,10 +366,10 @@ export default function JoinPage() {
           {/* Section Heading & Subtitle */}
           <div className="text-center max-w-2xl mx-auto mb-10 space-y-3">
             <h2 className="text-2xl sm:text-3xl md:text-4xl font-extrabold text-white tracking-tight">
-              Explore Our Domains
+              Our 10 Core Domains
             </h2>
             <p className="text-sm sm:text-base text-slate-300 leading-relaxed font-normal">
-              From building production cloud systems and writing low-level code to driving sponsorship deals and architecting design systems, find where your craft thrives.
+              Review each domain&apos;s curriculum, tech stack, and responsibilities to prepare for our next recruitment cycle.
             </p>
           </div>
 
@@ -425,16 +457,22 @@ export default function JoinPage() {
                         ))}
                       </div>
 
-                      {/* Direct Apply CTA link */}
-                      <a
-                        href={RECRUITMENT_FORM_URL}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 text-xs font-semibold text-sky-400 group-hover:text-sky-300 transition-colors"
-                      >
-                        <span>Apply for {domain.name}</span>
-                        <ArrowUpRight weight="bold" className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                      </a>
+                      {/* Domain Guidelines link & status */}
+                      <div className="flex items-center justify-between pt-1">
+                        <a
+                          href={DOMAIN_DETAILS_DOC_URL}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1.5 text-xs font-semibold text-sky-400 hover:text-sky-300 transition-colors"
+                        >
+                          <span>View Domain Guidelines</span>
+                          <ArrowUpRight weight="bold" className="w-3.5 h-3.5" />
+                        </a>
+
+                        <span className="text-[11px] font-mono text-slate-500">
+                          Next Drive 2027
+                        </span>
+                      </div>
                     </div>
                   </div>
                 </div>
