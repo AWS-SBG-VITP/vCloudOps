@@ -12,6 +12,27 @@ gsap.registerPlugin(ScrollTrigger, useGSAP)
 ──────────────────────────────────────────────────────── */
 const INITIAL_ACTIVE_EVENTS = [
   {
+    id: 'rag-and-roll',
+    title: 'RAG & Roll: Intro to AWS and CNCF',
+    collapsedTitle: 'RAG & Roll',
+    collapsedMeta: 'AI Chatbot + Cloud Native',
+    mode: 'In-Person',
+    dateDay: '05',
+    dateMonth: 'DEC',
+    dateYear: '2026',
+    date: '5 Dec 2026',
+    locationCode: 'VIT PUNE',
+    venue: 'Vishwakarma Institute of Technology, Bibwewadi, Pune',
+    mapsUrl: 'https://www.google.com/maps/search/?api=1&query=Vishwakarma+Institute+of+Technology+Bibwewadi+Pune',
+    lead: 'Build your own AI chatbot on AWS and get started with Cloud Native & CNCF.',
+    desc: 'An interactive session (3:00 PM – 7:45 PM IST) in two parts. Part 1 introduces CNCF, the Cloud Native ecosystem and the open-source technologies behind modern infrastructure. Part 2 covers LLMs, RAG, embeddings & vector databases and AI agents, then you build an AI-powered chatbot with AWS tools and services. Open to anyone curious about cloud and AI, no prior experience needed. Come curious, leave with something built!',
+    src: '/images/events/aws-builder.webp',
+    fallbackSrc: 'https://images.unsplash.com/photo-1451187580459-43490279c0fa?q=80&w=2072&auto=format&fit=crop',
+    category: 'Hands-on Workshop',
+    actionLabel: 'RSVP on Meetup',
+    actionUrl: 'https://www.meetup.com/aws-sbg-at-vishwakarma-inst-of-technology-bibwewadi-campus/events/317583173/',
+  },
+  {
     id: 'commit-to-git',
     title: 'Commit to Git: Hands-On Git & GitHub Workshop',
     collapsedTitle: 'Commit to Git',
