@@ -12,27 +12,6 @@ gsap.registerPlugin(ScrollTrigger, useGSAP)
 ──────────────────────────────────────────────────────── */
 const INITIAL_ACTIVE_EVENTS = [
   {
-    id: 'beyond-the-prompt',
-    title: 'Beyond the Prompt: Build & Deploy',
-    collapsedTitle: 'Beyond the Prompt',
-    collapsedMeta: 'Build · Deploy · Automate',
-    mode: 'In-Person',
-    dateDay: '13',
-    dateMonth: 'NOV',
-    dateYear: '2026',
-    date: '13 Nov 2026',
-    locationCode: 'VIT PUNE',
-    venue: 'Vishwakarma Institute of Technology, Bibwewadi, Pune',
-    mapsUrl: 'https://www.google.com/maps/search/?api=1&query=Vishwakarma+Institute+of+Technology+Bibwewadi+Pune',
-    lead: 'Go beyond chatting with AI — build, host & deploy a live AI agent that works for you.',
-    desc: 'A hands-on session for VIT students (12:00 PM – 4:45 PM IST) on live AI agents: what they can do, how to host and deploy your own, and how to put it to work automating email, routine tasks and job-opening tracking, plus practical use cases for personal AI assistants. Build it. Deploy it. Put it to work.',
-    src: '/images/events/upcoming-event.webp',
-    fallbackSrc: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?q=80&w=2064&auto=format&fit=crop',
-    category: 'Hands-on Workshop',
-    actionLabel: 'RSVP on Meetup',
-    actionUrl: 'https://www.meetup.com/aws-sbg-at-vishwakarma-inst-of-technology-bibwewadi-campus/events/317324505/',
-  },
-  {
     id: 'commit-to-git',
     title: 'Commit to Git: Hands-On Git & GitHub Workshop',
     collapsedTitle: 'Commit to Git',
