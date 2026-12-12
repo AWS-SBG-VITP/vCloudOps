@@ -1,5 +1,7 @@
 import { useEffect, lazy, Suspense } from 'react'
 import { initSmoothScroll, scrollToTarget } from '../utils/smoothScroll'
+import { pageMeta } from '../pageMeta'
+import { usePageMeta } from '../hooks/usePageMeta'
 import SpaceBackground from '../components/SpaceBackground'
 import Navbar from '../components/Navbar'
 import Hero from '../components/Hero'
@@ -22,6 +24,8 @@ function LazySectionFallback({ id, minHeight = 'min-h-[400px]', label = 'Loading
 }
 
 export default function Home() {
+  usePageMeta(pageMeta.home)
+
   // Initialize Lenis buttery-smooth scrolling with GSAP ScrollTrigger synchronization
   useEffect(() => {
     const lenis = initSmoothScroll()
