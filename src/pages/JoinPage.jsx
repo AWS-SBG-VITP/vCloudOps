@@ -19,6 +19,8 @@ import {
   UsersThree,
 } from '@phosphor-icons/react'
 import { initSmoothScroll, scrollToTarget } from '../utils/smoothScroll'
+import { pageMeta } from '../pageMeta'
+import { usePageMeta } from '../hooks/usePageMeta'
 import SpaceBackground from '../components/SpaceBackground'
 import Navbar from '../components/Navbar'
 import Footer from '../components/Footer'
@@ -159,6 +161,8 @@ const CATEGORIES = [
 
 export default function JoinPage() {
   const [selectedCategory, setSelectedCategory] = useState('all')
+
+  usePageMeta(pageMeta.join)
 
   // Initialize Lenis smooth scroll
   useEffect(() => {
