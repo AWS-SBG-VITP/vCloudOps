@@ -2,7 +2,7 @@
 // Guaranteed to play on:
 // 1. First visit to website (nav type: 'navigate')
 // 2. Every browser refresh (Ctrl+R, F5, reload button - nav type: 'reload')
-// Persists ONLY during SPA in-app navigation (e.g. clicking Home in navbar or returning from /join)
+// Persists ONLY during SPA in-app navigation (e.g. clicking Home in navbar)
 
 let hasIntroAnimated = false
 let introTimer = null

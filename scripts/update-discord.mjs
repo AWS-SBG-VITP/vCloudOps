@@ -4,8 +4,7 @@ const link = 'https://discord.gg/yMZhKMhc2n';
 const files = [
   'src/components/EventsSection.jsx',
   'src/components/Footer.jsx',
-  'src/components/Navbar.jsx',
-  'src/pages/JoinPage.jsx'
+  'src/components/Navbar.jsx'
 ];
 
 for (const file of files) {

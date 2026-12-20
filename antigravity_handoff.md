@@ -26,7 +26,7 @@ This document tracks modifications made to the `vCloudOps` repository by the Ant
   - Primary CTA luminous cyan bloom (`0 0 35px rgba(56, 189, 248, 0.65)`).
   - Stats cards cascade with spring overshoot (`back.out(1.25)`) and illuminated neon border boot-up flash.
 - **Live Metric Rolling Counters**:
-  - Metrics animate dynamically on card arrival: `0 -> 40+`, `0 -> 12+`, `0 -> 6+`, `0 -> 100%`.
+  - Metrics animate dynamically on card arrival: `0 -> 100+`, `0 -> 12+`, `0 -> 6+`, `0 -> 100%`.
   - Formatted with `tabular-nums font-mono` to prevent width jitter during roll-up.
 
 ### C. Performance & Frame Rate Engineering (60+ FPS)
@@ -56,8 +56,7 @@ This document tracks modifications made to the `vCloudOps` repository by the Ant
 - **GlowCursor Touch Device Bypass**: Checks `(pointer: coarse)` and `(hover: none)`. If mobile touch device, bypasses WebGL canvas rendering completely to eliminate GPU drain and overheating.
 - **Vite 8 Rolldown Chunk Splitting**: Configured `manualChunks` in `vite.config.js` into modular cached vendor bundles (`vendor-react`, `vendor-animation`, `vendor-webgl`, `vendor-icons`).
   - Main entry JS bundle reduced by **81%** (from 836 kB down to 157 kB).
-- **Route Code Splitting**: Implemented `React.lazy` for `JoinPage.jsx` wrapped in `<Suspense>`.
-- **Non-Blocking Fonts**: Replaced `@import` in `index.css` with `<link rel="preconnect">` and asynchronous stylesheet loading in `index.html`.
+- **Non-Blocking Fonts**: Replaced `@import` in `index.css` with `<link rel="preconnect">` and stylesheet loading in `index.html`.
 - **Lenis Mobile Decoupling**: Set `smoothTouch: false` and `syncTouch: false` to allow native 120Hz mobile touch scrolling while keeping smooth wheel glide on desktop.
 
 ### G. Mobile Accordion Expand Transition (`AccordionGallery.jsx` & `EventsSection.jsx`)
