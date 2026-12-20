@@ -84,7 +84,7 @@ To ensure a continuous 60+ FPS on all devices (including mobile):
 - **Zero Static Entry**: Key page elements transition into view through orchestrated GSAP timelines.
 - **Optical Blur-to-Focus**: Entrance transitions combine vertical displacement, subtle scale (`0.92 -> 1.0`), opacity, and optical blur clearing (`filter: blur(10px) -> blur(0px)`).
 - **Tactile Spring Physics**: Standard linear curves are replaced with spring overshoots (`ease: 'back.out(1.25)'`) for tangible physical arrival.
-- **Live Metric Interpolation**: Quantitative figures count up dynamically from `0` to their target (`40+`, `12+`, `6+`, `100%`) using `tabular-nums` formatting.
+- **Live Metric Interpolation**: Quantitative figures count up dynamically from `0` to their target (`100+`, `12+`, `6+`, `100%`) using `tabular-nums` formatting.
 - **Accessibility**: All animations automatically respect `prefers-reduced-motion` settings, snapping directly to final states when motion reduction is requested.
 
 ---

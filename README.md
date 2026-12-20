@@ -1,22 +1,23 @@
-# ☁️ vCloudOps — Official Cloud & DevOps Community Portal
+# ☁️ AWS SBG x VIT (vCloudOps) — Official Community Portal
 
-> **"Architect The Cloud. Deploy The Future."*  *  
-> Where student engineers build, deploy, and scale — real cloud infrastructure, real CI/CD pipelines, real community.
+> **"Architect the Cloud. Deploy the Future."**  
+> The official AWS Student Builder Group at VIT Pune — building hands-on cloud, DevOps, and AI systems together.
 
+[![Website](https://img.shields.io/badge/Website-awssbgvitp.in-FF9900?style=flat-square&logo=amazonaws&logoColor=white)](https://www.awssbgvitp.in/)
 [![React](https://img.shields.io/badge/React-19.2.8-61DAFB?style=flat-square&logo=react&logoColor=black)](https://react.dev/)
 [![Vite](https://img.shields.io/badge/Vite-8.3.0-646CFF?style=flat-square&logo=vite&logoColor=white)](https://vitejs.dev/)
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-v4.3.3-38B2AC?style=flat-square&logo=tailwind-css&logoColor=white)](https://tailwindcss.com/)
-[![GSAP](https://img.shields.io/badge/GSAP-3.15.2-0AE448?style=flat-square&logo=greensock&logoColor=white)](https://greensock.com/)
-[![Lenis](https://img.shields.io/badge/Lenis-1.3.1-black?style=flat-square)](https://lenis.darkroom.engineering/)
+[![GSAP](https://img.shields.io/badge/GSAP-3.15.0-0AE448?style=flat-square&logo=greensock&logoColor=white)](https://greensock.com/)
+[![Lenis](https://img.shields.io/badge/Lenis-1.3.26-black?style=flat-square)](https://lenis.darkroom.engineering/)
 [![Phosphor Icons](https://img.shields.io/badge/Phosphor_Icons-2.1.10-6366F1?style=flat-square)](https://phosphoricons.com/)
 [![Oxlint](https://img.shields.io/badge/Oxlint-1.81.0-F59E0B?style=flat-square&logo=rust&logoColor=white)](https://oxc.rs/)
-[![Repository](https://img.shields.io/badge/GitHub-vCloudOps--x--AWS-181717?style=flat-square&logo=github)](https://github.com/vCloudOps-x-AWS/vCloudOps)
+[![Repository](https://img.shields.io/badge/GitHub-AWS--SBG--VITP-181717?style=flat-square&logo=github)](https://github.com/AWS-SBG-VITP/vCloudOps)
 
 ---
 
 ## 📖 Overview
 
-**vCloudOps** is a modern, high-performance community portal engineered for the official student-led Cloud Computing and DevOps community. The platform serves as the central nexus for hands-on bootcamps, workshops, hackathons, cloud labs, and live infrastructure deployments.
+**AWS SBG x VIT (vCloudOps)** is the official student-led Cloud Computing, DevOps, and AI community portal for **Vishwakarma Institute of Technology (VIT), Pune**, live at **[awssbgvitp.in](https://www.awssbgvitp.in/)**. The platform serves as the central hub for hands-on bootcamps, workshops, hackathons, cloud labs, and live infrastructure deployments.
 
 The application is built on an **Ethereal Glass** architectural design system with an interactive cosmic space theme. It combines canvas particle physics, buttery 60+ FPS Lenis smooth scrolling, non-linear GSAP timelines, and tactile responsive design across desktop and mobile devices.
 
@@ -30,8 +31,8 @@ The application is built on an **Ethereal Glass** architectural design system wi
 | **DOM Engine** | **ReactDOM** | `^19.2.8` | React DOM renderer supporting React 19 fiber reconciler features. |
 | **Build System** | **Vite** | `^8.3.0` | Ultra-fast build engine with Hot Module Replacement configured for port 3000. |
 | **Styling Engine**| **Tailwind CSS** | `^4.3.3` | Next-generation Tailwind v4 engine using `@tailwindcss/vite` integration and custom tokens. |
-| **Primary Animation**| **GSAP & @gsap/react** | `^3.15.2` / `^2.1.2` | Core cinematic timeline animation engine, ScrollTrigger kinetic reveals, and number count-up interpolation. |
-| **Smooth Scrolling**| **Lenis** | `^1.3.1` | Hardware-accelerated inertial smooth scrolling synchronized with the GSAP ticker and lag smoothing. |
+| **Primary Animation**| **GSAP & @gsap/react** | `^3.15.0` / `^2.1.2` | Core cinematic timeline animation engine, ScrollTrigger kinetic reveals, and number count-up interpolation. |
+| **Smooth Scrolling**| **Lenis** | `^1.3.26` | Hardware-accelerated inertial smooth scrolling synchronized with the GSAP ticker and lag smoothing. |
 | **Parallax Engine**| **Framer Motion** | `^13.4.4` | Powering scroll-linked celestial transforms (`useScroll`, `useTransform`) in the cosmic background. |
 | **Particle Physics**| **HTML5 Canvas 2D** | Native | Custom GPU-accelerated particle system with pre-rendered texture blitting, 360° scatter trajectories, and cursor repulsion. |
 | **Iconography** | **Phosphor Icons** | `^2.1.10` | High-precision linework iconography (`@phosphor-icons/react`) tailored for modern developer interfaces. |
@@ -54,7 +55,8 @@ The application is built on an **Ethereal Glass** architectural design system wi
 - **Multi-Stage Entrance Timeline**: Orchestrated arrival sequence (particles gather → navbar slides down → tagline clears blur → CTAs spring in → stats cards cascade).
 - **Radiant Energy Bloom**: Primary CTA button receives a soft cyan glow pulse (`rgba(56, 189, 248, 0.65)`).
 - **Tactile Spring Physics**: Stats cards arrive with `back.out(1.25)` overshoot and neon border flash.
-- **Dynamic Rolling Counters**: Live animated number counters (`0 -> 40+`, `0 -> 12+`, `0 -> 6+`, `0 -> 100%`) configured with monospace `tabular-nums`.
+- **Dynamic Rolling Counters**: Live animated number counters (`0 -> 100+`, `0 -> 12+`, `0 -> 6+`, `0 -> 100%`) configured with monospace `tabular-nums`.
+- **Semantic SEO Heading**: Renders the particle headline anchor as a real `<h1>` (`as="h1"`) while preserving the interactive canvas effect.
 
 ### 3. Floating Capsule Navbar (`Navbar.jsx`)
 - **Detached Glass Pill**: Frosted glass backdrop blur (`backdrop-blur-xl`) with sleek white/10 borders.
@@ -86,6 +88,11 @@ The application is built on an **Ethereal Glass** architectural design system wi
 - **Touch & Mobile Bypass**: Automatically bypasses WebGL canvas on touch devices (`pointer: coarse` / `hover: none`) to conserve mobile battery and GPU fill-rate.
 - **Deep Sleep Optimization**: Automatically suspends the WebGL loop when the cursor is idle or tab is hidden.
 
+### 10. Built-In SEO & Metadata Pipeline (`vite.config.js`, `index.html`)
+- **Build-Time Injection (`seoPlugin`)**: Injects `<title>`, `<meta name="description">`, canonical URL, Open Graph/Twitter tags, and prerendered semantic HTML into `dist/index.html` using `VITE_SITE_URL` (defaults to `https://www.awssbgvitp.in`).
+- **Structured Data (`JSON-LD @graph`)**: Publishes `Organization`, `WebSite`, and `Event` schema with verified profile links (`sameAs`), campus affiliation, and `512×512` logo.
+- **Crawl Files**: Ships `public/robots.txt` and `public/sitemap.xml` (automatically rewritten when `VITE_SITE_URL` is customized).
+
 ---
 
 ## 📁 Project Structure
@@ -94,48 +101,56 @@ The application is built on an **Ethereal Glass** architectural design system wi
 vCloudOps/
 ├── public/
 │   ├── Logo/                 # Official brand icons and marks (PNG/SVG)
+│   ├── gallery/              # Community highlight images
 │   ├── images/events/        # High-resolution optimized WebP event banners
-│   ├── team-logos/           # Domain insignia and logos (WebP/PNG)
-│   └── team-members/roster/  # 30 optimized WebP team portraits
+│   ├── team-logos/           # Domain insignia and logos (WebP)
+│   ├── team-members/roster/  # Optimized WebP team portraits
+│   ├── robots.txt            # Search engine crawler directives
+│   └── sitemap.xml           # XML sitemap for https://www.awssbgvitp.in
 ├── src/
 │   ├── components/
-│   │   ├── AboutTeaser.jsx   # Mission briefing & asymmetrical bento grid
+│   │   ├── AboutTeaser.jsx   # Mission briefing & pillar cards
 │   │   ├── AccordionGallery.css # Fluid accordion transitions & responsive styles
 │   │   ├── AccordionGallery.jsx # Interactive horizontal/vertical event accordion
 │   │   ├── CosmicWarpTransition.jsx # Route warp gateway transition effect
 │   │   ├── EventsSection.jsx # Workshop cards & ScrollTrigger pinned story
-│   │   ├── Footer.jsx        # Dual-tier footer with navigation & social links
+│   │   ├── Footer.jsx        # Floating island footer with links & socials
 │   │   ├── GallerySection.jsx# Community moments & snapshot gallery
 │   │   ├── GlowCursor.jsx    # Hardware-accelerated OGL WebGL glow cursor
 │   │   ├── GlowCursor.css    # Cursor canvas layering and viewport styling
 │   │   ├── Hero.jsx          # Hero section with CTAs & live rolling stats
-│   │   ├── Navbar.jsx        # Floating capsule island navigation
-│   │   ├── ParticleText.jsx  # 2D canvas particle physics headline
+│   │   ├── MobileUfoEvents.jsx # Scroll & touch synchronized events showcase
+│   │   ├── Navbar.jsx        # Floating capsule nav + Meetup Join Us CTA
+│   │   ├── ParticleText.jsx  # 2D canvas particle physics headline (supports as="h1")
 │   │   ├── ParticleText.css  # Particle text layout & responsive anchors
 │   │   ├── ScrollCue.jsx     # Animated scroll guidance indicator
 │   │   ├── SpaceBackground.jsx# Parallax cosmic vector background
 │   │   ├── TeamSection.jsx   # Core leadership cards & 3D carousel
 │   │   └── space/            # Modular deep-space journey celestial bodies
 │   ├── hooks/
+│   │   ├── usePageMeta.js    # Route-level document title, meta & canonical hook
 │   │   ├── usePageTransition.js # Route transition trigger hook
 │   │   ├── useReducedMotion.js # Accessibility hook for motion preferences
 │   │   └── useScrolled.js    # Scroll threshold detection hook
 │   ├── pages/
-│   │   ├── Home.jsx          # Primary single-page composition
-│   │   └── JoinPage.jsx      # Code-split recruitment application portal
+│   │   └── Home.jsx          # Primary single-page composition
 │   ├── utils/
 │   │   └── smoothScroll.js   # Lenis initialization & mobile touch inertia
 │   ├── App.css               # Global utility rules
-│   ├── App.jsx               # Root application component with code splitting
+│   ├── App.jsx               # Root application component & router
 │   ├── index.css             # Tailwind v4 directives & keyframes
-│   └── main.jsx              # DOM entry point
+│   ├── main.jsx              # DOM entry point
+│   └── pageMeta.js           # Canonical page title & description config
+├── docs/
+│   └── SPACE_BACKGROUND.md   # Deep-space background architecture notes
 ├── scripts/
 │   ├── check-roster.mjs      # Automated integrity verification for roster
 │   ├── make-favicon.js       # Favicon generator
 │   └── optimize-images.mjs   # Sharp image compression pipeline (WebP)
-├── index.html                # HTML entry template with font preconnects & SEO
+├── index.html                # HTML entry template with fonts & JSON-LD schema
 ├── package.json              # Project dependencies & scripts
-├── vite.config.js            # Vite config (port 3000, manual vendor chunks)
+├── vercel.json               # Vercel deployment config (cleanUrls, trailingSlash)
+├── vite.config.js            # Vite config (port 3000, vendor chunks, seoPlugin)
 └── README.md                 # Complete project documentation
 ```
 
@@ -152,16 +167,11 @@ vCloudOps/
 
 1. **Clone the repository**:
    ```bash
-   git clone https://github.com/vCloudOps-x-AWS/vCloudOps.git
+   git clone https://github.com/AWS-SBG-VITP/vCloudOps.git
    cd vCloudOps
    ```
 
-2. **Checkout the active branch**:
-   ```bash
-   git checkout updates
-   ```
-
-3. **Install dependencies**:
+2. **Install dependencies**:
    ```bash
    npm install
    ```
@@ -210,7 +220,20 @@ npm run lint
 
 ---
 
+## 🔗 Links & Community
+
+- **Website:** [awssbgvitp.in](https://www.awssbgvitp.in/)
+- **AWS Builder Center:** [Student Builder x VIT Pune](https://builder.aws.com/connect/space/2efa3167-3e35-315f-968c-671760a05a75/student-builder-x-vit-pune)
+- **Meetup:** [Join AWS SBG](https://www.meetup.com/aws-sbg-at-vishwakarma-university-pune-campus/welcome/join/)
+- **GitHub:** [AWS-SBG-VITP](https://github.com/AWS-SBG-VITP)
+- **LinkedIn:** [AWS SBG VIT](https://www.linkedin.com/company/awssbgvit)
+- **Instagram:** [@awssbgvit](https://www.instagram.com/awssbgvit)
+- **Discord:** [Community Server](https://discord.gg/yMZhKMhc2n)
+- **Email:** [vcloudops@vit.edu](mailto:vcloudops@vit.edu)
+
+---
+
 ## 📄 License
 
-Maintained for the **vCloudOps** Community.  
+Maintained by the **AWS SBG x VIT (vCloudOps)** Community at VIT Pune.  
 Built by students, for students.
