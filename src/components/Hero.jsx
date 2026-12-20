@@ -8,7 +8,7 @@ import { scrollToTarget } from '../utils/smoothScroll'
 import { getHasIntroAnimated, markIntroStarted, markIntroCompleted } from '../utils/introState'
 
 const STATS = [
-  { num: 40, suffix: '+', label: 'Active Members' },
+  { num: 100, suffix: '+', label: 'Active Members' },
   { num: 12, suffix: '+', label: 'Sprints & Labs' },
   { num: 6, suffix: '+', label: 'Live Deployments' },
   { num: 100, suffix: '%', label: 'Student-Driven' },
@@ -400,6 +400,7 @@ export default function Hero() {
 
       {/* Fluid Dynamic Particle Headline with whole-screen scatter & crisp white/blue colors */}
       <ParticleText
+        as="h1"
         text={"Architect the Cloud.\nDeploy the Future."}
         particleSize={2.6}
         density={4}
@@ -420,7 +421,7 @@ export default function Hero() {
 
       {/* Tagline */}
       <p className="hero-desc max-w-2xl text-[13px] sm:text-base md:text-lg leading-relaxed text-slate-200/90 font-medium mb-5 sm:mb-7 px-3 sm:px-2">
-        Where student engineers build, deploy, and scale — real cloud infrastructure, real CI/CD pipelines, real community.
+        The official AWS Student Builder Group at VIT Pune — building hands-on cloud, DevOps, and AI systems together.
       </p>
 
       {/* Responsive CTAs (Touch & Mobile Friendly) */}

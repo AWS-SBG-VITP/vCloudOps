@@ -1,12 +1,10 @@
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom'
-import { lazy, Suspense, useEffect } from 'react'
+import { useEffect } from 'react'
 import './index.css'
 import Home from './pages/Home'
 import GlowCursor from './components/GlowCursor'
 import { TransitionProvider } from './context/TransitionContext'
 import CosmicWarpTransition from './components/CosmicWarpTransition'
-
-const JoinPage = lazy(() => import('./pages/JoinPage'))
 
 function ScrollToTop() {
   const { pathname } = useLocation()
@@ -43,14 +41,10 @@ function App() {
           maxDevicePixelRatio={1.25}
           global
         >
-          <Suspense fallback={null}>
-            <Routes>
-              <Route path="/" element={<Home />} />
-              <Route path="/join" element={<JoinPage />} />
-              <Route path="/apply" element={<Navigate to="/join" replace />} />
-              <Route path="*" element={<Navigate to="/" replace />} />
-            </Routes>
-          </Suspense>
+          <Routes>
+            <Route path="/" element={<Home />} />
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
         </GlowCursor>
       </TransitionProvider>
     </BrowserRouter>

@@ -106,7 +106,8 @@ const ParticleText = ({
   fontFamily = "'Plus Jakarta Sans', sans-serif",
   glow = true,
   className = '',
-  style
+  style,
+  as: Tag = 'div'
 }) => {
   const anchorRef = useRef(null);
   const canvasRef = useRef(null);
@@ -646,9 +647,9 @@ const ParticleText = ({
 
   return (
     <>
-      <div ref={anchorRef} className={`particle-text-anchor ${className}`} style={style} aria-label={text}>
+      <Tag ref={anchorRef} className={`particle-text-anchor ${className}`} style={style} aria-label={text}>
         <span className="particle-text__sr">{text}</span>
-      </div>
+      </Tag>
       <canvas ref={canvasRef} className="particle-text__canvas pointer-events-none absolute inset-0 w-full h-full" style={{ zIndex: 2 }} aria-hidden="true" />
     </>
   );
