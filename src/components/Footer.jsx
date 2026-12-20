@@ -10,6 +10,7 @@ import {
   DiscordLogo,
   LinkedinLogo,
   InstagramLogo,
+  Cloud,
   EnvelopeSimple,
   MapPin,
   ArrowUpRight,
@@ -22,29 +23,33 @@ const QUICK_LINKS = [
   { label: 'Events & Workshops', href: '#events' },
   { label: 'Core Leadership', href: '#team' },
   { label: 'Gallery', href: '#gallery' },
-  { label: 'Apply to Join', href: '/join' },
 ]
 
 const SOCIAL_LINKS = [
   {
     icon: InstagramLogo,
     label: 'Instagram',
-    href: 'https://www.instagram.com/awssbg.vit?utm_source=ig_web_button_share_sheet&rpxt=ZDNlZDc0MzIxNw==',
+    href: 'https://www.instagram.com/awssbgvit?lqvp=MW8xNnRtenRoNXZrdA==',
   },
   {
     icon: LinkedinLogo,
     label: 'LinkedIn',
-    href: 'https://www.linkedin.com/company/awssbgvit/home/',
+    href: 'https://www.linkedin.com/company/awssbgvit',
   },
   {
     icon: GithubLogo,
     label: 'GitHub',
-    href: 'https://github.com/vCloudOps-x-AWS',
+    href: 'https://github.com/AWS-SBG-VITP',
   },
   {
     icon: DiscordLogo,
     label: 'Discord',
     href: 'https://discord.gg/yMZhKMhc2n',
+  },
+  {
+    icon: Cloud,
+    label: 'AWS Builder Center',
+    href: 'https://builder.aws.com/connect/space/2efa3167-3e35-315f-968c-671760a05a75/student-builder-x-vit-pune',
   },
 ]
 
@@ -100,8 +105,6 @@ export default function Footer() {
       } else {
         transitionTo(`/${href}`)
       }
-    } else if (href === '/join' && !isHomePage) {
-      scrollToTop()
     } else {
       transitionTo(href)
     }
@@ -150,6 +153,7 @@ export default function Footer() {
                     target="_blank"
                     rel="noreferrer"
                     aria-label={label}
+                    title={label}
                     className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center text-slate-300 hover:text-white hover:bg-white/10 hover:border-sky-400/30 hover:scale-105 transition-all duration-200"
                   >
                     <Icon weight="bold" className="w-3.5 h-3.5 sm:w-4 sm:h-4" />

@@ -3,9 +3,11 @@ import { useNavigate, useLocation } from 'react-router-dom'
 import { gsap } from 'gsap'
 import { useGSAP } from '@gsap/react'
 import { List, X, ArrowUpRight, DiscordLogo, GithubLogo, LinkedinLogo } from '@phosphor-icons/react'
-import { scrollToTarget, scrollToTop } from '../utils/smoothScroll'
+import { scrollToTarget } from '../utils/smoothScroll'
 import { useScrolled } from '../hooks/useScrolled'
 import { setHasIntroAnimated } from '../utils/introState'
+
+const JOIN_URL = 'https://www.meetup.com/aws-sbg-at-vishwakarma-university-pune-campus/welcome/join/'
 
 const NAV_LINKS = [
   { label: 'Home', href: '#home' },
@@ -19,7 +21,6 @@ export default function Navbar() {
   const navigate = useNavigate()
   const location = useLocation()
   const isHomePage = location.pathname === '/'
-  const isJoinPage = location.pathname === '/join'
 
   const [active, setActive] = useState('#home')
   const [menuOpen, setMenuOpen] = useState(false)
@@ -124,16 +125,8 @@ export default function Navbar() {
     }
   }
 
-  const handleJoinClick = (e) => {
-    e.preventDefault()
+  const handleJoinClick = () => {
     setMenuOpen(false)
-    if (!isJoinPage) {
-      setHasIntroAnimated(true)
-      navigate('/join')
-      window.scrollTo({ top: 0, left: 0, behavior: 'instant' })
-    } else {
-      scrollToTop()
-    }
   }
 
   return (
@@ -188,34 +181,34 @@ export default function Navbar() {
 
           {/* Desktop CTA */}
           <div className="hidden md:flex pl-2 pr-1">
-            <button
-              type="button"
+            <a
+              href={JOIN_URL}
+              target="_blank"
+              rel="noopener noreferrer"
               onClick={handleJoinClick}
-              className={`group relative overflow-hidden flex items-center gap-2 pl-4 pr-1.5 py-1.5 rounded-full font-bold text-xs sm:text-sm transition-all duration-300 cursor-pointer ${
-                isJoinPage
-                  ? 'bg-sky-400 text-slate-950 shadow-[0_0_20px_rgba(56,189,248,0.6)] ring-2 ring-sky-300/60'
-                  : 'bg-gradient-to-r from-sky-400 to-sky-200 text-slate-950 hover:shadow-[0_0_24px_rgba(56,189,248,0.5)] hover:scale-[1.03] active:scale-[0.95]'
-              }`}
+              className="group relative overflow-hidden flex items-center gap-2 pl-4 pr-1.5 py-1.5 rounded-full font-bold text-xs sm:text-sm transition-all duration-300 cursor-pointer bg-gradient-to-r from-sky-400 to-sky-200 text-slate-950 hover:shadow-[0_0_24px_rgba(56,189,248,0.5)] hover:scale-[1.03] active:scale-[0.95]"
             >
               <span className="relative z-10">Join Us</span>
               <div className="relative z-10 w-6 h-6 rounded-full bg-slate-950/15 flex items-center justify-center transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5">
                 <ArrowUpRight weight="bold" className="w-3.5 h-3.5" />
               </div>
-            </button>
+            </a>
           </div>
 
           {/* Mobile Right Controls: Hamburger Toggle (+ optional tablet Join) */}
           <div className="flex md:hidden items-center gap-2 shrink-0">
             {/* Tablet-only quick Join button; hidden on narrow mobile (<640px) to prevent overlap */}
             {!menuOpen && (
-              <button
-                type="button"
+              <a
+                href={JOIN_URL}
+                target="_blank"
+                rel="noopener noreferrer"
                 onClick={handleJoinClick}
                 className="relative overflow-hidden hidden sm:inline-flex px-3 py-1.5 rounded-full bg-gradient-to-r from-sky-400 to-sky-300 text-slate-950 font-bold text-xs items-center gap-1 active:scale-95 transition-all shadow-[0_0_12px_rgba(56,189,248,0.3)] shrink-0 whitespace-nowrap cursor-pointer"
               >
                 <span className="relative z-10">Join Us</span>
                 <ArrowUpRight weight="bold" className="w-3.5 h-3.5 relative z-10" />
-              </button>
+              </a>
             )}
 
             <button
@@ -261,14 +254,16 @@ export default function Navbar() {
           })}
 
           <div className="mobile-nav-item pt-4">
-            <button
-              type="button"
+            <a
+              href={JOIN_URL}
+              target="_blank"
+              rel="noopener noreferrer"
               onClick={handleJoinClick}
               className="w-full flex items-center justify-center gap-3 py-3.5 px-6 rounded-2xl bg-gradient-to-r from-sky-400 to-sky-200 text-slate-950 font-bold text-base shadow-[0_0_25px_rgba(56,189,248,0.35)] active:scale-98 transition-transform cursor-pointer"
             >
               <span>Join Us</span>
               <ArrowUpRight weight="bold" className="w-4 h-4" />
-            </button>
+            </a>
           </div>
         </div>
 
@@ -276,7 +271,7 @@ export default function Navbar() {
         <div className="max-w-sm mx-auto w-full pt-8 border-t border-white/10 flex flex-col items-center gap-4">
           <div className="flex items-center gap-6">
             <a
-              href="https://github.com/vCloudOps-x-AWS"
+              href="https://github.com/AWS-SBG-VITP"
               target="_blank"
               rel="noreferrer"
               aria-label="GitHub"
@@ -294,7 +289,7 @@ export default function Navbar() {
               <DiscordLogo weight="fill" className="w-6 h-6" />
             </a>
             <a
-              href="https://www.linkedin.com/company/awssbgvit/home/"
+              href="https://www.linkedin.com/company/awssbgvit"
               target="_blank"
               rel="noreferrer"
               aria-label="LinkedIn"

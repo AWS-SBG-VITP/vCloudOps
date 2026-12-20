@@ -3,13 +3,10 @@
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/Logo/aws-favicon.svg" />
-    <link rel="icon" type="image/png" href="/Logo/aws-favicon-badge.png" />
-    <link rel="apple-touch-icon" href="/Logo/aws-favicon-badge.png" />
+    <link rel="icon" type="image/png" sizes="64x64" href="/Logo/aws-favicon-badge.png" />
+    <link rel="icon" type="image/png" sizes="512x512" href="/Logo/aws-icon.png" />
+    <link rel="apple-touch-icon" sizes="512x512" href="/Logo/aws-icon.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta
-      name="keywords"
-      content="AWS SBG, AWS Student Community, VIT Pune, Cloud Computing, DevOps, Cloud Engineering, CNCF, Terraform, Kubernetes, Student Club, vCloudOps"
-    />
     <meta name="author" content="AWS SBG x VIT" />
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
     <meta name="theme-color" content="#050B18" />
@@ -24,6 +21,8 @@
     <meta property="og:site_name" content="AWS SBG x VIT" />
     <meta property="og:locale" content="en_US" />
     <meta property="og:image" content="__SITE_URL__/Logo/logo-full.png" />
+    <meta property="og:image:width" content="1565" />
+    <meta property="og:image:height" content="1226" />
     <meta property="og:image:alt" content="AWS SBG x VIT — Cloud Computing &amp; DevOps Community" />
 
     <!-- Twitter / X Card -->
@@ -35,17 +34,92 @@
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
-        "@type": "Organization",
-        "name": "AWS SBG x VIT",
-        "alternateName": "vCloudOps",
-        "url": "__SITE_URL__/",
-        "logo": "__SITE_URL__/Logo/aws-favicon-badge.png",
-        "description": "Student-led Cloud Computing & DevOps community at Vishwakarma Institute of Technology, Pune.",
-        "sameAs": [
-          "https://github.com/vCloudOps-x-AWS",
-          "https://www.linkedin.com/company/awssbgvit/home/",
-          "https://www.instagram.com/awssbg.vit",
-          "https://discord.gg/yMZhKMhc2n"
+        "@graph": [
+          {
+            "@type": "Organization",
+            "@id": "__SITE_URL__/#organization",
+            "name": "AWS SBG x VIT",
+            "alternateName": ["vCloudOps", "AWS SBG VIT Pune"],
+            "url": "__SITE_URL__/",
+            "email": "vcloudops@vit.edu",
+            "logo": {
+              "@type": "ImageObject",
+              "url": "__SITE_URL__/Logo/aws-icon.png",
+              "width": 512,
+              "height": 512
+            },
+            "description": "Student-led Cloud Computing & DevOps community at Vishwakarma Institute of Technology, Pune.",
+            "address": {
+              "@type": "PostalAddress",
+              "addressLocality": "Pune",
+              "addressRegion": "Maharashtra",
+              "addressCountry": "IN"
+            },
+            "parentOrganization": {
+              "@type": "CollegeOrUniversity",
+              "name": "Vishwakarma Institute of Technology, Pune"
+            },
+            "sameAs": [
+              "https://github.com/AWS-SBG-VITP",
+              "https://www.linkedin.com/company/awssbgvit",
+              "https://www.instagram.com/awssbgvit",
+              "https://discord.gg/yMZhKMhc2n",
+              "https://builder.aws.com/connect/space/2efa3167-3e35-315f-968c-671760a05a75/student-builder-x-vit-pune"
+            ]
+          },
+          {
+            "@type": "WebSite",
+            "@id": "__SITE_URL__/#website",
+            "url": "__SITE_URL__/",
+            "name": "AWS SBG x VIT",
+            "alternateName": ["vCloudOps", "AWS SBG VIT Pune"],
+            "publisher": {
+              "@id": "__SITE_URL__/#organization"
+            },
+            "inLanguage": "en"
+          },
+          {
+            "@type": "Event",
+            "name": "RAG & Roll: Intro to AWS and CNCF",
+            "description": "An interactive session introducing CNCF, Cloud Native technologies, LLMs, RAG, embeddings, vector databases, and building an AI-powered chatbot with AWS tools and services.",
+            "startDate": "2026-12-05T15:00:00+05:30",
+            "endDate": "2026-12-05T19:45:00+05:30",
+            "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode",
+            "location": {
+              "@type": "Place",
+              "name": "Vishwakarma Institute of Technology, Bibwewadi, Pune",
+              "address": {
+                "@type": "PostalAddress",
+                "addressLocality": "Pune",
+                "addressRegion": "Maharashtra",
+                "addressCountry": "IN"
+              }
+            },
+            "organizer": {
+              "@id": "__SITE_URL__/#organization"
+            },
+            "url": "https://www.meetup.com/aws-sbg-at-vishwakarma-inst-of-technology-bibwewadi-campus/events/317583173/"
+          },
+          {
+            "@type": "Event",
+            "name": "Commit to Git: Hands-On Git & GitHub Workshop",
+            "description": "An interactive hands-on workshop covering repository management, branching, team pull requests, and an introduction to Cloud & DevOps.",
+            "startDate": "2026-10-12",
+            "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode",
+            "location": {
+              "@type": "Place",
+              "name": "New Seminar Hall, VIT Pune",
+              "address": {
+                "@type": "PostalAddress",
+                "addressLocality": "Pune",
+                "addressRegion": "Maharashtra",
+                "addressCountry": "IN"
+              }
+            },
+            "organizer": {
+              "@id": "__SITE_URL__/#organization"
+            }
+          }
         ]
       }
     </script>
@@ -53,7 +127,7 @@
     <!-- page metadata -->
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root"><!-- prerendered content --></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

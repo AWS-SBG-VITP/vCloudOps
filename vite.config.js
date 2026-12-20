@@ -8,7 +8,51 @@ import { pageMeta } from './src/pageMeta.js'
 
 const DEFAULT_SITE_URL = 'https://www.awssbgvitp.in'
 
-function renderPage(html, page, origin) {
+const prerenderedBody = {
+  home: `<main style="background:#050B18;color:#F8FAFC;min-height:100vh;padding:6rem 1.5rem;font-family:'Plus Jakarta Sans',sans-serif;max-width:64rem;margin:0 auto;">
+      <header>
+        <p>AWS SBG x VIT (vCloudOps) &middot; Vishwakarma Institute of Technology, Pune</p>
+        <h1>Architect the Cloud. Deploy the Future.</h1>
+        <p>The official AWS Student Builder Group at VIT Pune — building hands-on cloud, DevOps, and AI systems together.</p>
+        <nav aria-label="Primary">
+          <a href="#about">Our Mission</a> &middot;
+          <a href="#events">Events &amp; Workshops</a> &middot;
+          <a href="#team">Core Leadership</a> &middot;
+          <a href="#gallery">Gallery</a>
+        </nav>
+      </header>
+      <section id="about">
+        <h2>We don't just learn the cloud — we build it.</h2>
+        <p>AWS SBG x VIT (vCloudOps) is a student-led engineering collective at VIT Pune bridging the gap between university coursework and production engineering. From self-healing Kubernetes clusters to immutable infrastructure — we ship real systems with measurable impact.</p>
+        <ul>
+          <li><strong>Cloud Systems:</strong> High-availability AWS infrastructure, multi-region setups, and secure serverless microservices.</li>
+          <li><strong>Automated Delivery:</strong> Production CI/CD pipelines, containerized workloads with Docker, and automated Kubernetes orchestration.</li>
+          <li><strong>Student Community:</strong> Hands-on campus lab sprints, hackathons, and real-world production engineering mentorship.</li>
+        </ul>
+      </section>
+      <section id="events">
+        <h2>Level Up Your Cloud Craft</h2>
+        <ul>
+          <li><strong>RAG &amp; Roll: Intro to AWS and CNCF</strong> (5 Dec 2026, VIT Pune) — Build your own AI chatbot on AWS and get started with Cloud Native &amp; CNCF.</li>
+          <li><strong>Commit to Git: Hands-On Git &amp; GitHub Workshop</strong> (12 Oct 2026, New Seminar Hall, VIT Pune) — Repository management, branching, and real-world pull requests.</li>
+          <li><strong>Weekly AWS Builder Workshops</strong> (Every Sunday, Online Live) — Serverless APIs with AWS Lambda, Amazon S3, CloudFront, and Amazon Bedrock.</li>
+          <li><strong>26 Roadmap: AI &amp; Agentic AI Hackathon</strong> (TBA) — Autonomous Agentic AI, RAG, and Machine Learning on AWS.</li>
+        </ul>
+      </section>
+      <footer>
+        <p>Contact: <a href="mailto:vcloudops@vit.edu">vcloudops@vit.edu</a> &middot; VIT Pune &middot; Bibwewadi</p>
+        <p>
+          <a href="https://github.com/AWS-SBG-VITP">GitHub</a> &middot;
+          <a href="https://www.linkedin.com/company/awssbgvit">LinkedIn</a> &middot;
+          <a href="https://www.instagram.com/awssbgvit">Instagram</a> &middot;
+          <a href="https://discord.gg/yMZhKMhc2n">Discord</a> &middot;
+          <a href="https://builder.aws.com/connect/space/2efa3167-3e35-315f-968c-671760a05a75/student-builder-x-vit-pune">AWS Builder Center</a>
+        </p>
+      </footer>
+    </main>`,
+}
+
+function renderPage(html, page, body, origin) {
   const escape = value => value.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;')
   const title = escape(page.title)
   const description = escape(page.description)
@@ -23,7 +67,9 @@ function renderPage(html, page, origin) {
     `<meta name="twitter:title" content="${title}" />`,
     `<meta name="twitter:description" content="${description}" />`,
   ]
-  return html.replace('<!-- page metadata -->', tags.join('\n    '))
+  return html
+    .replace('<!-- page metadata -->', tags.join('\n    '))
+    .replace('<!-- prerendered content -->', body)
 }
 
 function seoPlugin() {
@@ -37,11 +83,10 @@ function seoPlugin() {
     },
     transformIndexHtml: {
       order: 'pre',
-      handler(html, ctx) {
+      handler(html) {
         const template = html.replaceAll('__SITE_URL__', origin)
         if (!isDev) return template
-        const path = (ctx.originalUrl || ctx.path).split('?')[0]
-        return renderPage(template, /^\/join\/?$/.test(path) ? pageMeta.join : pageMeta.home, origin)
+        return renderPage(template, pageMeta.home, prerenderedBody.home, origin)
       },
     },
     generateBundle: {
@@ -49,9 +94,7 @@ function seoPlugin() {
       handler(_, bundle) {
         const index = bundle['index.html']
         if (!index) return
-        const template = index.source
-        index.source = renderPage(template, pageMeta.home, origin)
-        this.emitFile({ type: 'asset', fileName: 'join.html', source: renderPage(template, pageMeta.join, origin) })
+        index.source = renderPage(index.source, pageMeta.home, prerenderedBody.home, origin)
       },
     },
     writeBundle(options) {
