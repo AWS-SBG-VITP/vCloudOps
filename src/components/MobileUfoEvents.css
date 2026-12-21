@@ -831,12 +831,7 @@
     transform: translateY(-2px) scale(1.05);
   }
 
-  /* Hide buttons on desktop/laptop (navigation is scroll-driven) */
-  .floating-nav-bar,
-  .swipe-hint-label {
-    display: none !important;
-  }
-
+  /* Show touch controls up to 1023px (tablet/mobile); desktop >=1024px uses sticky split stream */
   .beam-details-modal-card {
     max-width: 450px;
   }

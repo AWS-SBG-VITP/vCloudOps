@@ -1,5 +1,5 @@
 import { useEffect, lazy, Suspense } from 'react'
-import { initSmoothScroll, scrollToTarget } from '../utils/smoothScroll'
+import { destroySmoothScroll, initSmoothScroll, scrollToTarget } from '../utils/smoothScroll'
 import { pageMeta } from '../pageMeta'
 import { usePageMeta } from '../hooks/usePageMeta'
 import SpaceBackground from '../components/SpaceBackground'
@@ -28,15 +28,17 @@ export default function Home() {
 
   // Initialize Lenis buttery-smooth scrolling with GSAP ScrollTrigger synchronization
   useEffect(() => {
-    const lenis = initSmoothScroll()
+    initSmoothScroll()
+    let hashTimer = null
     if (window.location.hash) {
       const hash = window.location.hash
-      setTimeout(() => {
+      hashTimer = window.setTimeout(() => {
         scrollToTarget(hash)
       }, 150)
     }
     return () => {
-      if (lenis) lenis.destroy()
+      if (hashTimer !== null) window.clearTimeout(hashTimer)
+      destroySmoothScroll()
     }
   }, [])
 

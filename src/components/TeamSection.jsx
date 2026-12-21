@@ -62,13 +62,11 @@ const TEAMS = [
   { id: 'cybersecurity', label: 'Cybersecurity', color: '#ff5e5e', logo: '/team-logos/cybersecurity.webp', members: MEMBERS.filter((member) => member.domain === 'Cybersecurity') },
 ]
 
-const AUTO_OPEN_DELAY = 600
 const CARD_TRANSITION_MS = 480
 const CLOSE_TRANSITION_MS = 340
-const DOMAIN_TRANSITION_MS = 500
-const PIN_EDGE_INSET = 32
-const DOMAIN_BOX_WIDTH = 260
-const DOMAIN_GAP = 52
+const DOMAIN_BOX_WIDTH = 280
+const DOMAIN_GAP = 36
+const DOMAIN_SCROLL_EASE = (t) => 1 - (1 - t) ** 3
 
 function PlanetFace({ color, label, variant = 'default' }) {
   const rawId = useId()
@@ -124,41 +122,126 @@ function DomainBox({ team, onOpen, isCore = false, isOpen = false, tabIndex }) {
   )
 }
 
-function DomainCarousel({ index, onNavigate, onOpen, locked, selectedTeam }) {
-  const viewportRef = useRef(null)
-  const [width, setWidth] = useState(0)
+function DomainCarousel({
+  index,
+  viewportRef,
+  trackRef,
+  progressBarRef,
+  slideRefs,
+  pinTriggerRef,
+  onNavigate,
+  onOpen,
+  locked,
+  selectedTeam,
+}) {
+  const dragStateRef = useRef({ active: false, pointerId: null, startX: 0, startScroll: 0, moved: false })
+  const suppressClickRef = useRef(false)
 
-  useEffect(() => {
-    const viewport = viewportRef.current
-    if (!viewport) return
-    const resize = () => setWidth(viewport.clientWidth)
-    resize()
-    const observer = new ResizeObserver(resize)
-    observer.observe(viewport)
-    return () => observer.disconnect()
+  const handleOpen = useCallback((team, opener, logo) => {
+    if (suppressClickRef.current) {
+      suppressClickRef.current = false
+      return
+    }
+    onOpen(team, opener, logo)
+  }, [onOpen])
+
+  const onPointerDown = useCallback((event) => {
+    if (event.pointerType !== 'mouse' || event.button !== 0 || locked) return
+    dragStateRef.current = {
+      active: true,
+      pointerId: event.pointerId,
+      startX: event.clientX,
+      startScroll: window.scrollY,
+      moved: false,
+    }
+  }, [locked])
+
+  const onPointerMove = useCallback((event) => {
+    const drag = dragStateRef.current
+    if (!drag.active || drag.pointerId !== event.pointerId) return
+    const deltaX = event.clientX - drag.startX
+    if (!drag.moved && Math.abs(deltaX) > 8) {
+      drag.moved = true
+      event.currentTarget.setPointerCapture?.(event.pointerId)
+      event.currentTarget.classList.add('is-dragging')
+    }
+    if (!drag.moved) return
+    event.preventDefault()
+    const rawY = Math.max(0, drag.startScroll - deltaX * 1.15)
+    const trigger = pinTriggerRef.current
+    const nextY = trigger ? Math.max(trigger.start, Math.min(trigger.end, rawY)) : rawY
+    const lenis = getLenis()
+    if (lenis) lenis.scrollTo(nextY, { immediate: true })
+    else window.scrollTo({ top: nextY, behavior: 'instant' })
+  }, [pinTriggerRef])
+
+  const endDrag = useCallback((event) => {
+    const drag = dragStateRef.current
+    if (!drag.active || (event.pointerId != null && drag.pointerId !== event.pointerId)) return
+    drag.active = false
+    if (drag.moved) {
+      suppressClickRef.current = true
+      window.setTimeout(() => { suppressClickRef.current = false }, 0)
+      event.currentTarget.classList.remove('is-dragging')
+      if (event.currentTarget.hasPointerCapture?.(drag.pointerId)) {
+        event.currentTarget.releasePointerCapture(drag.pointerId)
+      }
+    }
+    drag.moved = false
+    drag.pointerId = null
   }, [])
-
-  const navigate = useCallback((direction) => {
-    if (locked || index + direction < 0 || index + direction >= TEAMS.length) return false
-    onNavigate(index + direction, direction)
-    return true
-  }, [index, locked, onNavigate])
 
   return (
     <div className="team-domain-carousel" style={{ '--domain-box-width': `${DOMAIN_BOX_WIDTH}px`, '--domain-gap': `${DOMAIN_GAP}px` }}>
-      <div ref={viewportRef} className="team-domain-carousel__viewport" aria-label="Team domains carousel">
-        <div className="team-domain-carousel__track" style={{ transform: `translate3d(${width / 2 - DOMAIN_BOX_WIDTH / 2 - index * (DOMAIN_BOX_WIDTH + DOMAIN_GAP)}px, 0, 0)` }}>
-          {TEAMS.map((team, teamIndex) => {
-            const distance = teamIndex - index
-            const bend = Math.min(Math.abs(distance), 3)
-            return <div key={team.id} className="team-domain-carousel__slide" style={{ '--arch-y': `${bend * bend * 7}px`, '--arch-tilt': `${Math.sign(distance) * -bend * 3}deg`, '--arch-twist': `${Math.sign(distance) * -bend * 6}deg`, '--arch-scale': 1 - bend * .035 }}>
-              <DomainBox team={team} onOpen={onOpen} isCore={teamIndex === 0} isOpen={selectedTeam?.id === team.id} tabIndex={teamIndex === index ? 0 : -1} />
+      <div
+        ref={viewportRef}
+        className="team-domain-carousel__viewport"
+        aria-label="Team domains horizontal showcase"
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={endDrag}
+        onPointerCancel={endDrag}
+        onLostPointerCapture={endDrag}
+      >
+        <div ref={trackRef} className="team-domain-carousel__track">
+          {TEAMS.map((team, teamIndex) => (
+            <div
+              key={team.id}
+              ref={(el) => { slideRefs.current[teamIndex] = el }}
+              className={`team-domain-carousel__slide${teamIndex === index ? ' is-active' : ''}`}
+            >
+              <DomainBox
+                team={team}
+                onOpen={handleOpen}
+                isCore={teamIndex === 0}
+                isOpen={selectedTeam?.id === team.id}
+                tabIndex={teamIndex === index ? 0 : -1}
+              />
             </div>
-          })}
+          ))}
         </div>
       </div>
-      <div className="team-domain-carousel__caption" aria-live="polite"><span>{TEAMS[index].label}</span><small>{String(index + 1).padStart(2, '0')} / {TEAMS.length}</small></div>
-      <div className="team-domain-carousel__controls"><button type="button" onClick={() => navigate(-1)} disabled={locked || index === 0} aria-label="Previous domain"><ArrowLeft aria-hidden="true" />Previous</button><button type="button" onClick={() => navigate(1)} disabled={locked || index === TEAMS.length - 1} aria-label="Next domain">Next<ArrowRight aria-hidden="true" /></button></div>
+
+      <div className="team-domain-carousel__meta">
+        <div className="team-domain-carousel__caption" aria-live="polite">
+          <span>{TEAMS[index].label}</span>
+          <small>{String(index + 1).padStart(2, '0')} / {TEAMS.length}</small>
+        </div>
+
+        <div className="team-domain-carousel__progress" aria-hidden="true">
+          <div ref={progressBarRef} className="team-domain-carousel__progress-bar" />
+        </div>
+
+        <div className="team-domain-carousel__controls">
+          <button type="button" onClick={() => onNavigate(-1)} disabled={locked || index === 0} aria-label="Previous domain">
+            <ArrowLeft aria-hidden="true" />Previous
+          </button>
+          <span className="team-domain-carousel__hint" aria-hidden="true">Scroll or drag</span>
+          <button type="button" onClick={() => onNavigate(1)} disabled={locked || index === TEAMS.length - 1} aria-label="Next domain">
+            Next<ArrowRight aria-hidden="true" />
+          </button>
+        </div>
+      </div>
     </div>
   )
 }
@@ -382,430 +465,118 @@ function MemberView({ team, activeIndex, setActiveIndex, onClose, reduced, opene
 
 export default function TeamSection() {
   const reduced = useReducedMotion()
-  const [webglAvailable] = useState(() => {
-    try { return Boolean(document.createElement('canvas').getContext('webgl2')) } catch { return false }
-  })
-  const carouselEnabled = !reduced && webglAvailable
+  const carouselEnabled = !reduced
   const [selectedTeam, setSelectedTeam] = useState(null)
-  const [autoOpenDisabled, setAutoOpenDisabled] = useState(false)
   const [originRect, setOriginRect] = useState(null)
   const [activeIndex, setActiveIndex] = useState(0)
   const [domainIndex, setDomainIndex] = useState(0)
-  const [domainNavigating, setDomainNavigating] = useState(false)
-  const domainStepRef = useRef(null)
+
+  const sectionRef = useRef(null)
+  const carouselRef = useRef(null)
+  const viewportRef = useRef(null)
+  const trackRef = useRef(null)
+  const progressBarRef = useRef(null)
+  const slideRefs = useRef([])
+  const pinTriggerRef = useRef(null)
   const domainIndexRef = useRef(0)
   const openerRef = useRef(null)
-  const sectionRef = useRef(null)
   const selectedTeamRef = useRef(null)
-  const autoOpenDisabledRef = useRef(false)
-  const nextExpectedTeamIdRef = useRef(TEAMS[0].id)
-  const autoOpenInFlightRef = useRef(false)
-  const automaticallyOpenedTeamRef = useRef(null)
-  const sequenceDirectionRef = useRef(1)
-  const automaticDirectionRef = useRef(1)
-  const autoOpenReadyRef = useRef(true)
-  const autoOpenDelayTimerRef = useRef(null)
-  const pendingAdjacentTeamIdRef = useRef(null)
-  const domainUnlockTimerRef = useRef(null)
-  const pendingPinIndexRef = useRef(null)
-  const pinAnimationActiveRef = useRef(false)
-  const pinTriggerRef = useRef(null)
-  const pinActiveRef = useRef(false)
-  const domainGestureRef = useRef({ lastAt: -Infinity, direction: 0, distance: 0, consumed: false, lockedUntil: 0, pending: 0 })
+  const wheelGestureRef = useRef({ lastAt: -Infinity, direction: 0, distance: 0, consumed: false, lockedUntil: 0, pending: 0 })
   const touchGestureRef = useRef(null)
-  const bypassPinUntilRef = useRef(0)
-  const pulseTweenRef = useRef(null)
-  const pulseStateRef = useRef({ index: 0, played: false, visible: false, readyAt: 0 })
-  const stopDomainPulse = useCallback(() => {
-    const tween = pulseTweenRef.current
-    if (!tween) return
-    tween.kill()
-    const box = tween.targets()[0]
-    box.style.removeProperty('--domain-cue-scale')
-    box.style.removeProperty('will-change')
-    pulseTweenRef.current = null
-  }, [])
-
-  const stopPinMovement = useCallback(() => {
-    if (!pinAnimationActiveRef.current) return
-    const lenis = getLenis()
-    if (lenis) lenis.scrollTo(lenis.scroll, { immediate: true, force: true })
-    pinAnimationActiveRef.current = false
-  }, [])
-
-  const syncPinPosition = useCallback((index, animated = false, restorePin = false) => {
-    const pin = pinTriggerRef.current
-    if (!pin || (!pin.isActive && !restorePin)) return
-    const progress = index / (TEAMS.length - 1)
-    const target = Math.min(pin.end - PIN_EDGE_INSET, Math.max(pin.start + PIN_EDGE_INSET, pin.start + (pin.end - pin.start) * progress))
-    const lenis = getLenis()
-    pinAnimationActiveRef.current = Boolean(lenis && animated)
-    if (lenis) lenis.scrollTo(target, animated ? {
-      duration: DOMAIN_TRANSITION_MS / 1000,
-      easing: (t) => 1 - (1 - t) ** 3,
-      onComplete: () => { pinAnimationActiveRef.current = false },
-    } : { immediate: true, force: true })
-    else window.scrollTo({ top: target, behavior: 'instant' })
-    if (!animated) ScrollTrigger.update()
-  }, [])
-
-  const selectDomain = useCallback((index, mode = 'immediate') => {
-    if (index !== domainIndexRef.current) {
-      stopDomainPulse()
-      pulseStateRef.current = { index, played: false, visible: false, readyAt: mode === 'immediate' ? 0 : performance.now() + DOMAIN_TRANSITION_MS }
-    }
-    domainIndexRef.current = index
-    setDomainIndex(index)
-    if (mode === 'after-close') pendingPinIndexRef.current = index
-    else syncPinPosition(index, mode === 'animated')
-  }, [stopDomainPulse, syncPinPosition])
-
-  const cancelQueuedOpening = useCallback(() => {
-    stopPinMovement()
-    if (autoOpenDelayTimerRef.current) window.clearTimeout(autoOpenDelayTimerRef.current)
-    autoOpenDelayTimerRef.current = null
-    pendingAdjacentTeamIdRef.current = null
-    pendingPinIndexRef.current = null
-    domainGestureRef.current.pending = 0
-    touchGestureRef.current = null
-    if (domainUnlockTimerRef.current) window.clearTimeout(domainUnlockTimerRef.current)
-    domainUnlockTimerRef.current = null
-    setDomainNavigating(false)
-    autoOpenReadyRef.current = true
-  }, [stopPinMovement])
-
-  useEffect(() => {
-    if (!carouselEnabled) return
-    const onLinkClick = (event) => {
-      const link = event.target instanceof Element ? event.target.closest('a[href^="#"]') : null
-      const target = link?.getAttribute('href')
-      if (target === '#team') { bypassPinUntilRef.current = 0; return }
-      if (!target) return
-      bypassPinUntilRef.current = performance.now() + 2500
-      cancelQueuedOpening()
-    }
-    document.addEventListener('click', onLinkClick, true)
-    return () => document.removeEventListener('click', onLinkClick, true)
-  }, [cancelQueuedOpening, carouselEnabled])
 
   useEffect(() => {
     selectedTeamRef.current = selectedTeam
   }, [selectedTeam])
 
-  useEffect(() => {
-    if (selectedTeam || pendingPinIndexRef.current == null) return
-    const index = pendingPinIndexRef.current
-    pendingPinIndexRef.current = null
-    const frame = requestAnimationFrame(() => syncPinPosition(index, true, Boolean(pendingAdjacentTeamIdRef.current)))
-    return () => cancelAnimationFrame(frame)
-  }, [selectedTeam, syncPinPosition])
-
-  const openTeam = useCallback((team, opener, logo, source = 'manual') => {
-    if (selectedTeamRef.current) return
-    if (source === 'auto') {
-      if (
-        autoOpenDisabledRef.current ||
-        selectedTeamRef.current ||
-        autoOpenInFlightRef.current ||
-        !autoOpenReadyRef.current ||
-        nextExpectedTeamIdRef.current !== team.id
-      ) return
-      autoOpenInFlightRef.current = true
-      autoOpenReadyRef.current = false
-      pendingAdjacentTeamIdRef.current = null
-      automaticallyOpenedTeamRef.current = team.id
-      automaticDirectionRef.current = sequenceDirectionRef.current
-    } else {
-      cancelQueuedOpening()
-      automaticallyOpenedTeamRef.current = null
-      // An explicit click starts a new traversal after the previous one was canceled.
-      autoOpenDisabledRef.current = false
-      setAutoOpenDisabled(false)
+  const scrollToDomainIndex = useCallback((targetIndex, immediate = false) => {
+    const clamped = Math.max(0, Math.min(TEAMS.length - 1, targetIndex))
+    const trigger = pinTriggerRef.current
+    if (!trigger) {
+      domainIndexRef.current = clamped
+      setDomainIndex(clamped)
+      return
     }
+    const progress = TEAMS.length > 1 ? clamped / (TEAMS.length - 1) : 0
+    const targetY = trigger.start + (trigger.end - trigger.start) * progress
+    const lenis = getLenis()
+    if (lenis) {
+      lenis.scrollTo(targetY, immediate ? { immediate: true, force: true } : { duration: 0.8, easing: DOMAIN_SCROLL_EASE })
+    } else {
+      window.scrollTo({ top: targetY, behavior: immediate ? 'instant' : 'smooth' })
+    }
+  }, [])
 
-    stopDomainPulse()
-    pulseStateRef.current.played = true
-    pulseStateRef.current.suppressUntil = Infinity
+  const navigateDomain = useCallback((direction) => {
+    if (selectedTeamRef.current) return false
+    const next = Math.max(0, Math.min(TEAMS.length - 1, domainIndexRef.current + direction))
+    if (next === domainIndexRef.current) return false
+    scrollToDomainIndex(next)
+    return true
+  }, [scrollToDomainIndex])
+
+  const openTeam = useCallback((team, opener, logo) => {
+    if (selectedTeamRef.current) return
     // Remove the lens transform before measuring the original logo for the dock.
-    sectionRef.current.classList.add('has-open-member')
+    sectionRef.current?.classList.add('has-open-member')
     selectedTeamRef.current = team
-    const initialIndex = source === 'auto' && automaticDirectionRef.current < 0
-      ? team.members.length - 1
-      : 0
-    setActiveIndex(initialIndex)
+    setActiveIndex(0)
     openerRef.current = opener
     const rect = (logo ?? opener).getBoundingClientRect()
     setOriginRect({ x: rect.x + rect.width / 2, y: rect.y + rect.height / 2 })
     setSelectedTeam(team)
-  }, [cancelQueuedOpening, stopDomainPulse])
-
-  const tryOpenExpectedTeam = useCallback((box = null, direction = sequenceDirectionRef.current) => {
-    if (
-      autoOpenDisabledRef.current ||
-      selectedTeamRef.current ||
-      autoOpenInFlightRef.current ||
-      !autoOpenReadyRef.current ||
-      (carouselEnabled && performance.now() < bypassPinUntilRef.current) ||
-      sequenceDirectionRef.current !== direction
-    ) return
-
-    const expectedTeam = TEAMS.find((team) => team.id === nextExpectedTeamIdRef.current)
-    if (carouselEnabled && (!pinActiveRef.current || TEAMS[domainIndexRef.current]?.id !== expectedTeam?.id)) return
-    const expectedBox = box?.dataset.teamId === expectedTeam?.id
-      ? box
-      : sectionRef.current?.querySelector(`[data-team-id="${expectedTeam?.id}"]`)
-    if (!expectedTeam || !expectedBox) return
-
-    const rect = expectedBox.getBoundingClientRect()
-    const viewportHeight = window.innerHeight
-    const carouselRect = carouselEnabled ? sectionRef.current?.querySelector('.team-domain-carousel__viewport')?.getBoundingClientRect() : rect
-    if (carouselRect && carouselRect.top <= viewportHeight * .85 && carouselRect.bottom >= viewportHeight * .25) {
-      openTeam(expectedTeam, expectedBox, expectedBox.querySelector('.team-domain-box__face > *'), 'auto')
-    }
-  }, [carouselEnabled, openTeam])
-
-  const navigateDomain = useCallback((index, direction) => {
-    if (selectedTeamRef.current) return
-    cancelQueuedOpening()
-    selectDomain(index, 'animated')
-    sequenceDirectionRef.current = direction
-    automaticDirectionRef.current = direction
-    nextExpectedTeamIdRef.current = TEAMS[index].id
-  }, [cancelQueuedOpening, selectDomain])
-
-  useEffect(() => {
-    if (!carouselEnabled) return
-    const domainGesture = domainGestureRef.current
-    const holdQueuedBoundary = (direction) => {
-      const index = domainIndexRef.current
-      return (index + direction < 0 || index + direction >= TEAMS.length) &&
-        pendingAdjacentTeamIdRef.current === TEAMS[index].id
-    }
-    const step = (direction, fromGesture = false) => {
-      const index = domainIndexRef.current
-      if (selectedTeamRef.current || performance.now() < bypassPinUntilRef.current || index + direction < 0 || index + direction >= TEAMS.length) return false
-      const now = performance.now()
-      const gesture = domainGesture
-      if (!autoOpenReadyRef.current) return true
-      if (now < gesture.lockedUntil) {
-        if (fromGesture) gesture.pending = direction
-        return false
-      }
-      gesture.lockedUntil = now + DOMAIN_TRANSITION_MS
-      navigateDomain(index + direction, direction)
-      setDomainNavigating(true)
-      domainUnlockTimerRef.current = window.setTimeout(() => {
-        domainUnlockTimerRef.current = null
-        setDomainNavigating(false)
-        const pending = gesture.pending
-        gesture.pending = 0
-        if (pending && pinActiveRef.current && !selectedTeamRef.current) step(pending)
-      }, DOMAIN_TRANSITION_MS)
-      return true
-    }
-    domainStepRef.current = step
-    const onWheel = (event) => {
-      const insideCarousel = event.target instanceof Element && Boolean(event.target.closest('.team-domain-carousel'))
-      if ((!pinActiveRef.current && !insideCarousel) || selectedTeamRef.current || event.ctrlKey || performance.now() < bypassPinUntilRef.current) return
-      const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? window.innerHeight : 1
-      const dx = event.deltaX * (event.deltaMode === 2 ? window.innerWidth : unit)
-      const dy = event.deltaY * unit
-      if (!dx && !dy) return
-      const now = performance.now()
-      const axis = now - domainGesture.lastAt < 60 && domainGesture.axis
-        ? domainGesture.axis : Math.abs(dx) > Math.abs(dy) ? 'x' : 'y'
-      if (axis === 'y' && !pinActiveRef.current) return
-      const direction = Math.sign(axis === 'x' ? dx : dy)
-      if (domainIndexRef.current + direction < 0 || domainIndexRef.current + direction >= TEAMS.length) {
-        if (axis === 'y' && !holdQueuedBoundary(direction)) return
-        event.preventDefault()
-        event.stopImmediatePropagation()
-        return
-      }
-      event.preventDefault()
-      event.stopImmediatePropagation()
-      const gesture = domainGesture
-      const previousDirection = gesture.direction
-      const intent = wheelGestureDirection(gesture, dy, now, dx)
-      if (previousDirection && previousDirection !== gesture.direction) {
-        gesture.pending = 0
-        gesture.lockedUntil = 0
-      }
-      if (intent) step(intent, true)
-    }
-    const onTouchStart = (event) => {
-      if (selectedTeamRef.current) return
-      const insideCarousel = event.target instanceof Element && Boolean(event.target.closest('.team-domain-carousel'))
-      touchGestureRef.current = (pinActiveRef.current || insideCarousel) && performance.now() >= bypassPinUntilRef.current
-        ? startTouchGesture(event.touches)
-        : null
-    }
-    const onTouchMove = (event) => {
-      if (selectedTeamRef.current) return
-      if (event.touches.length !== 1) { touchGestureRef.current = null; return }
-      if (pendingAdjacentTeamIdRef.current && event.cancelable) event.preventDefault()
-      const delta = touchGestureDelta(touchGestureRef.current, event.touches)
-      const axis = touchGestureRef.current?.axis
-      if (!delta || !axis || (axis === 'y' && !pinActiveRef.current)) return
-      const direction = Math.sign(delta[axis])
-      if (axis === 'y' && (domainIndexRef.current + direction < 0 || domainIndexRef.current + direction >= TEAMS.length) && !holdQueuedBoundary(direction)) return
-      if (event.cancelable) event.preventDefault()
-      event.stopImmediatePropagation()
-    }
-    const onTouchEnd = (event) => {
-      if (selectedTeamRef.current) return
-      const delta = touchGestureDelta(touchGestureRef.current, event.changedTouches)
-      const axis = touchGestureRef.current?.axis
-      touchGestureRef.current = null
-      if (delta && axis && (axis === 'x' || pinActiveRef.current) && Math.abs(delta[axis]) >= 40) step(Math.sign(delta[axis]), true)
-    }
-    const onKeyDown = (event) => {
-      const insideCarousel = event.target instanceof Element && Boolean(event.target.closest('.team-domain-carousel'))
-      const horizontal = ['ArrowLeft', 'ArrowRight'].includes(event.key)
-      if ((!pinActiveRef.current && !(horizontal && insideCarousel)) || selectedTeamRef.current || event.repeat || performance.now() < bypassPinUntilRef.current) return
-      if (event.target instanceof HTMLElement && event.target.closest('input, textarea, select, [contenteditable="true"]')) return
-      const direction = ['ArrowDown', 'ArrowRight', 'PageDown'].includes(event.key) ? 1 : ['ArrowUp', 'ArrowLeft', 'PageUp'].includes(event.key) ? -1 : 0
-      if (!direction) return
-      if (domainIndexRef.current + direction < 0 || domainIndexRef.current + direction >= TEAMS.length) {
-        if (!horizontal && !holdQueuedBoundary(direction)) return
-        event.preventDefault()
-        event.stopImmediatePropagation()
-        return
-      }
-      event.preventDefault()
-      event.stopImmediatePropagation()
-      if (step(direction) && horizontal && event.target instanceof Element && event.target.closest('.team-domain-box')) {
-        sectionRef.current.querySelector(`[data-team-id="${TEAMS[domainIndexRef.current].id}"]`)?.focus({ preventScroll: true })
-      }
-    }
-    window.addEventListener('wheel', onWheel, { passive: false, capture: true })
-    window.addEventListener('touchstart', onTouchStart, { passive: true, capture: true })
-    window.addEventListener('touchmove', onTouchMove, { passive: false, capture: true })
-    window.addEventListener('touchend', onTouchEnd, { passive: true, capture: true })
-    const onTouchCancel = () => { touchGestureRef.current = null }
-    window.addEventListener('touchcancel', onTouchCancel, { passive: true, capture: true })
-    window.addEventListener('pointercancel', onTouchCancel, true)
-    window.addEventListener('keydown', onKeyDown, true)
-    return () => {
-      domainStepRef.current = null
-      if (domainUnlockTimerRef.current) window.clearTimeout(domainUnlockTimerRef.current)
-      domainUnlockTimerRef.current = null
-      domainGesture.pending = 0
-      touchGestureRef.current = null
-      window.removeEventListener('wheel', onWheel, true)
-      window.removeEventListener('touchstart', onTouchStart, true)
-      window.removeEventListener('touchmove', onTouchMove, true)
-      window.removeEventListener('touchend', onTouchEnd, true)
-      window.removeEventListener('touchcancel', onTouchCancel, true)
-      window.removeEventListener('pointercancel', onTouchCancel, true)
-      window.removeEventListener('keydown', onKeyDown, true)
-    }
-  }, [carouselEnabled, navigateDomain])
-
-  const closeTeam = useCallback((reason = 'completed', direction) => {
-    const automaticallyOpenedTeamId = automaticallyOpenedTeamRef.current
-    const closingTeamId = selectedTeamRef.current?.id
-
-    if (autoOpenDelayTimerRef.current) {
-      window.clearTimeout(autoOpenDelayTimerRef.current)
-      autoOpenDelayTimerRef.current = null
-    }
-    pendingAdjacentTeamIdRef.current = null
-    autoOpenReadyRef.current = true
-
-    if (reason === 'button') {
-      autoOpenDisabledRef.current = true
-      setAutoOpenDisabled(true)
-      cancelQueuedOpening()
-      if (carouselEnabled && closingTeamId) selectDomain(TEAMS.findIndex((team) => team.id === closingTeamId), 'after-close')
-    } else if (automaticallyOpenedTeamId || (reason === 'completed' && closingTeamId && !autoOpenDisabledRef.current && !reduced)) {
-      // Dismissal retains its existing sequence behavior; only completed
-      // traversal changes direction based on the final member gesture.
-      const completionDirection = reason === 'completed' ? direction : automaticDirectionRef.current
-      if (reason === 'completed') {
-        sequenceDirectionRef.current = completionDirection
-        automaticDirectionRef.current = completionDirection
-      }
-      const currentIndex = TEAMS.findIndex((team) => team.id === closingTeamId)
-      const nextTeam = TEAMS[currentIndex + completionDirection]
-      nextExpectedTeamIdRef.current = nextTeam?.id ?? null
-      if (carouselEnabled && nextTeam && !autoOpenDisabledRef.current) pendingAdjacentTeamIdRef.current = nextTeam.id
-      if (carouselEnabled && nextTeam) selectDomain(currentIndex + completionDirection, 'after-close')
-      if (nextTeam && !autoOpenDisabledRef.current) {
-        autoOpenReadyRef.current = false
-        autoOpenDelayTimerRef.current = window.setTimeout(() => {
-          autoOpenDelayTimerRef.current = null
-          autoOpenReadyRef.current = true
-          tryOpenExpectedTeam(null, completionDirection)
-          pendingAdjacentTeamIdRef.current = null
-        }, AUTO_OPEN_DELAY)
-      }
-    } else if (carouselEnabled && closingTeamId) {
-      selectDomain(TEAMS.findIndex((team) => team.id === closingTeamId), 'after-close')
-    }
-
-    automaticallyOpenedTeamRef.current = null
-    autoOpenInFlightRef.current = false
-    if (!pendingAdjacentTeamIdRef.current) {
-      pulseStateRef.current.played = true
-      pulseStateRef.current.suppressUntil = performance.now() + DOMAIN_TRANSITION_MS + 250
-    }
-    selectedTeamRef.current = null
-    setSelectedTeam(null)
-  }, [cancelQueuedOpening, carouselEnabled, reduced, selectDomain, tryOpenExpectedTeam])
-
-  useEffect(() => () => {
-    if (autoOpenDelayTimerRef.current) window.clearTimeout(autoOpenDelayTimerRef.current)
   }, [])
 
-  useGSAP((context, contextSafe) => {
-    if (!carouselEnabled || selectedTeam) return
-    const box = sectionRef.current.querySelector(`[data-team-id="${TEAMS[domainIndex].id}"]`)
-    const state = pulseStateRef.current
-    let timer = null
-    let suppressReentryUntil = performance.now() + 100
-    const suppressRefresh = () => { suppressReentryUntil = performance.now() + 250 }
-    const start = contextSafe(() => {
-      timer = null
-      if (state.played || selectedTeamRef.current || domainIndexRef.current !== state.index) return
-      const rect = box.getBoundingClientRect()
-      const visibleWidth = Math.max(0, Math.min(rect.right, window.innerWidth) - Math.max(rect.left, 0))
-      const visibleHeight = Math.max(0, Math.min(rect.bottom, window.innerHeight) - Math.max(rect.top, 0))
-      if (visibleWidth * visibleHeight < rect.width * rect.height * .55) return
-      state.played = true
-      box.style.willChange = 'scale'
-      pulseTweenRef.current = gsap.to(box, {
-        '--domain-cue-scale': 1.055, duration: .4375, repeat: -1, yoyo: true,
-        ease: 'sine.inOut',
-      })
-    })
-    const observer = new IntersectionObserver(([entry]) => {
-      if (!entry.isIntersecting) {
-        if (state.visible && performance.now() >= Math.max(suppressReentryUntil, state.suppressUntil ?? 0)) state.played = false
-        state.visible = false
-        if (timer !== null) window.clearTimeout(timer)
-        timer = null
-        stopDomainPulse()
-      } else {
-        state.visible = true
-        if (entry.intersectionRatio >= .55 && !state.played && timer === null) {
-          const wait = Math.max(0, state.readyAt - performance.now())
-          if (wait) timer = window.setTimeout(start, wait)
-          else start()
-        }
-      }
-    }, { threshold: [0, .55] })
-    observer.observe(box)
-    window.addEventListener('resize', suppressRefresh)
-    ScrollTrigger.addEventListener('refreshInit', suppressRefresh)
-    return () => {
-      observer.disconnect()
-      if (timer !== null) window.clearTimeout(timer)
-      window.removeEventListener('resize', suppressRefresh)
-      ScrollTrigger.removeEventListener('refreshInit', suppressRefresh)
-      stopDomainPulse()
+  const closeTeam = useCallback(() => {
+    selectedTeamRef.current = null
+    setSelectedTeam(null)
+  }, [])
+
+  // Allow horizontal trackpad swipes & arrow keys on the carousel to glide smoothly through the strip
+  useEffect(() => {
+    if (!carouselEnabled) return
+    const onWheel = (event) => {
+      if (selectedTeamRef.current || event.ctrlKey) return
+      const insideCarousel = event.target instanceof Element && Boolean(event.target.closest('.team-domain-carousel'))
+      if (!insideCarousel) return
+      const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? window.innerWidth : 1
+      const dx = event.deltaX * unit
+      const dy = event.deltaY * (event.deltaMode === 2 ? window.innerHeight : unit)
+      // Let Lenis handle normal vertical wheel scrolling untouched!
+      // Only translate predominantly horizontal trackpad gestures into vertical scroll progress.
+      if (!dx || Math.abs(dx) <= Math.abs(dy) * 1.15) return
+      const trigger = pinTriggerRef.current
+      if (!trigger) return
+      const nextY = Math.max(trigger.start, Math.min(trigger.end, window.scrollY + dx))
+      if (Math.abs(nextY - window.scrollY) < 0.5) return
+      const lenis = getLenis()
+      event.preventDefault()
+      if (lenis) lenis.scrollTo(nextY, { immediate: true })
+      else window.scrollTo({ top: nextY, behavior: 'instant' })
     }
-  }, { scope: sectionRef, dependencies: [carouselEnabled, domainIndex, selectedTeam], revertOnUpdate: true })
+
+    const onKeyDown = (event) => {
+      if (selectedTeamRef.current || event.repeat) return
+      const insideCarousel = event.target instanceof Element && Boolean(event.target.closest('.team-domain-carousel'))
+      if (!insideCarousel) return
+      if (event.target instanceof HTMLElement && event.target.closest('input, textarea, select, [contenteditable="true"]')) return
+      const direction = event.key === 'ArrowRight' ? 1 : event.key === 'ArrowLeft' ? -1 : 0
+      if (!direction) return
+      const next = Math.max(0, Math.min(TEAMS.length - 1, domainIndexRef.current + direction))
+      if (next === domainIndexRef.current) return
+      event.preventDefault()
+      scrollToDomainIndex(next)
+      if (event.target instanceof Element && event.target.closest('.team-domain-box')) {
+        sectionRef.current?.querySelector(`[data-team-id="${TEAMS[next].id}"]`)?.focus({ preventScroll: true })
+      }
+    }
+
+    window.addEventListener('wheel', onWheel, { passive: false })
+    window.addEventListener('keydown', onKeyDown)
+    return () => {
+      window.removeEventListener('wheel', onWheel)
+      window.removeEventListener('keydown', onKeyDown)
+    }
+  }, [carouselEnabled, scrollToDomainIndex])
 
   useGSAP(() => {
     const media = gsap.matchMedia()
@@ -813,89 +584,121 @@ export default function TeamSection() {
       const boxes = sectionRef.current.querySelectorAll('.team-domain-box')
       const reveal = gsap.timeline({ paused: true })
         .fromTo('.team-header > *', { autoAlpha: 0, y: 16 }, { autoAlpha: 1, y: 0, duration: .5, stagger: .08, ease: 'power2.out' }, 0)
-        .fromTo(boxes, { opacity: 0 }, { opacity: 1, duration: .4, stagger: .035, ease: 'power2.out' }, .15)
+        .fromTo(boxes, { opacity: 0 }, { opacity: 1, duration: .4, stagger: .03, ease: 'power2.out' }, .12)
 
-      const cancelEntry = () => cancelQueuedOpening()
-      const restorePendingPin = (self) => {
-        pinActiveRef.current = false
-        if (!pendingAdjacentTeamIdRef.current || performance.now() < bypassPinUntilRef.current) {
-          cancelEntry()
-          return
-        }
-        requestAnimationFrame(() => {
-          if (pinTriggerRef.current === self && pendingAdjacentTeamIdRef.current) {
-            syncPinPosition(domainIndexRef.current, false, true)
-          }
-        })
-      }
-      const enterSection = (direction, initialIndex = direction > 0 ? 0 : TEAMS.length - 1) => {
-        cancelEntry()
-        if (selectedTeamRef.current || performance.now() < bypassPinUntilRef.current) return
-        sequenceDirectionRef.current = direction
-        automaticDirectionRef.current = direction
-        if (carouselEnabled) selectDomain(initialIndex)
-        nextExpectedTeamIdRef.current = TEAMS[initialIndex].id
-      }
-      ScrollTrigger.create({ trigger: sectionRef.current.querySelector('.team-header'), start: 'top 90%', onEnter: () => reveal.restart(), onEnterBack: () => reveal.restart() })
-      const pinTarget = sectionRef.current.querySelector('.team-domain-carousel')
-      const trigger = ScrollTrigger.create(carouselEnabled ? {
-        trigger: pinTarget,
-        pin: pinTarget,
-        pinSpacing: true,
-        anticipatePin: 1,
-        start: 'center center',
-        end: () => `+=${Math.max(window.innerHeight * .7, 500) * (TEAMS.length - 1)}`,
-        invalidateOnRefresh: true,
-        onEnter: () => { pinActiveRef.current = true; if (!ScrollTrigger.isRefreshing && !selectedTeamRef.current && !pendingAdjacentTeamIdRef.current) enterSection(1) },
-        onEnterBack: () => { pinActiveRef.current = true; if (!ScrollTrigger.isRefreshing && !selectedTeamRef.current && !pendingAdjacentTeamIdRef.current) enterSection(-1) },
-        onLeave: restorePendingPin,
-        onLeaveBack: restorePendingPin,
-        onRefresh: (self) => {
-          pinTriggerRef.current = self
-          pinActiveRef.current = self.isActive
-          if (self.isActive || selectedTeamRef.current || pendingAdjacentTeamIdRef.current) requestAnimationFrame(() => {
-            if (pinTriggerRef.current === self && (selectedTeamRef.current || pendingAdjacentTeamIdRef.current || (self.isActive && pendingPinIndexRef.current == null))) {
-              syncPinPosition(domainIndexRef.current, false, Boolean(selectedTeamRef.current || pendingAdjacentTeamIdRef.current))
-            }
+      ScrollTrigger.create({
+        trigger: sectionRef.current.querySelector('.team-header'),
+        start: 'top 90%',
+        onEnter: () => reveal.restart(),
+        onEnterBack: () => reveal.restart(),
+      })
+
+      if (!carouselEnabled) {
+        boxes.forEach((box) => {
+          gsap.timeline({
+            defaults: { ease: 'none' },
+            scrollTrigger: {
+              trigger: box,
+              start: 'top 85%',
+              end: 'bottom 25%',
+              scrub: true,
+            },
           })
-        },
-      } : {
-        trigger: sectionRef.current,
-        start: 'top 85%',
-        end: 'bottom 25%',
-        onEnter: () => enterSection(1),
-        onEnterBack: () => enterSection(-1),
-        onLeave: cancelEntry,
-        onLeaveBack: cancelEntry,
-      })
-      if (carouselEnabled) pinTriggerRef.current = trigger
-
-      if (!carouselEnabled) boxes.forEach((box) => {
-        gsap.timeline({
-          defaults: { ease: 'none' },
-          scrollTrigger: {
-            trigger: box,
-            start: 'top 85%',
-            end: 'bottom 25%',
-            scrub: true,
-          },
+            .fromTo(box, { '--lens-sweep': '-40%' }, { '--lens-sweep': '140%', duration: 1 }, 0)
+            .fromTo(box, { '--lens-strength': 0, '--lens-tilt': '0deg' }, { '--lens-strength': 1, '--lens-tilt': '6deg', duration: .5 }, 0)
+            .to(box, { '--lens-strength': 0, '--lens-tilt': '0deg', duration: .5 }, .5)
         })
-          .fromTo(box, { '--lens-sweep': '-40%' }, { '--lens-sweep': '140%', duration: 1 }, 0)
-          .fromTo(box, { '--lens-strength': 0, '--lens-tilt': '0deg' }, { '--lens-strength': 1, '--lens-tilt': '6deg', duration: .5 }, 0)
-          .to(box, { '--lens-strength': 0, '--lens-tilt': '0deg', duration: .5 }, .5)
+        return
+      }
+
+      const pinTarget = carouselRef.current
+      const track = trackRef.current
+      const viewport = viewportRef.current
+      const progressBar = progressBarRef.current
+      if (!pinTarget || !track || !viewport) return
+
+      const getMaxTravel = () => {
+        const slides = slideRefs.current
+        const first = slides[0]
+        const last = slides[TEAMS.length - 1]
+        if (!first || !last) return Math.max(0, track.scrollWidth - viewport.clientWidth)
+        return Math.max(0, last.offsetLeft - first.offsetLeft)
+      }
+
+      const updateCardTransforms = (progress, velocity = 0) => {
+        const maxProgress = TEAMS.length - 1
+        const floatIndex = progress * maxProgress
+        const skew = gsap.utils.clamp(-5, 5, -velocity * 0.0022)
+
+        slideRefs.current.forEach((slide, i) => {
+          if (!slide) return
+          const delta = i - floatIndex
+          const dist = Math.abs(delta)
+          const clampedDist = Math.min(dist, 3)
+          const focus = Math.max(0, 1 - dist)
+          const scale = 1.04 - clampedDist * 0.048
+          const liftY = clampedDist * clampedDist * 5.5
+          const opacity = Math.max(0.46, 1 - clampedDist * 0.19)
+          const rotateY = Math.sign(delta) * -Math.min(dist, 2.2) * 3.5
+
+          slide.style.setProperty('--slide-scale', scale.toFixed(4))
+          slide.style.setProperty('--slide-y', `${liftY.toFixed(2)}px`)
+          slide.style.setProperty('--slide-opacity', opacity.toFixed(3))
+          slide.style.setProperty('--slide-tilt-y', `${rotateY.toFixed(2)}deg`)
+          slide.style.setProperty('--slide-skew', `${skew.toFixed(2)}deg`)
+          slide.style.setProperty('--slide-focus', focus.toFixed(3))
+        })
+
+        if (progressBar) {
+          progressBar.style.transform = `scaleX(${Math.max(0, Math.min(1, progress))})`
+        }
+
+        const nearest = Math.round(floatIndex)
+        if (nearest !== domainIndexRef.current && nearest >= 0 && nearest < TEAMS.length) {
+          domainIndexRef.current = nearest
+          setDomainIndex(nearest)
+        }
+      }
+
+      updateCardTransforms(0, 0)
+
+      const tween = gsap.to(track, {
+        x: () => -getMaxTravel(),
+        ease: 'none',
+        scrollTrigger: {
+          trigger: pinTarget,
+          pin: true,
+          pinSpacing: true,
+          anticipatePin: 1,
+          start: 'center center',
+          end: () => `+=${Math.max(window.innerHeight * 0.85, getMaxTravel() * 1.1)}`,
+          scrub: 0.75,
+          invalidateOnRefresh: true,
+          onUpdate: (self) => updateCardTransforms(self.progress, self.getVelocity()),
+          onScrubComplete: (self) => updateCardTransforms(self.progress, 0),
+          onRefresh: (self) => {
+            pinTriggerRef.current = self
+            updateCardTransforms(self.progress, 0)
+          },
+        },
       })
+
+      pinTriggerRef.current = tween.scrollTrigger
 
       return () => {
-        cancelEntry()
         pinTriggerRef.current = null
-        pinActiveRef.current = false
       }
     })
     return () => media.revert()
   }, { scope: sectionRef, dependencies: [carouselEnabled], revertOnUpdate: true })
 
   return (
-    <section ref={sectionRef} id="team" className={`team-section${carouselEnabled ? ' has-domain-carousel' : ''}${selectedTeam ? ' has-open-member' : ''}`} data-auto-open-disabled={autoOpenDisabled ? 'true' : undefined} aria-labelledby="team-heading">
+    <section
+      ref={sectionRef}
+      id="team"
+      className={`team-section${carouselEnabled ? ' has-domain-carousel' : ''}${selectedTeam ? ' has-open-member' : ''}`}
+      aria-labelledby="team-heading"
+    >
       <div className="team-header flex flex-col items-center text-center">
         <h2 id="team-heading" className="font-extrabold tracking-tight leading-[1.2] mb-3 sm:mb-4 px-2" style={{ fontSize: 'clamp(1.8rem, 4.5vw, 3.5rem)' }}>
           <span className="text-white">Built by students, </span>
@@ -907,15 +710,30 @@ export default function TeamSection() {
           The team running workshops, mentoring lab sessions, and maintaining community infrastructure.
         </p>
       </div>
-      <div className={`team-overview${carouselEnabled ? ' is-carousel' : ''}`} aria-label="Team domains">
-        {carouselEnabled ? <DomainCarousel index={domainIndex} onNavigate={(_, direction) => domainStepRef.current?.(direction)} onOpen={openTeam} locked={Boolean(selectedTeam) || domainNavigating} selectedTeam={selectedTeam} /> : <>
-          <DomainBox team={TEAMS[0]} onOpen={openTeam} isCore isOpen={selectedTeam?.id === TEAMS[0].id} />
-          <div className="team-domain-grid">
-            {TEAMS.slice(1).map((team) => <DomainBox key={team.id} team={team} onOpen={openTeam} isOpen={selectedTeam?.id === team.id} />)}
-          </div>
-        </>}
+      <div ref={carouselRef} className={`team-overview${carouselEnabled ? ' is-carousel' : ''}`} aria-label="Team domains">
+        {carouselEnabled ? (
+          <DomainCarousel
+            index={domainIndex}
+            viewportRef={viewportRef}
+            trackRef={trackRef}
+            progressBarRef={progressBarRef}
+            slideRefs={slideRefs}
+            pinTriggerRef={pinTriggerRef}
+            onNavigate={navigateDomain}
+            onOpen={openTeam}
+            locked={Boolean(selectedTeam)}
+            selectedTeam={selectedTeam}
+          />
+        ) : (
+          <>
+            <DomainBox team={TEAMS[0]} onOpen={openTeam} isCore isOpen={selectedTeam?.id === TEAMS[0].id} />
+            <div className="team-domain-grid">
+              {TEAMS.slice(1).map((team) => <DomainBox key={team.id} team={team} onOpen={openTeam} isOpen={selectedTeam?.id === team.id} />)}
+            </div>
+          </>
+        )}
       </div>
-      {selectedTeam && createPortal(<MemberView team={selectedTeam} activeIndex={activeIndex} setActiveIndex={setActiveIndex} onClose={closeTeam} reduced={reduced} openerRef={openerRef} originRect={originRect} wheelGestureRef={domainGestureRef} touchGestureRef={touchGestureRef} />, document.body)}
+      {selectedTeam && createPortal(<MemberView team={selectedTeam} activeIndex={activeIndex} setActiveIndex={setActiveIndex} onClose={closeTeam} reduced={reduced} openerRef={openerRef} originRect={originRect} wheelGestureRef={wheelGestureRef} touchGestureRef={touchGestureRef} />, document.body)}
     </section>
   )
 }

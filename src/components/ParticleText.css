@@ -4,19 +4,25 @@
   align-items: center;
   justify-content: center;
   width: 100%;
-  min-height: 155px;
+  min-height: 205px;
   touch-action: pan-y;
 }
 
 @media (min-width: 640px) {
   .particle-text-anchor {
-    min-height: 150px;
+    min-height: 200px;
   }
 }
 
 @media (min-width: 768px) {
   .particle-text-anchor {
-    min-height: 165px;
+    min-height: 225px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .particle-text-anchor {
+    min-height: 260px;
   }
 }
 

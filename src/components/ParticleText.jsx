@@ -101,7 +101,7 @@ const ParticleText = ({
   repelRadius = 120,
   idleDrift = 0.85,
   trigger = 'mount',
-  fontSize = 'clamp(1.65rem, 5.8vw, 4.4rem)',
+  fontSize = 'clamp(2.2rem, 7.6vw, 6rem)',
   fontWeight = 800,
   fontFamily = "'Plus Jakarta Sans', sans-serif",
   glow = true,
@@ -322,8 +322,8 @@ const ParticleText = ({
       const computed = window.getComputedStyle(anchor);
       const resolvedFamily = fontFamily === 'inherit' ? computed.fontFamily || 'sans-serif' : fontFamily;
 
-      // On mobile, use larger font size (~32px) with 4 short lines so letters are big, bold, and crystal clear
-      const targetFontSize = isMobileView ? 'clamp(1.9rem, 7.8vw, 2.5rem)' : fontSize;
+      // On mobile, use larger font size with 4 short lines so letters are big, bold, and crystal clear
+      const targetFontSize = isMobileView ? 'clamp(2.15rem, 9.2vw, 3.1rem)' : fontSize;
       let resolvedSize = resolveFontSize(targetFontSize, anchor, fontWeight, resolvedFamily);
       let font = `${fontWeight} ${resolvedSize}px ${resolvedFamily}`;
 
@@ -436,8 +436,8 @@ const ParticleText = ({
 
       // Preserve full typography contours without dropping key pixels
       const maxParticles = isMobileView
-        ? Math.max(800, Math.min(1400, Math.floor((width * height) / 160)))
-        : Math.max(2400, Math.min(4500, Math.floor((width * height) / 80)));
+        ? Math.max(900, Math.min(1800, Math.floor((width * height) / 140)))
+        : Math.max(2800, Math.min(6200, Math.floor((width * height) / 65)));
       const stride = Math.max(1, Math.floor(targets.length / maxParticles));
       const selected = targets.filter((_, index) => index % stride === 0);
 
