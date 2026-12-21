@@ -7,102 +7,6 @@ import ParticleText from './ParticleText'
 import { scrollToTarget } from '../utils/smoothScroll'
 import { getHasIntroAnimated, markIntroStarted, markIntroCompleted } from '../utils/introState'
 
-const STATS = [
-  { num: 100, suffix: '+', label: 'Active Members' },
-  { num: 12, suffix: '+', label: 'Sprints & Labs' },
-  { num: 6, suffix: '+', label: 'Live Deployments' },
-  { num: 100, suffix: '%', label: 'Student-Driven' },
-]
-
-function HeroStatCard({ stat, counterRef }) {
-  const cardRef = useRef(null)
-
-  const handleMouseMove = (e) => {
-    const card = cardRef.current
-    if (!card) return
-    const rect = card.getBoundingClientRect()
-    const x = e.clientX - rect.left
-    const y = e.clientY - rect.top
-    const centerX = rect.width / 2
-    const centerY = rect.height / 2
-    const rotateX = ((y - centerY) / centerY) * -7
-    const rotateY = ((x - centerX) / centerX) * 7
-
-    card.style.setProperty('--mouse-x', `${x}px`)
-    card.style.setProperty('--mouse-y', `${y}px`)
-    card.style.transform = `perspective(700px) rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg) translateZ(8px)`
-  }
-
-  const handleMouseLeave = () => {
-    const card = cardRef.current
-    if (!card) return
-    card.style.setProperty('--mouse-x', '50%')
-    card.style.setProperty('--mouse-y', '50%')
-    card.style.transform = 'perspective(700px) rotateX(0deg) rotateY(0deg) translateZ(0px)'
-  }
-
-  return (
-    <div
-      className="hero-stat-card group relative p-[1px] rounded-2xl bg-white/10 border border-white/10 backdrop-blur-md transition-[border-color,box-shadow,transform] duration-300 hover:border-sky-400/60 hover:shadow-[0_12px_28px_rgba(56,189,248,0.22),0_0_20px_rgba(56,189,248,0.18)] will-change-transform"
-      style={{ transformStyle: 'preserve-3d' }}
-    >
-      {/* Interactive Border Spotlight Glow */}
-      <div
-        className="pointer-events-none absolute -inset-[1px] rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-300"
-        style={{
-          background: 'radial-gradient(220px circle at var(--mouse-x, 50%) var(--mouse-y, 50%), rgba(56, 189, 248, 0.45), transparent 70%)',
-        }}
-      />
-
-      {/* Main Interactive Black Box Surface */}
-      <div
-        ref={cardRef}
-        onMouseMove={handleMouseMove}
-        onMouseLeave={handleMouseLeave}
-        className="relative flex flex-col items-center justify-center gap-0.5 sm:gap-1 py-3.5 sm:py-4 px-2.5 sm:px-3 rounded-[calc(1rem-1px)] overflow-hidden transition-transform duration-200 ease-out cursor-default select-none"
-        style={{
-          background: `
-            radial-gradient(240px circle at var(--mouse-x, 50%) var(--mouse-y, 50%), rgba(56, 189, 248, 0.18), transparent 70%),
-            radial-gradient(140px circle at var(--mouse-x, 50%) var(--mouse-y, 50%), rgba(99, 102, 241, 0.14), transparent 60%),
-            linear-gradient(145deg, rgba(10, 18, 38, 0.94) 0%, rgba(3, 7, 18, 0.98) 50%, rgba(5, 12, 26, 0.95) 100%)
-          `,
-          boxShadow: 'inset 0 1px 1px rgba(255, 255, 255, 0.14), inset 0 0 16px rgba(56, 189, 248, 0.04), 0 4px 20px rgba(0, 0, 0, 0.6)',
-          transformStyle: 'preserve-3d',
-        }}
-      >
-        {/* Subtle Cyber Grid Dots Texture that illuminates on hover */}
-        <div
-          className="pointer-events-none absolute inset-0 opacity-[0.08] group-hover:opacity-[0.24] transition-opacity duration-300"
-          style={{
-            backgroundImage: 'radial-gradient(rgba(56, 189, 248, 0.8) 1px, transparent 1px)',
-            backgroundSize: '12px 12px',
-          }}
-        />
-
-        {/* Top Specular Edge Glow Light */}
-        <div className="pointer-events-none absolute inset-x-3 top-0 h-[1px] bg-gradient-to-r from-transparent via-sky-400/60 to-transparent opacity-60 group-hover:opacity-100 group-hover:via-sky-300 transition-opacity duration-300" />
-
-        {/* Soft Ambient Corner Glow Accents */}
-        <div className="pointer-events-none absolute -top-8 -right-8 w-16 h-16 rounded-full bg-sky-500/15 blur-lg group-hover:bg-sky-400/30 transition-all duration-300" />
-        <div className="pointer-events-none absolute -bottom-8 -left-8 w-16 h-16 rounded-full bg-indigo-500/15 blur-lg group-hover:bg-indigo-400/25 transition-all duration-300" />
-
-        {/* Counter Number */}
-        <span
-          ref={counterRef}
-          className="relative z-10 text-2xl sm:text-2xl md:text-3xl font-black tracking-tight text-white font-mono tabular-nums transition-all duration-300 group-hover:text-transparent group-hover:bg-clip-text group-hover:bg-gradient-to-r group-hover:from-white group-hover:via-sky-100 group-hover:to-sky-300 group-hover:drop-shadow-[0_0_14px_rgba(56,189,248,0.55)]"
-        >
-          0{stat.suffix}
-        </span>
-
-        {/* Label */}
-        <span className="relative z-10 text-[10px] sm:text-xs tracking-wider uppercase font-bold text-slate-300 text-center transition-colors duration-300 group-hover:text-sky-200">
-          {stat.label}
-        </span>
-      </div>
-    </div>
-  )
-}
-
 function AboutClubButton({ onNav }) {
   const btnRef = useRef(null)
 
@@ -191,7 +95,6 @@ function AboutClubButton({ onNav }) {
 
 export default function Hero() {
   const containerRef = useRef(null)
-  const counterRefs = useRef([])
 
   useGSAP(() => {
     const isFirstTime = !getHasIntroAnimated()
@@ -201,20 +104,7 @@ export default function Hero() {
       gsap.set('.main-nav-header', { y: 0, opacity: 1, clearProps: 'transform,opacity' })
       gsap.set('.hero-desc', { y: 0, opacity: 1, filter: 'blur(0px)' })
       gsap.set('.hero-cta', { y: 0, opacity: 1, scale: 1, filter: 'blur(0px)' })
-      gsap.set('.hero-stat-card', {
-        y: 0,
-        opacity: 1,
-        scale: 1,
-        filter: 'blur(0px)',
-        borderColor: 'rgba(255, 255, 255, 0.1)',
-        boxShadow: '0 0 0px rgba(0, 0, 0, 0)',
-      })
       gsap.set('.hero-scroll', { y: 0, opacity: 1, filter: 'blur(0px)' })
-
-      STATS.forEach((stat, i) => {
-        const el = counterRefs.current[i]
-        if (el) el.textContent = `${stat.num}${stat.suffix}`
-      })
       return
     }
 
@@ -227,12 +117,6 @@ export default function Hero() {
       opacity: 0,
       scale: 0.92,
       filter: 'blur(10px)',
-    })
-    gsap.set('.hero-stat-card', {
-      y: 32,
-      opacity: 0,
-      scale: 0.88,
-      filter: 'blur(12px)',
     })
     gsap.set('.hero-scroll', { y: 15, opacity: 0, filter: 'blur(6px)' })
 
@@ -290,67 +174,17 @@ export default function Hero() {
         },
         '<0.1'
       )
-      // Step 5: Stat cards cascade in with spring overshoot
+      // Step 5: Scroll cue appears softly
       .to(
-        '.hero-stat-card',
+        '.hero-scroll',
         {
           y: 0,
           opacity: 1,
-          scale: 1,
           filter: 'blur(0px)',
-          duration: 0.8,
-          stagger: 0.08,
-          ease: 'back.out(1.25)',
+          duration: 0.6,
         },
-        '-=0.45'
+        '-=0.35'
       )
-      // Flash card borders with electric cyan glow that resolves to sleek dark glass
-      .fromTo(
-        '.hero-stat-card',
-        {
-          borderColor: 'rgba(56, 189, 248, 0.55)',
-          boxShadow: '0 0 20px rgba(56, 189, 248, 0.2)',
-        },
-        {
-          borderColor: 'rgba(255, 255, 255, 0.1)',
-          boxShadow: '0 0 0px rgba(0, 0, 0, 0)',
-          duration: 0.9,
-          stagger: 0.08,
-          ease: 'power2.out',
-        },
-        '<'
-      )
-
-    // Synchronized dynamic rolling counters for each stat card
-    STATS.forEach((stat, i) => {
-      const el = counterRefs.current[i]
-      if (!el) return
-      const obj = { val: 0 }
-      tl.to(
-        obj,
-        {
-          val: stat.num,
-          duration: 1.25,
-          ease: 'power2.out',
-          onUpdate: () => {
-            el.textContent = `${Math.round(obj.val)}${stat.suffix}`
-          },
-        },
-        `<${0.08 * i}`
-      )
-    })
-
-    // Step 6: Scroll cue appears softly
-    tl.to(
-      '.hero-scroll',
-      {
-        y: 0,
-        opacity: 1,
-        filter: 'blur(0px)',
-        duration: 0.6,
-      },
-      '-=0.4'
-    )
   })
 
   const handleNav = (e, href) => {
@@ -412,11 +246,11 @@ export default function Hero() {
         repelRadius={120}
         idleDrift={0.8}
         trigger="mount"
-        fontSize="clamp(1.65rem, 5.8vw, 4.4rem)"
+        fontSize="clamp(2.2rem, 7.6vw, 6rem)"
         fontWeight={800}
         fontFamily="'Plus Jakarta Sans', sans-serif"
         glow
-        className="w-full max-w-4xl mx-auto mt-2 sm:mt-0 mb-3 sm:mb-5"
+        className="w-full max-w-6xl mx-auto mt-2 sm:mt-0 mb-4 sm:mb-6"
       />
 
       {/* Tagline */}
@@ -440,18 +274,6 @@ export default function Hero() {
 
         {/* Secondary CTA */}
         <AboutClubButton onNav={(e) => handleNav(e, '#about')} />
-      </div>
-
-      {/* Responsive Stats Grid */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-2.5 sm:gap-3.5 md:gap-4 w-full max-w-3xl px-3 sm:px-2 mb-4 sm:mb-6">
-        {STATS.map((stat, index) => (
-          <HeroStatCard
-            key={stat.label}
-            stat={stat}
-            index={index}
-            counterRef={(el) => (counterRefs.current[index] = el)}
-          />
-        ))}
       </div>
 
       {/* Interactive Scroll Cue */}

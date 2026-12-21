@@ -3,7 +3,7 @@ import { useNavigate, useLocation } from 'react-router-dom'
 import { gsap } from 'gsap'
 import { useGSAP } from '@gsap/react'
 import { List, X, ArrowUpRight, DiscordLogo, GithubLogo, LinkedinLogo } from '@phosphor-icons/react'
-import { scrollToTarget } from '../utils/smoothScroll'
+import { scrollToTarget, startScroll, stopScroll, subscribeScroll } from '../utils/smoothScroll'
 import { useScrolled } from '../hooks/useScrolled'
 import { setHasIntroAnimated } from '../utils/introState'
 
@@ -25,52 +25,56 @@ export default function Navbar() {
   const [active, setActive] = useState('#home')
   const [menuOpen, setMenuOpen] = useState(false)
   const menuRef = useRef(null)
+  const progressBarRef = useRef(null)
   const isScrolled = useScrolled(25)
 
-  // Scroll active detection throttled with requestAnimationFrame (only on homepage)
+  // Unified Lenis-synced active section tracking and GPU scroll progress indicator
   useEffect(() => {
-    if (!isHomePage) return
-    let ticking = false
-    const handleScroll = () => {
-      if (!ticking) {
-        window.requestAnimationFrame(() => {
-          const scrollPos = window.scrollY + 140
-          for (let i = NAV_LINKS.length - 1; i >= 0; i--) {
-            const sec = document.querySelector(NAV_LINKS[i].href)
-            if (sec) {
-              const top = sec.offsetTop
-              const height = sec.offsetHeight
-              if (scrollPos >= top && scrollPos < top + height) {
-                setActive(NAV_LINKS[i].href)
-                break
-              }
-            }
-          }
-          ticking = false
-        })
-        ticking = true
+    if (!isHomePage) {
+      if (progressBarRef.current) {
+        progressBarRef.current.style.transform = 'scaleX(0)'
       }
+      return undefined
     }
 
-    window.addEventListener('scroll', handleScroll, { passive: true })
-    handleScroll()
-    return () => window.removeEventListener('scroll', handleScroll)
+    return subscribeScroll(({ scroll, progress }) => {
+      if (progressBarRef.current) {
+        const clamped = Math.min(1, Math.max(0, progress || 0))
+        progressBarRef.current.style.transform = `scaleX(${clamped})`
+      }
+
+      const scrollPos = scroll + 140
+      for (let i = NAV_LINKS.length - 1; i >= 0; i--) {
+        const sec = document.querySelector(NAV_LINKS[i].href)
+        if (sec) {
+          const top = sec.offsetTop
+          const height = sec.offsetHeight
+          if (scrollPos >= top && scrollPos < top + height) {
+            setActive((prev) => (prev === NAV_LINKS[i].href ? prev : NAV_LINKS[i].href))
+            break
+          }
+        }
+      }
+    })
   }, [isHomePage])
 
-  // Lock body scroll and handle Escape key when mobile menu is open
+  // Lock page scroll (native + Lenis) and handle Escape key when mobile menu is open
   useEffect(() => {
     if (menuOpen) {
       document.body.style.overflow = 'hidden'
+      stopScroll()
       const handleKeyDown = (e) => {
         if (e.key === 'Escape') setMenuOpen(false)
       }
       window.addEventListener('keydown', handleKeyDown)
       return () => {
         document.body.style.overflow = ''
+        startScroll()
         window.removeEventListener('keydown', handleKeyDown)
       }
     } else {
       document.body.style.overflow = ''
+      startScroll()
     }
   }, [menuOpen])
 
@@ -131,6 +135,18 @@ export default function Navbar() {
 
   return (
     <>
+      {isHomePage && (
+        <div
+          aria-hidden="true"
+          className="fixed top-0 left-0 right-0 h-[2px] z-[60] pointer-events-none bg-white/5"
+        >
+          <div
+            ref={progressBarRef}
+            className="h-full w-full origin-left bg-gradient-to-r from-sky-500 via-cyan-300 to-indigo-400 shadow-[0_0_12px_rgba(56,189,248,0.65)] will-change-transform"
+            style={{ transform: 'scaleX(0)' }}
+          />
+        </div>
+      )}
       <header className="main-nav-header fixed top-0 left-0 w-full z-50 pt-3 sm:pt-5 px-3 sm:px-6 pointer-events-none">
         <nav
           className={`pointer-events-auto mx-auto w-full md:w-max rounded-full px-3 sm:px-4 py-2 border transition-all duration-500 flex items-center justify-between md:justify-center gap-2 sm:gap-4 flex-nowrap nav-blur-island ${
@@ -227,6 +243,7 @@ export default function Navbar() {
       {/* Modern Accessible Mobile Drawer */}
       <div
         ref={menuRef}
+        data-lenis-prevent
         className="fixed inset-0 z-40 bg-[#050B18]/85 backdrop-blur-2xl nav-blur-island pt-28 pb-8 px-6 opacity-0 pointer-events-none flex flex-col justify-between overflow-y-auto"
         onClick={(e) => {
           if (e.target === menuRef.current) setMenuOpen(false)

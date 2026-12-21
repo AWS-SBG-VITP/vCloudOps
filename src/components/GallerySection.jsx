@@ -2,6 +2,7 @@ import { ArrowLeft, ArrowRight, X } from '@phosphor-icons/react'
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import CircularCarousel from './CircularCarousel'
+import { startScroll, stopScroll } from '../utils/smoothScroll'
 import './GallerySection.css'
 
 const EVENT_PHOTOS = [
@@ -59,11 +60,15 @@ export default function GallerySection() {
 
   useEffect(() => {
     if (!selectedPhoto) return undefined
+    stopScroll()
     const closeOnEscape = (event) => {
       if (event.key === 'Escape') setSelectedPhoto(null)
     }
     window.addEventListener('keydown', closeOnEscape)
-    return () => window.removeEventListener('keydown', closeOnEscape)
+    return () => {
+      startScroll()
+      window.removeEventListener('keydown', closeOnEscape)
+    }
   }, [selectedPhoto])
 
   return (
@@ -129,6 +134,7 @@ export default function GallerySection() {
       {selectedPhoto && createPortal((
         <div
           className="gallery-photo-viewer"
+          data-lenis-prevent
           role="dialog"
           aria-modal="true"
           aria-label={selectedPhoto.title || selectedPhoto.alt}

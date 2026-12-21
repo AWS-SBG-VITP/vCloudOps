@@ -1,9 +1,12 @@
-import { useRef, useState, useCallback, useEffect, useMemo } from 'react'
+import { useRef, useState, useEffect, useMemo } from 'react'
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { useGSAP } from '@gsap/react'
-import MobileUfoEvents from './MobileUfoEvents'
-import { getLenis } from '../utils/smoothScroll'
+import { ArrowSquareOut, MapPin } from '@phosphor-icons/react'
+import MobileUfoEvents, { UfoBeamProjection } from './MobileUfoEvents'
+import { getEventTheme } from '../utils/eventThemes'
+import { subscribeScroll } from '../utils/smoothScroll'
+import './EventsSection.css'
 
 gsap.registerPlugin(ScrollTrigger, useGSAP)
 
@@ -13,10 +16,13 @@ gsap.registerPlugin(ScrollTrigger, useGSAP)
 const INITIAL_ACTIVE_EVENTS = [
   {
     id: 'rag-and-roll',
+    isPast: true,
+    recapImage: '/images/events/rag-and-roll.webp',
+    recapAlt: 'Speaker presenting the RAG & Roll PartyRock AI chatbot demo on stage at VIT Pune',
     title: 'RAG & Roll: Intro to AWS and CNCF',
     collapsedTitle: 'RAG & Roll',
-    collapsedMeta: 'AI Chatbot + Cloud Native',
-    mode: 'In-Person',
+    collapsedMeta: 'Completed · Dec 2026',
+    mode: 'Completed',
     dateDay: '05',
     dateMonth: 'DEC',
     dateYear: '2026',
@@ -26,7 +32,7 @@ const INITIAL_ACTIVE_EVENTS = [
     mapsUrl: 'https://www.google.com/maps/search/?api=1&query=Vishwakarma+Institute+of+Technology+Bibwewadi+Pune',
     lead: 'Build your own AI chatbot on AWS and get started with Cloud Native & CNCF.',
     desc: 'An interactive session (3:00 PM – 7:45 PM IST) in two parts. Part 1 introduces CNCF, the Cloud Native ecosystem and the open-source technologies behind modern infrastructure. Part 2 covers LLMs, RAG, embeddings & vector databases and AI agents, then you build an AI-powered chatbot with AWS tools and services. Open to anyone curious about cloud and AI, no prior experience needed. Come curious, leave with something built!',
-    src: '/images/events/aws-builder.webp',
+    src: '/images/events/rag-and-roll.webp',
     fallbackSrc: 'https://images.unsplash.com/photo-1451187580459-43490279c0fa?q=80&w=2072&auto=format&fit=crop',
     category: 'Hands-on Workshop',
     actionLabel: 'RSVP on Meetup',
@@ -74,252 +80,364 @@ const INITIAL_ACTIVE_EVENTS = [
   },
 ]
 
-/* ────────────────────────────────────────────────────────
-   STAY TUNED FOR UPCOMING EVENTS (Terminal Card)
-   Guaranteed to ALWAYS reside at the very end of the stack,
-   regardless of how many cards precede it.
-──────────────────────────────────────────────────────── */
-const STAY_TUNED_CARD = {
-  id: 'stay-tuned-upcoming-events',
-  isTerminalCard: true,
-  title: '26 Roadmap: AI & Agentic AI Hackathon',
-  collapsedTitle: '26 Roadmap',
-  collapsedMeta: 'AI, ML & Agentic AI',
-  mode: '26 ROADMAP',
-  dateDay: 'TBA',
-  dateMonth: 'ANNOUNCING',
-  dateYear: 'SOON',
-  date: 'Date: To Be Announced (TBA) · Stay Tuned for Updates',
-  locationCode: null,
-  venue: null,
-  mapsUrl: null,
-  lead: 'Autonomous Agentic AI, RAG & Machine Learning on AWS. Stay tuned for dates!',
-  desc: 'Get ready for our flagship hackathon dedicated to cutting-edge AI! Delve into Artificial Intelligence, Machine Learning, Autonomous Agentic AI orchestration, and production Retrieval-Augmented Generation (RAG) pipelines on AWS. Collaborate with fellow builders, architect intelligent systems, and compete for exclusive AWS credits, prizes, and mentorship. Official dates and venue will be announced soon — stay tuned for updates!',
-  src: '/images/events/upcoming-event.webp',
-  fallbackSrc: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?q=80&w=2064&auto=format&fit=crop',
-  category: 'Roadmap Flagship',
-}
-
-/**
- * Ensures STAY_TUNED_CARD is guaranteed to be the final card in the stack,
- * deduplicating any legacy entries and seamlessly appending it.
- */
-function ensureStayTunedAtEnd(eventsList = []) {
-  const filtered = eventsList.filter(
-    (item) => item.id !== STAY_TUNED_CARD.id && item.id !== 'upcoming-flagship-event'
-  )
-  return [...filtered, STAY_TUNED_CARD]
-}
-
 export default function EventsSection({ customEvents }) {
   const sectionRef = useRef(null)
-  const pinWrapperRef = useRef(null)
-  const stRef = useRef(null)
+  const streamRef = useRef(null)
+  const chapterRefs = useRef([])
+  const activeIndexRef = useRef(0)
+  const tiltTimerRef = useRef(null)
 
-  // Assembles events guaranteed to have STAY_TUNED_CARD as the terminal card
   const events = useMemo(() => {
-    return ensureStayTunedAtEnd(customEvents || INITIAL_ACTIVE_EVENTS)
+    return customEvents || INITIAL_ACTIVE_EVENTS
   }, [customEvents])
 
-  const totalCards = events.length
+  const totalEvents = events.length
   const [activeIndex, setActiveIndex] = useState(0)
-
-  // Scroll to a specific card smoothly via Lenis
-  const scrollToCard = useCallback((index) => {
-    const st = stRef.current
-    if (!st || totalCards <= 1) return
-
-    let targetProgress = 0
-    if (index === 0) {
-      targetProgress = 0.0
-    } else if (index === totalCards - 1) {
-      // Comfortably inside the terminal card zone
-      targetProgress = 0.88
-    } else {
-      targetProgress = (index + 0.5) / totalCards
-    }
-
-    const targetY = st.start + targetProgress * (st.end - st.start)
-    const lenis = getLenis()
-    if (lenis) {
-      lenis.scrollTo(targetY, {
-        duration: 1.0,
-        easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-      })
-    } else {
-      window.scrollTo({ top: targetY, behavior: 'smooth' })
-    }
-  }, [totalCards])
-
-  // GSAP ScrollTrigger Responsive Accordion Setup via matchMedia
-  useGSAP(
-    () => {
-      const section = sectionRef.current
-      const pinWrapper = pinWrapperRef.current
-      if (!section || !pinWrapper) return
-
-      // Enable pin-hijacked scroll on both mobile and desktop/laptop screens
-      const getPinDistance = () => {
-        const isMob = typeof window !== 'undefined' && window.innerWidth < 768
-        if (isMob) {
-          // Mobile touch scroll: calibrated so each card gets ~350-450px of smooth scroll
-          return Math.max(900, window.innerHeight * Math.max(1.3, totalCards * 0.55))
-        }
-        return Math.max(1400, window.innerHeight * Math.max(1.6, totalCards * 0.65))
-      }
-
-      const step = 1 / totalCards
-      const deadband = Math.min(0.02, step * 0.1)
-
-      const trigger = ScrollTrigger.create({
-        trigger: section,
-        pin: pinWrapper,
-        start: 'top top',
-        end: () => `+=${getPinDistance()}`,
-        scrub: typeof window !== 'undefined' && window.innerWidth < 768 ? 0.4 : 0.8,
-        anticipatePin: 1,
-        invalidateOnRefresh: true,
-        onUpdate: (self) => {
-          const p = self.progress
-
-          // Dynamic hysteresis state machine supporting ANY number of cards:
-          setActiveIndex((currentIdx) => {
-            if (totalCards <= 1) return 0
-
-            // Forward transition: advancing to next card
-            if (currentIdx < totalCards - 1) {
-              const forwardBoundary = (currentIdx + 1) * step + deadband
-              if (p >= forwardBoundary) {
-                let target = currentIdx + 1
-                while (target < totalCards - 1 && p >= (target + 1) * step + deadband) {
-                  target++
-                }
-                return target
-              }
-            }
-
-            // Backward transition: retreating to previous card
-            if (currentIdx > 0) {
-              const backwardBoundary = currentIdx * step - deadband
-              if (p < backwardBoundary) {
-                let target = currentIdx - 1
-                while (target > 0 && p < target * step - deadband) {
-                  target--
-                }
-                return target
-              }
-            }
-
-            return currentIdx
-          })
-        },
-      })
-
-      stRef.current = trigger
-
-      return () => {
-        trigger.kill()
-        stRef.current = null
-      }
-    },
-    { scope: sectionRef, dependencies: [totalCards] }
+  const [tiltAngle, setTiltAngle] = useState(0)
+  const [isDesktop, setIsDesktop] = useState(() =>
+    typeof window !== 'undefined' ? window.innerWidth >= 1024 : true
   )
 
-  // Track desktop vs mobile screen
-  const [isDesktop, setIsDesktop] = useState(
-    typeof window !== 'undefined' ? window.innerWidth >= 768 : false
-  )
-
-  // Listen to window resize to keep ScrollTrigger measurements pristine and track desktop
-  // In Chrome on mobile devices, vertical scrolling collapses/expands the browser URL bar,
-  // which fires window resize events with changing innerHeight.
-  // We only re-calculate & refresh ScrollTrigger if the viewport WIDTH changes (e.g., orientation or window resize).
   useEffect(() => {
-    let lastWidth = typeof window !== 'undefined' ? window.innerWidth : 0
-
-    const handleResize = () => {
-      if (typeof window === 'undefined') return
-      const currentWidth = window.innerWidth
-      if (currentWidth !== lastWidth) {
-        lastWidth = currentWidth
-        setIsDesktop(currentWidth >= 768)
-        ScrollTrigger.refresh()
-      }
+    const mq = window.matchMedia('(min-width: 1024px)')
+    const sync = (event) => {
+      setIsDesktop(event.matches)
+      window.requestAnimationFrame(() => ScrollTrigger.refresh())
     }
-
-    handleResize()
-    window.addEventListener('resize', handleResize)
-    return () => window.removeEventListener('resize', handleResize)
+    mq.addEventListener('change', sync)
+    return () => mq.removeEventListener('change', sync)
   }, [])
 
-  // Handle horizontal trackpad scroll translation to vertical scroll (Desktop only)
-  const handleWheel = (e) => {
-    if (typeof window !== 'undefined' && window.innerWidth < 768) return
-    if (Math.abs(e.deltaX) > Math.abs(e.deltaY) && Math.abs(e.deltaX) > 8) {
-      const lenis = getLenis()
-      if (lenis) {
-        lenis.scrollTo(lenis.scroll + e.deltaX * 1.5, { immediate: false })
-      } else {
-        window.scrollBy({ top: e.deltaX * 1.5 })
-      }
+  useEffect(() => {
+    return () => {
+      if (tiltTimerRef.current !== null) window.clearTimeout(tiltTimerRef.current)
     }
-  }
+  }, [])
+
+  // Desktop: native position: sticky UFO on the left + Lenis-style scrubbed editorial stream on the right
+  useGSAP(
+    () => {
+      if (!isDesktop) return
+      const section = sectionRef.current
+      if (!section) return
+
+      const media = gsap.matchMedia()
+
+      media.add('(min-width: 1024px) and (prefers-reduced-motion: no-preference)', () => {
+        const chapterElements = chapterRefs.current.filter(Boolean)
+
+        const activateEvent = (index) => {
+          if (activeIndexRef.current === index || index < 0 || index >= totalEvents) return
+          const direction = index > activeIndexRef.current ? 1 : -1
+          activeIndexRef.current = index
+          setActiveIndex(index)
+          setTiltAngle(direction * 7)
+          if (tiltTimerRef.current !== null) window.clearTimeout(tiltTimerRef.current)
+          tiltTimerRef.current = window.setTimeout(() => {
+            setTiltAngle(0)
+            tiltTimerRef.current = null
+          }, 420)
+        }
+
+        const updateChapterFocus = (el, index, progress) => {
+          // Sharp reading focus across the center window (0.30 -> 0.70) matching lenis.dev
+          let focus
+          if (progress < 0.3) {
+            focus = progress / 0.3
+          } else if (progress <= 0.7) {
+            focus = 1
+          } else {
+            focus = Math.max(0, 1 - (progress - 0.7) / 0.3)
+          }
+
+          const eased = 1 - (1 - Math.max(0, Math.min(1, focus))) ** 2
+          const opacity = 0.22 + eased * 0.78
+          const driftY = progress < 0.5 ? (1 - eased) * 32 : -(1 - eased) * 24
+          const scale = 0.965 + eased * 0.035
+
+          el.style.opacity = opacity.toFixed(3)
+          el.style.transform = `translate3d(0, ${driftY.toFixed(2)}px, 0) scale(${scale.toFixed(4)})`
+          el.style.setProperty('--event-progress', Math.min(1, Math.max(0, progress / 0.58)).toFixed(3))
+
+          if (progress >= 0.26 && progress <= 0.74) {
+            activateEvent(index)
+          }
+        }
+
+        chapterElements.forEach((el, index) => {
+          updateChapterFocus(el, index, index === 0 ? 0.5 : 0)
+
+          ScrollTrigger.create({
+            trigger: el,
+            start: 'top 88%',
+            end: 'bottom 12%',
+            scrub: 0.6,
+            invalidateOnRefresh: true,
+            onUpdate: (self) => updateChapterFocus(el, index, self.progress),
+          })
+        })
+
+        // Subtle Lenis velocity inertia drift on the right-column event stream
+        if (!streamRef.current) return undefined
+        const yTo = gsap.quickTo(streamRef.current, 'y', { duration: 0.55, ease: 'power3.out' })
+        const skewTo = gsap.quickTo(streamRef.current, 'skewY', { duration: 0.6, ease: 'power3.out' })
+        let resetTimer = null
+
+        const unsubscribe = subscribeScroll(({ velocity }) => {
+          const rect = section.getBoundingClientRect()
+          if (rect.bottom < 0 || rect.top > window.innerHeight) {
+            yTo(0)
+            skewTo(0)
+            return
+          }
+          yTo(gsap.utils.clamp(-14, 14, -velocity * 0.35))
+          skewTo(gsap.utils.clamp(-1.1, 1.1, velocity * 0.028))
+
+          if (resetTimer !== null) window.clearTimeout(resetTimer)
+          resetTimer = window.setTimeout(() => {
+            yTo(0)
+            skewTo(0)
+            resetTimer = null
+          }, 90)
+        })
+
+        return () => {
+          if (resetTimer !== null) window.clearTimeout(resetTimer)
+          unsubscribe()
+          if (streamRef.current) {
+            gsap.set(streamRef.current, { clearProps: 'transform' })
+          }
+        }
+      })
+
+      media.add('(prefers-reduced-motion: reduce)', () => {
+        chapterRefs.current.forEach((el) => {
+          if (!el) return
+          el.style.opacity = '1'
+          el.style.transform = 'none'
+          el.style.setProperty('--event-progress', '1')
+        })
+      })
+
+      return () => media.revert()
+    },
+    { scope: sectionRef, dependencies: [isDesktop, totalEvents], revertOnUpdate: true }
+  )
+
+  const activeItem = events[activeIndex] || events[0]
+  const activeTheme = getEventTheme(activeItem, activeIndex)
 
   return (
     <section
       id="events"
       ref={sectionRef}
-      className="relative w-full max-w-full overflow-x-clip z-20"
+      className="events-split-section"
       aria-label="Events and Workshops Section"
     >
-      {/* ── Pinned Full-Viewport Container ── */}
-      <div
-        ref={pinWrapperRef}
-        onWheel={handleWheel}
-        className="w-full h-[100dvh] max-h-[100dvh] md:max-h-[1080px] flex flex-col justify-start items-center gap-1 sm:gap-2 overflow-visible relative select-none"
-        style={{
-          paddingTop: isDesktop
-            ? 'clamp(7.5rem, 10vh + 2rem, 9.2rem)'
-            : 'clamp(4.25rem, 6vh + 1rem, 5.5rem)',
-          paddingBottom: 'clamp(0.5rem, 1vh, 1rem)',
-        }}
-      >
-        {/* Ambient atmospheric glows */}
-        <div className="absolute inset-0 overflow-hidden pointer-events-none -z-10">
-          <div className="absolute top-1/4 left-1/4 w-[min(650px,90vw)] h-[380px] bg-sky-500/10 rounded-full blur-[140px]" />
-          <div className="absolute bottom-1/3 right-1/4 w-[min(550px,85vw)] h-[340px] bg-indigo-500/10 rounded-full blur-[130px]" />
+      {/* Isolated ambient glows */}
+      <div className="events-backdrop" aria-hidden="true">
+        <div className="events-backdrop__orb events-backdrop__orb--primary" />
+        <div className="events-backdrop__orb events-backdrop__orb--secondary" />
+      </div>
+
+      {isDesktop ? (
+        <div className="events-desktop-layout">
+          {/* ── Left Column: Sticky UFO + Holographic Beam Projection ── */}
+          <div className="events-sticky-col">
+            <div className="events-sticky-header">
+              <h2>
+                <span className="text-white">Level Up Your </span>
+                <span className="text-transparent bg-clip-text bg-gradient-to-r from-sky-300 via-sky-400 to-sky-600 drop-shadow-[0_0_24px_rgba(56,189,248,0.3)]">
+                  Cloud Craft
+                </span>
+              </h2>
+            </div>
+
+            <div className="events-ufo-stage-wrap">
+              <UfoBeamProjection
+                item={activeItem}
+                activeKey={activeIndex}
+                theme={activeTheme}
+                tiltAngle={tiltAngle}
+                compact
+                actionSlot={
+                  <span
+                    className="beam-desktop-counter"
+                    style={{
+                      color: activeTheme.accent,
+                      textShadow: `0 0 12px ${activeTheme.textGlow}`,
+                    }}
+                  >
+                    {String(activeIndex + 1).padStart(2, '0')} / {String(totalEvents).padStart(2, '0')}
+                  </span>
+                }
+              />
+            </div>
+          </div>
+
+          {/* ── Right Column: Lenis-Style Editorial Event Details Stream ── */}
+          <div className="events-stream-col">
+            <div ref={streamRef} className="events-stream">
+              {events.map((event, idx) => {
+                const theme = getEventTheme(event, idx)
+                return (
+                  <article
+                    key={event.id || idx}
+                    ref={(el) => {
+                      chapterRefs.current[idx] = el
+                    }}
+                    className="event-chapter"
+                    style={{
+                      '--event-accent': theme.accent,
+                      '--event-rgb': theme.beamColor,
+                    }}
+                  >
+                    {event.isPast && event.recapImage ? (
+                      <div className="event-chapter__photo-wrap">
+                        <div className="event-chapter__photo-frame">
+                          <img
+                            src={event.recapImage}
+                            alt={event.recapAlt || event.title}
+                            loading="lazy"
+                            decoding="async"
+                            width="900"
+                            height="1200"
+                            className="event-chapter__photo"
+                          />
+                        </div>
+                        <div className="event-chapter__meta event-chapter__photo-caption">
+                          <span
+                            className="event-chapter__index"
+                            style={{ color: theme.accent }}
+                          >
+                            {String(idx + 1).padStart(2, '0')}
+                          </span>
+                          <span
+                            className="event-chapter__dot"
+                            style={{ backgroundColor: theme.accent }}
+                            aria-hidden="true"
+                          />
+                          <span style={{ color: theme.badgeText }}>
+                            {event.collapsedTitle || event.title}
+                          </span>
+                          <span
+                            className="event-chapter__dot"
+                            style={{ backgroundColor: theme.accent }}
+                            aria-hidden="true"
+                          />
+                          <span>{event.date}</span>
+                        </div>
+                      </div>
+                    ) : (
+                      <>
+                        <div className="event-chapter__meta">
+                          <span
+                            className="event-chapter__index"
+                            style={{ color: theme.accent }}
+                          >
+                            {String(idx + 1).padStart(2, '0')}
+                          </span>
+                          <span
+                            className="event-chapter__dot"
+                            style={{ backgroundColor: theme.accent }}
+                            aria-hidden="true"
+                          />
+                          <span style={{ color: theme.badgeText }}>
+                            {event.mode || event.category}
+                          </span>
+                          <span
+                            className="event-chapter__dot"
+                            style={{ backgroundColor: theme.accent }}
+                            aria-hidden="true"
+                          />
+                          <span>{event.date}</span>
+                        </div>
+
+                        <h3
+                          className="event-chapter__title"
+                          style={{
+                            background: `linear-gradient(92deg, #ffffff 0%, ${theme.badgeText} 42%, ${theme.accent} 100%)`,
+                            WebkitBackgroundClip: 'text',
+                            backgroundClip: 'text',
+                            color: 'transparent',
+                          }}
+                        >
+                          {event.title}
+                        </h3>
+
+                        {event.lead && (
+                          <p className="event-chapter__lead">{event.lead}</p>
+                        )}
+
+                        <p className="event-chapter__desc">{event.desc}</p>
+
+                        {(event.actionUrl || event.mapsUrl) && (
+                          <div className="event-chapter__actions">
+                            {event.actionUrl && (
+                              <a
+                                href={event.actionUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="event-chapter__btn"
+                              >
+                                <span>{event.actionLabel || 'Learn More'}</span>
+                                <ArrowSquareOut weight="bold" className="w-3.5 h-3.5" style={{ color: theme.accent }} />
+                              </a>
+                            )}
+
+                            {event.mapsUrl && (
+                              <a
+                                href={event.mapsUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="event-chapter__btn event-chapter__btn--ghost"
+                              >
+                                <MapPin weight="bold" className="w-3.5 h-3.5" style={{ color: theme.accent }} />
+                                <span>{event.locationCode || 'Open in Maps'}</span>
+                                <ArrowSquareOut weight="bold" className="w-3 h-3 opacity-80" />
+                              </a>
+                            )}
+                          </div>
+                        )}
+                      </>
+                    )}
+
+                    <div className="event-chapter__rule" aria-hidden="true">
+                      <div
+                        className="event-chapter__rule-fill"
+                        style={{
+                          background: `linear-gradient(90deg, ${theme.accent} 0%, rgba(${theme.beamColor}, 0.5) 70%, transparent 100%)`,
+                        }}
+                      />
+                    </div>
+                  </article>
+                )
+              })}
+            </div>
+          </div>
         </div>
+      ) : (
+        /* ── Mobile / Tablet (< 1024px): Interactive Swipeable UFO Showcase ── */
+        <div className="events-mobile-wrap">
+          <div className="events-mobile-header">
+            <h2>
+              <span className="text-white">Level Up Your </span>
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-sky-300 via-sky-400 to-sky-600 drop-shadow-[0_0_24px_rgba(56,189,248,0.3)]">
+                Cloud Craft
+              </span>
+            </h2>
+            <p>
+              Don&apos;t just learn the cloud — code it live. From hands-on Git essentials at VIT campus to weekly cloud builds and hackathon sprints.
+            </p>
+          </div>
 
-        {/* ── Section Header ── */}
-        <div className="events-header flex flex-col items-center text-center px-4 sm:px-6 shrink-0 mt-0 sm:mt-1 mb-1">
-
-          <h2
-            className="font-extrabold tracking-tight leading-[1.2] mb-1 sm:mb-1.5 px-2"
-            style={{ fontSize: 'clamp(1.45rem, 3.4vw, 2.85rem)' }}
-          >
-            <span className="text-white">Level Up Your </span>
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-sky-300 via-sky-400 to-sky-600 drop-shadow-[0_0_24px_rgba(56,189,248,0.3)]">
-              Cloud Craft
-            </span>
-          </h2>
-
-          <p className="text-xs sm:text-sm text-slate-200/90 font-medium leading-relaxed max-w-2xl px-2">
-            Don&apos;t just learn the cloud — code it live. From hands-on Git essentials at VIT campus to weekly cloud builds and hackathon sprints.
-          </p>
-        </div>
-
-        {/* ── UFO Beam Events Showcase (Scroll & Touch Synchronized) ── */}
-        <div className="w-full flex flex-col justify-start items-center mt-1 sm:mt-1.5">
           <MobileUfoEvents
             items={events}
             activeIndex={activeIndex}
-            onSelect={(idx) => {
-              setActiveIndex(idx)
-              scrollToCard(idx)
-            }}
+            onSelect={(idx) => setActiveIndex(idx)}
           />
         </div>
-      </div>
+      )}
     </section>
   )
 }

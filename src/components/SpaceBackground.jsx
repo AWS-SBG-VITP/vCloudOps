@@ -8,18 +8,18 @@ import SpaceJourneyCanvas from './space/SpaceJourneyCanvas'
    SpaceBackground — vCloudOps Official Cosmic Theme
    ──────────────────────────────────────────────────────────────────────────────
    Matches the club's signature theme:
-     1. Top-Right Icy Lunar Planet with stepped pixel craters and atmosphere.
-     2. Bottom-Left Continental Ocean Exoplanet with orbiting satellite moon.
+     1. Top-Left Icy Lunar Planet with stepped pixel craters and atmosphere.
+     2. Bottom-Right Continental Ocean Exoplanet with orbiting satellite moon.
      3. Distant Ringed Gas Giant floating in mid-space.
      4. Pixel-art '+' cross stars and celestial twinkling stars matching the poster.
      5. Deep cosmic navy/midnight void with subtle nebula dust & shooting stars.
 ══════════════════════════════════════════════════════════════════════════════ */
 
-/* ── Top-Right Moon / Ice Cratered Planet ─────────────────────────────────── */
+/* ── Top-Left Moon / Ice Cratered Planet ──────────────────────────────────── */
 function TopRightMoon() {
   return (
     <div
-      className="absolute -top-8 -right-8 sm:-top-16 sm:-right-16 md:-top-20 md:-right-20 pointer-events-none select-none"
+      className="absolute -top-8 -left-8 sm:-top-16 sm:-left-16 md:-top-20 md:-left-20 pointer-events-none select-none"
       style={{
         animation: 'planetFloat 13s ease-in-out infinite',
         willChange: 'transform',
@@ -132,11 +132,11 @@ function TopRightMoon() {
   )
 }
 
-/* ── Bottom-Left Continental Ocean World + Satellite Moon ────────────────── */
+/* ── Bottom-Right Continental Ocean World + Satellite Moon ───────────────── */
 function BottomLeftPlanet() {
   return (
     <div
-      className="absolute -bottom-10 -left-10 sm:-bottom-16 sm:-left-16 md:-bottom-24 md:-left-24 pointer-events-none select-none"
+      className="absolute -bottom-10 -right-10 sm:-bottom-16 sm:-right-16 md:-bottom-24 md:-right-24 pointer-events-none select-none"
       style={{
         animation: 'planetFloatSlow 15s ease-in-out infinite',
         willChange: 'transform',
@@ -272,7 +272,7 @@ function BottomLeftPlanet() {
 
         {/* ── Companion Satellite Mini Moon (matching poster) ── */}
         <div
-          className="absolute -top-12 -right-1 sm:-top-18 sm:right-4 md:-top-24 md:right-8 pointer-events-none"
+          className="absolute -top-12 -left-1 sm:-top-18 sm:left-4 md:-top-24 md:left-8 pointer-events-none"
           style={{
             animation: 'moonOrbit 8.5s ease-in-out infinite',
             willChange: 'transform',
@@ -755,16 +755,16 @@ export default function SpaceBackground() {
   /* ── Scroll-Linked Parallax System (GPU-accelerated via Lenis smooth scroll) ── */
   const { scrollYProgress } = useScroll()
 
-  // 1. Top-Right Moon: drifts upward and slightly outwards, exiting top-right into upper orbit (0% -> 16%)
+  // 1. Top-Left Moon: drifts upward and slightly outwards, exiting top-left into upper orbit (0% -> 16%)
   const moonY = useTransform(scrollYProgress, [0, 0.16], [0, -360])
-  const moonX = useTransform(scrollYProgress, [0, 0.16], [0, 45])
-  const moonRotate = useTransform(scrollYProgress, [0, 0.16], [0, -8])
+  const moonX = useTransform(scrollYProgress, [0, 0.16], [0, -45])
+  const moonRotate = useTransform(scrollYProgress, [0, 0.16], [0, 8])
   const moonOpacity = useTransform(scrollYProgress, [0, 0.12, 0.16], [1, 0.85, 0], { clamp: true })
 
-  // 2. Bottom-Left Ocean World: drifts downwards-left, exiting into space (0% -> 18%)
+  // 2. Bottom-Right Ocean World: drifts upwards-right, exiting into space (0% -> 18%)
   const oceanPlanetY = useTransform(scrollYProgress, [0, 0.18], [0, -300])
-  const oceanPlanetX = useTransform(scrollYProgress, [0, 0.18], [0, -45])
-  const oceanPlanetRotate = useTransform(scrollYProgress, [0, 0.18], [0, 8])
+  const oceanPlanetX = useTransform(scrollYProgress, [0, 0.18], [0, 45])
+  const oceanPlanetRotate = useTransform(scrollYProgress, [0, 0.18], [0, -8])
   const oceanPlanetOpacity = useTransform(scrollYProgress, [0, 0.13, 0.18], [1, 0.85, 0], { clamp: true })
 
   // 3. Ringed Titan: tilts rings and drifts up (0% -> 17%)
@@ -852,7 +852,7 @@ export default function SpaceBackground() {
       <SpaceJourneyCanvas scrollYProgress={scrollYProgress} reduced={reduced} />
 
       {/* ── Hero Celestial Bodies (0% -> 15% Exit Choreography) ── */}
-      {/* 1. Top-Right Icy Moon / Lunar Cratered Planet */}
+      {/* 1. Top-Left Icy Moon / Lunar Cratered Planet */}
       <motion.div
         style={reduced ? { opacity: moonOpacity } : { y: moonY, x: moonX, rotate: moonRotate, opacity: moonOpacity, willChange: 'transform, opacity' }}
         className="absolute inset-0 pointer-events-none"
@@ -860,7 +860,7 @@ export default function SpaceBackground() {
         <TopRightMoon />
       </motion.div>
 
-      {/* 2. Bottom-Left Continental Ocean World + Orbiting Mini Moon */}
+      {/* 2. Bottom-Right Continental Ocean World + Orbiting Mini Moon */}
       <motion.div
         style={reduced ? { opacity: oceanPlanetOpacity } : { y: oceanPlanetY, x: oceanPlanetX, rotate: oceanPlanetRotate, opacity: oceanPlanetOpacity, willChange: 'transform, opacity' }}
         className="absolute inset-0 pointer-events-none"
