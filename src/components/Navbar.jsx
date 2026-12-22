@@ -7,7 +7,7 @@ import { scrollToTarget, startScroll, stopScroll, subscribeScroll } from '../uti
 import { useScrolled } from '../hooks/useScrolled'
 import { setHasIntroAnimated } from '../utils/introState'
 
-const JOIN_URL = 'https://www.meetup.com/aws-sbg-at-vishwakarma-university-pune-campus/welcome/join/'
+const JOIN_URL = 'https://chat.whatsapp.com/DCksdZE5cH2ChTyDUolMAy'
 
 const NAV_LINKS = [
   { label: 'Home', href: '#home' },
