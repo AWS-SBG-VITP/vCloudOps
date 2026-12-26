@@ -1,5 +1,5 @@
 import { worlds } from '../../data/worlds'
-import { FOCAL_Z, PLANET_HORIZON, WORLD_SPACING } from '../../utils/spaceCamera'
+import { FOCAL_Z, PLANET_HORIZON, sampleCameraPath, WORLD_SPACING } from '../../utils/spaceCamera'
 import { createPlanet } from './Planet'
 import { makeRingPass } from './ringPass'
 
@@ -24,10 +24,12 @@ function perspectiveScale(depth) {
   return (FOCAL_Z / softDepth(depth)) / UNIT_SCALE
 }
 
+const _camPath = { x: 0, y: 0, z: 0 }
+const _slotPath = { x: 0, y: 0, z: 0 }
+
 // One perspective ray per slot, valid on both sides of the camera plane.
-// The vanishing point sits just below the hero center, so a planet rises from
-// deep space, passes its hero slot at deltaZ = 0, and continues up-and-out
-// along the same line as it passes behind the camera.
+// The vanishing point bends with the live 3D camera path, yaw, and pitch so
+// distant worlds emerge around curves instead of marching down a straight line.
 function placeOnRay({
   w,
   slot,
@@ -41,6 +43,7 @@ function placeOnRay({
   reduced,
   time,
   camAim,
+  camState,
 }) {
   const pScale = perspectiveScale(FOCAL_Z + deltaZ)
   const farT = smooth(Math.max(0, deltaZ), 0, WORLD_SPACING * 0.88)
@@ -50,19 +53,47 @@ function placeOnRay({
   const vpY = portrait ? -0.07 : -(0.05 + Math.cos(slot * 1.5 + 0.4) * 0.10)
   const bobX = reduced ? 0 : Math.sin(time * 0.18 + slot * 1.9) * 0.01 * farT
   const bobY = reduced ? 0 : Math.cos(time * 0.14 + slot * 2.3) * 0.008 * farT
-  const aimX = vpX + bobX - camAim.x * depthParallax
-  const aimY = vpY + bobY - camAim.y * depthParallax
+  let curveX = 0
+  let curveY = 0
+  let aimYawShift = 0
+  let aimPitchShift = 0
+  if (!reduced && camState) {
+    const flow = camState.flow ?? 0
+    const skyZ = camState.skyZ ?? 0
+    sampleCameraPath(skyZ, _camPath)
+    sampleCameraPath(skyZ + deltaZ, _slotPath)
+    const denom = Math.max(420, Math.abs(deltaZ) + 420)
+    curveX = ((_slotPath.x - _camPath.x) / denom) * 0.42 * farT * flow
+    curveY = ((_slotPath.y - _camPath.y) / denom) * 0.34 * farT * flow
+    aimYawShift = (camState.yaw ?? 0) * 0.48 * farT * flow
+    aimPitchShift = -(camState.pitch ?? 0) * 0.42 * farT * flow
+  }
+  const aimX = vpX + bobX + curveX + aimYawShift - camAim.x * depthParallax
+  const aimY = vpY + bobY + curveY + aimPitchShift - camAim.y * depthParallax
+  let cx = aimX + (slotHeroX - aimX) * pScale
+  let cy = aimY + (slotHeroY - aimY) * pScale
+  // Banking right (roll < 0) rotates screen-space world coordinates CCW (-roll > 0).
+  const bankAngle = !reduced && camState ? -(camState.roll ?? 0) * (camState.flow ?? 0) * (0.22 + 0.55 * farT) : 0
+  if (Math.abs(bankAngle) > 0.0005) {
+    const cb = Math.cos(bankAngle)
+    const sb = Math.sin(bankAngle)
+    const rx = cx * cb - cy * sb
+    const ry = cx * sb + cy * cb
+    cx = rx
+    cy = ry
+  }
   return {
-    cx: aimX + (slotHeroX - aimX) * pScale,
-    cy: aimY + (slotHeroY - aimY) * pScale,
+    cx,
+    cy,
     radius: baseRadius * pScale * hoverBoost * farBalance,
     farT,
+    bankAngle,
   }
 }
 
 function projectSlot(params) {
   const { deltaZ, isActive, diveFadeOthers, hover } = params
-  const { cx, cy, radius, farT } = placeOnRay(params)
+  const { cx, cy, radius, farT, bankAngle } = placeOnRay(params)
   const horizonFade = 1 - smooth(deltaZ, WORLD_SPACING * 1.08, PLANET_HORIZON)
   const depthDim = 1 - 0.16 * smooth(deltaZ, 0, PLANET_HORIZON)
   // Fade while the planet is still sweeping past the camera, before the
@@ -75,7 +106,7 @@ function projectSlot(params) {
     opacity: horizonFade * depthDim * pastFade * (isActive ? 1 : diveFadeOthers),
     haze: smooth(deltaZ, 1200, PLANET_HORIZON) * 0.26,
     intensity: (isActive ? 1 + 0.45 * hover : 0.92 + 0.25 * (1 - farT)) + 0.05 * smooth(-deltaZ, 0, 240),
-    planeAngle: 0.33,
+    planeAngle: 0.33 + bankAngle * 0.65,
     tilt: 0.295,
   }
 }
@@ -140,7 +171,7 @@ export function makePlanets(gl, geometry, flight, target, wake) {
     return { cx, cy, radius, opacity, intensity, haze: 0, planeAngle, tilt }
   }
 
-  function draw(width, height, time, dt, camAim = { x: 0, y: 0 }) {
+  function draw(width, height, time, dt, camAim = { x: 0, y: 0 }, camState = null) {
     const { world, zoom, reduced } = flight
     if (flight.phase === 'LANDED' && (!world.station || (!reduced && window.scrollY >= height))) return
     if (!target.current) return
@@ -232,6 +263,7 @@ export function makePlanets(gl, geometry, flight, target, wake) {
             reduced,
             time,
             camAim,
+            camState,
             hover,
           })
 

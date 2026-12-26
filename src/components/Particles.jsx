@@ -9,7 +9,14 @@ import { Renderer, Camera, Geometry, Program, Mesh, Texture } from 'ogl'
 import { createStation } from './space/station'
 import { createSpaceZones } from './space/spaceZones'
 import { makePlanets } from './space/Planets'
-import { CELL_SIZE, STAR_DEPTH, WORLD_SPACING } from '../utils/spaceCamera'
+import {
+  CELL_SIZE,
+  computeCameraBasis,
+  sampleCameraPath,
+  sampleCameraPose,
+  STAR_DEPTH,
+  WORLD_SPACING,
+} from '../utils/spaceCamera'
 import { backdropFragment, meteorFragment } from './space/skyShaders'
 import './Particles.css'
 
@@ -259,6 +266,7 @@ function createStars(gl, starsPerCell, dpr) {
   ]
 
   const populatedCells = new Map()
+  const cellCenter = { x: 0, y: 0, z: 0 }
 
   const fillCell = (slot, cellIndex) => {
     if (populatedCells.get(slot) === cellIndex) return
@@ -266,6 +274,7 @@ function createStars(gl, starsPerCell, dpr) {
     for (const key of ['color', 'size', 'twinklePhase']) {
       starGeometry.attributes[key].needsUpdate = true
     }
+    sampleCameraPath((cellIndex + 0.5) * CELL_SIZE, cellCenter)
     const offset = slot * starsPerCell
     for (let i = 0; i < starsPerCell; i++) {
       const s = cellIndex * 9973 + i * 131
@@ -276,14 +285,15 @@ function createStars(gl, starsPerCell, dpr) {
       const r5 = seeded(s + 4)
 
       const idx = offset + i
-      // Subtle galactic band concentration for lush ASTRAL deep-field feel
+      // Subtle galactic band concentration centered along the curved flight spline
+      // so deep turns and bank angles never expose empty edges in the starfield.
       const inBand = i % 3 === 0
-      const spreadX = inBand ? 2200 : 2800
-      const spreadY = inBand ? 1050 : 1750
-      const bandTilt = inBand ? (r1 - 0.5) * 420 : 0
+      const spreadX = inBand ? 2550 : 3350
+      const spreadY = inBand ? 1400 : 2150
+      const bandTilt = inBand ? (r1 - 0.5) * 480 : 0
 
-      starBaseX[idx] = (r1 - 0.5) * spreadX
-      starBaseY[idx] = (r2 - 0.5) * spreadY + bandTilt
+      starBaseX[idx] = cellCenter.x + (r1 - 0.5) * spreadX
+      starBaseY[idx] = cellCenter.y + (r2 - 0.5) * spreadY + bandTilt
       starBaseZ[idx] = cellIndex * CELL_SIZE + r3 * CELL_SIZE
       starPos[idx * 3] = starBaseX[idx]
       starPos[idx * 3 + 1] = starBaseY[idx]
@@ -448,7 +458,7 @@ export default function Particles({ flight: flightRef, target, root, onWorldChan
       })
       program.setBlendFunc(gl.SRC_ALPHA, gl.ONE)
       const mesh = new Mesh(gl, { geometry: nebulaQuad, program })
-      mesh.scale.set(spec.scale, spec.scale * 0.76, 1)
+      mesh.scale.set(spec.scale * 1.18, spec.scale * 0.9, 1)
       return { spec, texture, program, mesh }
     })
 
@@ -516,6 +526,41 @@ export default function Particles({ flight: flightRef, target, root, onWorldChan
     let nextMeteorAt = 0.7 + Math.random() * 1.1
     const pointer = { active: false, ndcX: 0, ndcY: 0, px: 0, py: 0 }
     const camAim = { x: 0, y: 0 }
+    const poseTarget = {
+      pathX: 0,
+      pathY: 0,
+      x: 0,
+      y: 0,
+      z: 0,
+      yaw: 0,
+      pitch: 0,
+      roll: 0,
+      curvatureX: 0,
+      curvatureY: 0,
+    }
+    const camBasis = { rX: 1, rY: 0, rZ: 0, uX: 0, uY: 1, uZ: 0, fX: 0, fY: 0, fZ: -1 }
+    const camState = {
+      basis: camBasis,
+      yaw: 0,
+      pitch: 0,
+      roll: 0,
+      flow: 0.2,
+      pathX: 0,
+      pathY: 0,
+      skyZ: flight.z,
+      activeSpeed: 0,
+    }
+    let camX = 0,
+      camY = 0,
+      camZ = -flight.z,
+      camYaw = 0,
+      camPitch = 0,
+      camRoll = 0,
+      camFlow = 0.2,
+      lastCamX = 0,
+      lastCamY = 0,
+      lastCamZ = -flight.z,
+      camHistoryReady = false
     const wake = () => {
       if (!disposed && !document.hidden && !flight.paused && !rafId)
         rafId = requestAnimationFrame(renderFrame)
@@ -599,6 +644,7 @@ export default function Particles({ flight: flightRef, target, root, onWorldChan
       'visibilitychange',
       () => {
         lastTime = windowStart = samples = 0
+        camHistoryReady = false
         if (document.hidden) {
           cancelAnimationFrame(rafId)
           rafId = 0
@@ -648,11 +694,12 @@ export default function Particles({ flight: flightRef, target, root, onWorldChan
       const tSec = elapsed
       // Free-scroll inertial glide when exploring open space between planets.
       if (phase === 'HUB' && !flight.autopilot) {
-        const easeZ = reduced ? 1 : 1 - Math.exp(-dt * 4.4)
+        const easeZ = reduced ? 1 : 1 - Math.exp(-dt * 3.6)
         flight.z += (flight.targetZ - flight.z) * easeZ
         if (Math.abs(flight.targetZ - flight.z) < 0.15) flight.z = flight.targetZ
       }
       const skyZ = flight.z + drift + zoom * 750
+      if (!camHistoryReady) lastZ = skyZ
       const activeSpeed = (skyZ - lastZ) / dt
       lastZ = skyZ
       const streakFactor = landed ? 0 : Math.abs(activeSpeed)
@@ -695,17 +742,89 @@ export default function Particles({ flight: flightRef, target, root, onWorldChan
       const allowRepulsion = !reduced && pointer.active && (phase === 'HUB' || phase === 'TRAVEL')
       // Stronger cockpit look-around parallax when hovering in open deep space between planets.
       const driftLook = phase === 'HUB' ? 1 - flight.proximity : 0
-      const aimSpanX = 42 + 48 * driftLook
-      const aimSpanY = 28 + 34 * driftLook
+      const smoothStep = (val, lo, hi) => {
+        const k = Math.min(1, Math.max(0, (val - lo) / (hi - lo)))
+        return k * k * (3 - 2 * k)
+      }
+      // Unleash full curved flight, banking, and vertical swells while scrolling
+      // (forward or backward) or traveling between worlds; calm gently when parked
+      // at a planet or diving/docking so hit targets stay rock-steady.
+      const diveCalm = 1 - smoothStep(zoom, 0, 0.26)
+      const speedBoost = smoothStep(Math.abs(activeSpeed), 40, 720)
+      const openBlend = phase === 'TRAVEL' ? 1 : Math.max(1 - flight.proximity, speedBoost)
+      const targetFlow = reduced ? 0 : diveCalm * (0.2 + 0.8 * openBlend)
+
+      const aimSpanX = 48 + 54 * driftLook
+      const aimSpanY = 32 + 38 * driftLook
       const targetAimX = allowRepulsion && !isMobile ? pointer.ndcX * aimSpanX : 0
       const targetAimY = allowRepulsion && !isMobile ? pointer.ndcY * aimSpanY : 0
-      camAim.x += (targetAimX - camAim.x) * (1 - Math.exp(-dt * (driftLook > 0.3 ? 3.2 : 4)))
-      camAim.y += (targetAimY - camAim.y) * (1 - Math.exp(-dt * (driftLook > 0.3 ? 3.2 : 4)))
+      const aimEase = 1 - Math.exp(-dt * (driftLook > 0.3 ? 3.2 : 4))
+      camAim.x += (targetAimX - camAim.x) * aimEase
+      camAim.y += (targetAimY - camAim.y) * aimEase
 
-      const camX = Math.sin(skyZ * 0.00055) * 80 + camAim.x
-      const camY = Math.cos(skyZ * 0.00042) * 48 + camAim.y
-      const camZ = -skyZ
+      sampleCameraPose(skyZ, reduced ? 0 : tSec, poseTarget)
+      const steerYaw = allowRepulsion && !isMobile ? -pointer.ndcX * (0.042 + 0.032 * driftLook) * diveCalm : 0
+      const steerPitch = allowRepulsion && !isMobile ? pointer.ndcY * (0.028 + 0.022 * driftLook) * diveCalm : 0
+      const steerRoll = allowRepulsion && !isMobile ? -pointer.ndcX * (0.032 + 0.028 * driftLook) * diveCalm : 0
+      const speedRollScale = 1 + smoothStep(Math.abs(activeSpeed), 120, 1400) * 0.52
+
+      const desiredFlow = targetFlow
+      const desiredX = poseTarget.x * targetFlow + camAim.x
+      const desiredY = poseTarget.y * targetFlow + camAim.y
+      const desiredZ = -skyZ
+      const desiredYaw = poseTarget.yaw * targetFlow + steerYaw
+      const desiredPitch = poseTarget.pitch * targetFlow + steerPitch
+      const desiredRoll =
+        Math.tanh((poseTarget.roll * speedRollScale * targetFlow + steerRoll) / 0.34) * 0.34
+
+      if (!camHistoryReady || reduced) {
+        camFlow = desiredFlow
+        camX = lastCamX = desiredX
+        camY = lastCamY = desiredY
+        camZ = lastCamZ = desiredZ
+        camYaw = desiredYaw
+        camPitch = desiredPitch
+        camRoll = desiredRoll
+        camHistoryReady = true
+      } else {
+        const flowEase = 1 - Math.exp(-dt * 3.0)
+        const posEase = 1 - Math.exp(-dt * 3.8)
+        const aimRotEase = 1 - Math.exp(-dt * 3.2)
+        const rollEase = 1 - Math.exp(-dt * 2.8)
+        camFlow += (desiredFlow - camFlow) * flowEase
+        camX += (desiredX - camX) * posEase
+        camY += (desiredY - camY) * posEase
+        camZ = desiredZ
+        camYaw += (desiredYaw - camYaw) * aimRotEase
+        camPitch += (desiredPitch - camPitch) * aimRotEase
+        camRoll += (desiredRoll - camRoll) * rollEase
+      }
+
+      const velX = (camX - lastCamX) / dt
+      const velY = (camY - lastCamY) / dt
+      const velZ = (camZ - lastCamZ) / dt
+      lastCamX = camX
+      lastCamY = camY
+      lastCamZ = camZ
+      const speedMag = Math.hypot(velX, velY, velZ)
+      const invSpeed = speedMag > 1 ? 1 / speedMag : 0
+      const velDirX = invSpeed ? velX * invSpeed : camBasis.fX
+      const velDirY = invSpeed ? velY * invSpeed : camBasis.fY
+      const velDirZ = invSpeed ? velZ * invSpeed : camBasis.fZ
+
       camera.position.set(camX, camY, camZ)
+      camera.rotation.set(camPitch, camYaw, camRoll)
+      computeCameraBasis(camPitch, camYaw, camRoll, camBasis)
+      const { rX, rY, rZ, uX, uY, uZ, fX, fY, fZ } = camBasis
+
+      camState.yaw = camYaw
+      camState.pitch = camPitch
+      camState.roll = camRoll
+      camState.flow = camFlow
+      camState.pathX = poseTarget.pathX * camFlow
+      camState.pathY = poseTarget.pathY * camFlow
+      camState.skyZ = skyZ
+      camState.activeSpeed = activeSpeed
 
       // 2. Populate Spatial Cells & Star Repulsion
       const baseCell = Math.floor(skyZ / CELL_SIZE)
@@ -727,24 +846,32 @@ export default function Particles({ flight: flightRef, target, root, onWorldChan
       for (let i = 0; i < totalStars; i++) {
         const i3 = i * 3
         const bz = -starBaseZ[i]
-        const relZ = camZ - bz
-        if (relZ <= 0 || relZ > STAR_DEPTH) continue
+        const baseDx = starBaseX[i] - camX
+        const baseDy = starBaseY[i] - camY
+        const baseDz = bz - camZ
+        const viewZ = baseDx * fX + baseDy * fY + baseDz * fZ
+        if (viewZ <= 0 || viewZ > STAR_DEPTH) continue
+        const viewX = baseDx * rX + baseDy * rY + baseDz * rZ
+        const viewY = baseDx * uX + baseDy * uY + baseDz * uZ
         let tx = starBaseX[i]
         let ty = starBaseY[i]
+        let tz = bz
         let tEnergy = 0
 
-        if ((allowRepulsion || wave) && relZ > 60 && relZ < STAR_DEPTH * 0.92) {
-          const halfHWorld = relZ * tanHalfFov
+        if ((allowRepulsion || wave) && viewZ > 60 && viewZ < STAR_DEPTH * 0.92) {
+          const halfHWorld = viewZ * tanHalfFov
           const halfWWorld = halfHWorld * aspect
-          const sx = ((tx - camX) / halfWWorld) * (width * 0.5) + width * 0.5
-          const sy = (-(ty - camY) / halfHWorld) * (height * 0.5) + height * 0.5
+          const sx = (viewX / halfWWorld) * (width * 0.5) + width * 0.5
+          const sy = (-viewY / halfHWorld) * (height * 0.5) + height * 0.5
 
           const dx = sx - pointer.px
           const dy = sy - pointer.py
           const distPx = Math.hypot(dx, dy)
 
-          const depthFactor = 1 - relZ / STAR_DEPTH
+          const depthFactor = 1 - viewZ / STAR_DEPTH
           const pxToWorld = (halfHWorld * 2) / Math.max(height, 1)
+          let pushRight = 0
+          let pushUp = 0
           if (wave) {
             const wx = sx - wave.x
             const wy = sy - wave.y
@@ -752,42 +879,47 @@ export default function Particles({ flight: flightRef, target, root, onWorldChan
             const delta = (radius / shortDim - wave.age * 0.66) / 0.072
             const pulse = Math.exp(-delta * delta) * (1 - wave.age / 1.1)
             const push = (pulse * maxRepelPx * depthFactor * pxToWorld) / radius
-            tx += wx * push
-            ty -= wy * push
+            pushRight += wx * push
+            pushUp -= wy * push
             tEnergy = pulse * 2
           }
           if (allowRepulsion && distPx < repelRadiusPx && distPx > 0.5) {
             const falloff = Math.pow(1 - distPx / repelRadiusPx, 1.5)
             const pushPx = falloff * maxRepelPx * depthFactor
-            tx += (dx / distPx) * pushPx * pxToWorld
-            ty -= (dy / distPx) * pushPx * pxToWorld
+            pushRight += (dx / distPx) * pushPx * pxToWorld
+            pushUp -= (dy / distPx) * pushPx * pxToWorld
             tEnergy = Math.max(tEnergy, falloff * 1.65)
+          }
+          if (pushRight !== 0 || pushUp !== 0) {
+            tx += pushRight * rX + pushUp * uX
+            ty += pushRight * rY + pushUp * uY
+            tz += pushRight * rZ + pushUp * uZ
           }
         }
 
         starPos[i3] += (tx - starPos[i3]) * spring
         starPos[i3 + 1] += (ty - starPos[i3 + 1]) * spring
-        starPos[i3 + 2] = bz
+        starPos[i3 + 2] += (tz - starPos[i3 + 2]) * spring
         starEnergy[i] += (tEnergy - starEnergy[i]) * spring
 
         if (
           showTrails &&
           trailIdx < MAX_WARP_TRAILS &&
-          relZ > 75 &&
-          relZ < 1200 &&
-          Math.abs(tx - camX) < relZ * tanHalfFov * aspect &&
-          Math.abs(ty - camY) < relZ * tanHalfFov
+          viewZ > 75 &&
+          viewZ < 1200 &&
+          Math.abs(viewX) < viewZ * tanHalfFov * aspect &&
+          Math.abs(viewY) < viewZ * tanHalfFov
         ) {
           const w6 = trailIdx * 6
           const w2 = trailIdx * 2
-          const len = Math.min(105, streakFactor * 0.055)
+          const len = Math.min(125, streakFactor * 0.058)
           warpPos[w6] = starPos[i3]
           warpPos[w6 + 1] = starPos[i3 + 1]
-          warpPos[w6 + 2] = bz
-          warpPos[w6 + 3] = starPos[i3]
-          warpPos[w6 + 4] = starPos[i3 + 1]
-          warpPos[w6 + 5] = bz - len * Math.sign(activeSpeed)
-          const a = Math.min(0.46, (streakFactor - 120) / 1100)
+          warpPos[w6 + 2] = starPos[i3 + 2]
+          warpPos[w6 + 3] = starPos[i3] + velDirX * len
+          warpPos[w6 + 4] = starPos[i3 + 1] + velDirY * len
+          warpPos[w6 + 5] = starPos[i3 + 2] + velDirZ * len
+          const a = Math.min(0.48, (streakFactor - 120) / 1100)
           warpAlpha[w2] = a
           warpAlpha[w2 + 1] = 0.02
           trailIdx++
@@ -842,19 +974,23 @@ export default function Particles({ flight: flightRef, target, root, onWorldChan
       // 1. Deep-space navy/indigo sky gradient
       renderer.render({ scene: backdropMesh, camera, clear: false })
 
-      // 2. Multi-layer volumetric nebulae with subtle scroll parallax
+      // 2. Multi-layer volumetric nebulae aligned to the banked camera view with deep angular parallax
       nebulae.forEach((n, idx) => {
         if (idx >= profile.clouds) return
+        const depth = -n.spec.z
         const driftX = reduced ? 0 : Math.sin(tSec * 0.065 + idx * 1.9) * 95
         const driftY = reduced ? 0 : Math.cos(tSec * 0.05 + idx * 1.5) * 65
-        const scrollShiftX = Math.sin(skyZ * n.spec.parallax + idx * 1.7) * 260
-        const scrollShiftY = Math.cos(skyZ * n.spec.parallax * 0.8 + idx * 1.3) * 140
+        const scrollShiftX = Math.sin(skyZ * n.spec.parallax + idx * 1.7) * 280
+        const scrollShiftY = Math.cos(skyZ * n.spec.parallax * 0.8 + idx * 1.3) * 165
+        const offX = n.spec.x + driftX + scrollShiftX + camYaw * depth * 0.42 - camAim.x * 0.18
+        const offY = n.spec.y + driftY + scrollShiftY - camPitch * depth * 0.36 - camAim.y * 0.18
         n.mesh.position.set(
-          camX * 0.82 + n.spec.x + driftX + scrollShiftX,
-          camY * 0.82 + n.spec.y + driftY + scrollShiftY,
-          camZ + n.spec.z,
+          camX + fX * depth + rX * offX + uX * offY,
+          camY + fY * depth + rY * offX + uY * offY,
+          camZ + fZ * depth + rZ * offX + uZ * offY,
         )
-        n.mesh.rotation.z = reduced ? 0 : tSec * 0.008 * (idx % 2 === 0 ? 1 : -1)
+        const spin = reduced ? 0 : tSec * 0.008 * (idx % 2 === 0 ? 1 : -1)
+        n.mesh.quaternion.copy(camera.quaternion).rotateZ(spin)
         renderer.render({ scene: n.mesh, camera, clear: false })
       })
 
@@ -862,15 +998,18 @@ export default function Particles({ flight: flightRef, target, root, onWorldChan
       renderer.render({ scene: starMesh, camera, clear: false })
       if (showTrails) renderer.render({ scene: warpMesh, camera, clear: false })
       if (!reduced && meteors.length > 0) {
+        const meteorDepth = 900
         for (let i = 0; i < meteors.length; i++) {
           const m = meteors[i]
           const shift = (m.age - 0.5) * m.speed - m.length * 0.5
-          meteorMesh.rotation.z = Math.atan2(m.dy, m.dx)
+          const offX = (m.x + m.dx * shift) * unit
+          const offY = (m.y + m.dy * shift) * unit
+          meteorMesh.quaternion.copy(camera.quaternion).rotateZ(Math.atan2(m.dy, m.dx))
           meteorMesh.scale.set((m.length + 20) * 0.5 * unit, 9 * unit, 1)
           meteorMesh.position.set(
-            camX + (m.x + m.dx * shift) * unit,
-            camY + (m.y + m.dy * shift) * unit,
-            camZ - 900,
+            camX + fX * meteorDepth + rX * offX + uX * offY,
+            camY + fY * meteorDepth + rY * offX + uY * offY,
+            camZ + fZ * meteorDepth + rZ * offX + uZ * offY,
           )
           meteorMesh.program.uniforms.uAge.value = m.age
           meteorMesh.program.uniforms.uLength.value = m.length
@@ -882,10 +1021,10 @@ export default function Particles({ flight: flightRef, target, root, onWorldChan
 
       // 4. Distance-culled scientific zone props (Moon debris, Hubble, Asteroid Belt,
       //    Jupiter Io plasma torus & ions, Kuiper icy specks, Voyager 1)
-      zones.draw(camera, flight, tSec, renderer.dpr, camAim)
+      zones.draw(camera, flight, tSec, renderer.dpr, camAim, camState)
 
       // 5. Real 3D multi-planet corridor pass (far-to-near, next planet visible from afar)
-      planets.draw(width, height, tSec, dt, camAim)
+      planets.draw(width, height, tSec, dt, camAim, camState)
 
       // 6. Space station pass when docking
       if (flight.world.station && zoom > 0.37 && (!landed || reduced || window.scrollY < height)) {
