@@ -1206,7 +1206,7 @@ export function createSpaceZones(gl, quadGeo) {
   const relaySatGeo = buildRelaySatGeometry(gl)
   const relaySatMesh = new Mesh(gl, { geometry: relaySatGeo, program: propProg, frustumCulled: false })
 
-  // Pre-baked Io plasma torus glow placed right around / after Jupiter (slot 4 -> 5)
+  // Pre-baked Io plasma torus glow placed right around / after Jupiter (slot 3 -> 4)
   const plasmaTex = bakePlasmaTorusTexture(gl)
   const plasmaProg = new Program(gl, {
     vertex: /* glsl */ `
@@ -1233,7 +1233,7 @@ export function createSpaceZones(gl, quadGeo) {
   const plasmaMesh = new Mesh(gl, { geometry: quadGeo, program: plasmaProg, frustumCulled: false })
 
   // Zone particle bands (single draw call each, distance-culled outside their zone)
-  // 1) Jupiter Io plasma ions & colorful energetic dust (after Jupiter, 9600 -> 11800)
+  // 1) Jupiter Io plasma ions & colorful energetic dust (after Jupiter, 7200 -> 9400)
   const ionBand = createBandPoints(
     gl,
     150,
@@ -1244,7 +1244,7 @@ export function createSpaceZones(gl, quadGeo) {
       [0.95, 0.42, 0.74], // ionized magenta
     ],
     [2.0, 5.4],
-    10600,
+    8200,
     2400,
     401,
   )
@@ -1289,11 +1289,11 @@ export function createSpaceZones(gl, quadGeo) {
     { x: 320, y: -25, z: 4680, scale: 9, spinX: 0.08, spinY: 0.12, phase: 3.2, variant: 7, heat: 0, tint: [0.34, 0.36, 0.40] }, // Smaller iron meteorite
   ]
 
-  // Main Asteroid Belt rocks (approaching Jupiter from Earth, z=7800 -> 9600)
+  // Main Asteroid Belt rocks (between Mars 4800 and Jupiter 7200)
   const beltRocks = Array.from({ length: 24 }, (_, i) => ({
     x: (seeded(101 + i * 11) - 0.5) * 1240,
     y: (seeded(102 + i * 11) - 0.5) * 480,
-    z: 7750 + seeded(103 + i * 11) * 1850,
+    z: 5350 + seeded(103 + i * 11) * 1850,
     scale: 7 + seeded(104 + i * 11) * 18,
     spinX: 0.05 + seeded(105 + i * 11) * 0.18,
     spinY: 0.07 + seeded(106 + i * 11) * 0.20,
@@ -1378,8 +1378,8 @@ export function createSpaceZones(gl, quadGeo) {
     }
     propProg.uniforms.uHeat.value = 0
 
-    // 2. Hubble Space Telescope in Low Earth Orbit (slot 3 = z 7200) — compact, realistic scale
-    const hubbleDz = wrappedDelta(7200 + 280, camZ)
+    // 2. Hubble Space Telescope in Low Earth Orbit (slot 0 = z 0) — compact, realistic scale
+    const hubbleDz = wrappedDelta(280, camZ)
     if (hubbleDz > 120 && hubbleDz < 2300) {
       const fade = smooth(hubbleDz, 120, 300) * (1 - smooth(hubbleDz, 1700, 2300)) * diveFade
       if (fade > 0.01) {
@@ -1435,8 +1435,8 @@ export function createSpaceZones(gl, quadGeo) {
       }
     }
 
-    // 4. Jupiter Io Plasma Torus glow (centered near/after Jupiter at z = 9950)
-    const plasmaDz = wrappedDelta(10250, camZ)
+    // 4. Jupiter Io Plasma Torus glow (centered near/after Jupiter at z = 7850)
+    const plasmaDz = wrappedDelta(7850, camZ)
     if (plasmaDz > 180 && plasmaDz < 3000) {
       const fade = smooth(plasmaDz, 180, 750) * (1 - smooth(plasmaDz, 2000, 3000)) * diveFade
       if (fade > 0.01) {
@@ -1455,7 +1455,7 @@ export function createSpaceZones(gl, quadGeo) {
     }
 
     // 5. Ionized colorful particles (after Jupiter) & cold icy Kuiper specks (after Neptune)
-    const ionCenterDz = wrappedDelta(10600, camZ)
+    const ionCenterDz = wrappedDelta(8200, camZ)
     if (Math.abs(ionCenterDz) < 2800) {
       const ionFade = (1 - smooth(Math.abs(ionCenterDz), 1400, 2800)) * diveFade
       if (ionFade > 0.01) {
@@ -1463,7 +1463,7 @@ export function createSpaceZones(gl, quadGeo) {
         ionBand.program.uniforms.uDpr.value = dpr
         ionBand.program.uniforms.uTime.value = time
         ionBand.program.uniforms.uOpacity.value = ionFade * 0.85
-        ionBand.position.set(pathObj.x * 0.65 * flow, pathObj.y * 0.65 * flow, cz + 10600 - ionCenterDz)
+        ionBand.position.set(pathObj.x * 0.65 * flow, pathObj.y * 0.65 * flow, cz + 8200 - ionCenterDz)
         gl.renderer.render({ scene: ionBand, camera, clear: false })
       }
     }

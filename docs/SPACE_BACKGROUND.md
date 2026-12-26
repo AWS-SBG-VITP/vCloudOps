@@ -4,11 +4,11 @@
 
 | Orbit | Surface | World | Content |
 | --- | --- | --- | --- |
-| `/#home` | `/home` | Saturn | Engineering pillars in AboutTeaser |
+| `/#home` | `/home` | Earth | Engineering pillars in AboutTeaser |
 | `/#about` | `/about` | Moon | Mission in AboutTeaser |
 | `/#events` | `/events` | Mars | EventsSection and EventCalendarButton |
-| `/#team` | `/team` | Earth | TeamSection with domain selectors |
 | `/#gallery` | `/gallery` | Jupiter | GallerySection with a native image dialog |
+| `/#team` | `/team` | Saturn | TeamSection with domain selectors |
 | `/#join` | `/join`, `/apply` | Neptune | JoinPage and domain filters |
 
 The root opens Saturn orbit. The old hashes `#pillars` and `#contact` select Saturn and Neptune. Production hosts must serve the SPA entry point at every surface path. The Vercel rewrites are in `vercel.json`. Keep real files under `/textures`, `/horizons`, `/gallery` and `/team-members` accessible without a rewrite.

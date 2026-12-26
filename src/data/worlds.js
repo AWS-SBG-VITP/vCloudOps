@@ -5,13 +5,10 @@ const Mission = lazy(() => import('../components/AboutTeaser'))
 export const worlds = [
   {
     id: 'home',
-    planet: 'Saturn',
-    station: 'Ring station',
-    approach: 'Enter orbit',
-    approachSeconds: 4.2,
-    accent: '#ffd290',
-    speed: 0.15,
-    rings: true,
+    planet: 'Earth',
+    horizon: '/horizons/team.webp',
+    accent: '#7dd3fc',
+    speed: 0.092,
     lines: ['Architect the', 'Cloud.', 'Deploy the', 'Future.'],
     intro:
       'The official AWS Student Builder Group at VIT Pune. We build cloud applications, automate deployments and learn together.',
@@ -21,6 +18,7 @@ export const worlds = [
   {
     id: 'about',
     planet: 'Moon',
+    horizon: '/horizons/about.webp',
     accent: '#d4def1',
     speed: 0.044,
     lines: ['We build it.'],
@@ -32,6 +30,7 @@ export const worlds = [
   {
     id: 'events',
     planet: 'Mars',
+    horizon: '/horizons/events.webp',
     accent: '#ff996f',
     speed: 0.083,
     lines: ['Mission log.'],
@@ -40,19 +39,9 @@ export const worlds = [
     Content: lazy(() => import('../components/EventsSection')),
   },
   {
-    id: 'team',
-    planet: 'Earth',
-    accent: '#7dd3fc',
-    speed: 0.092,
-    lines: ['The crew.'],
-    intro:
-      'Meet the students leading our technical teams, running workshops and bringing the community together.',
-    title: 'The crew',
-    Content: lazy(() => import('../components/TeamSection')),
-  },
-  {
     id: 'gallery',
     planet: 'Jupiter',
+    horizon: '/horizons/gallery.webp',
     station: 'Observation deck',
     approach: 'Enter orbit',
     approachSeconds: 3.1,
@@ -64,8 +53,25 @@ export const worlds = [
     Content: lazy(() => import('../components/GallerySection')),
   },
   {
+    id: 'team',
+    planet: 'Saturn',
+    horizon: '/horizons/home.webp',
+    station: 'Ring station',
+    approach: 'Enter orbit',
+    approachSeconds: 4.2,
+    rings: true,
+    accent: '#ffd290',
+    speed: 0.15,
+    lines: ['The crew.'],
+    intro:
+      'Meet the students leading our technical teams, running workshops and bringing the community together.',
+    title: 'The crew',
+    Content: lazy(() => import('../components/TeamSection')),
+  },
+  {
     id: 'join',
     planet: 'Neptune',
+    horizon: '/horizons/join.webp',
     station: 'Launch station',
     approach: 'Dock at station',
     approachSeconds: 3.1,
@@ -81,7 +87,7 @@ export const worlds = [
   index,
   number: String(index + 1).padStart(2, '0'),
   texture: '/textures/' + world.planet.toLowerCase() + '.webp',
-  horizon: '/horizons/' + world.id + '.webp',
+  horizon: world.horizon || '/horizons/' + world.id + '.webp',
   color: world.accent
     .slice(1)
     .match(/../g)
