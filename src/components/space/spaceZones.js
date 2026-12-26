@@ -1,6 +1,6 @@
 import { Geometry, Mesh, Program, Texture } from 'ogl'
 import { worlds } from '../../data/worlds'
-import { WORLD_SPACING } from '../../utils/spaceCamera'
+import { sampleCameraPath, WORLD_SPACING } from '../../utils/spaceCamera'
 
 const LOOP_LENGTH = worlds.length * WORLD_SPACING // 14400
 
@@ -1330,23 +1330,45 @@ export function createSpaceZones(gl, quadGeo) {
     { period: 24.0, offset: 11.5, startX: 820, startY: 250, endX: -860, endY: -260, depth: 1760, scale: 5.5, spinX: -1.1, spinY: 0.85, variant: 2 },
   ]
 
-  function draw(camera, flight, time, dpr, camAim) {
+  const pathCam = { x: 0, y: 0, z: 0 }
+  const pathObj = { x: 0, y: 0, z: 0 }
+
+  function draw(camera, flight, time, dpr, camAim, camState) {
     // Skip all extra zone props when landed or deep in docking transition.
     if (flight.zoom > 0.32 || flight.phase === 'LANDED') return
     const diveFade = 1 - smooth(flight.zoom, 0, 0.3)
     const camZ = flight.z
+    const basis = camState?.basis || { rX: 1, rY: 0, rZ: 0, uX: 0, uY: 1, uZ: 0, fX: 0, fY: 0, fZ: -1 }
+    const { rX, rY, rZ, uX, uY, uZ, fX, fY, fZ } = basis
+    const flow = camState?.flow ?? 0
+    const skyZ = camState?.skyZ ?? camZ
+    sampleCameraPath(skyZ, pathCam)
+    const cx = camera.position.x
+    const cy = camera.position.y
+    const cz = camera.position.z
+    const placeInView = (mesh, ox, oy, depth) => {
+      mesh.position.set(
+        cx + fX * depth + rX * ox + uX * oy,
+        cy + fY * depth + rY * ox + uY * oy,
+        cz + fZ * depth + rZ * ox + uZ * oy,
+      )
+    }
+
     propProg.uniforms.uTime.value = time
     propProg.uniforms.uHeat.value = 0
 
-    // 1. Tumbling rocks (Moon meteoroids & Main Asteroid Belt), strictly distance-culled
+    // 1. Tumbling rocks (Moon meteoroids & Main Asteroid Belt), anchored along the curved spline
     for (let i = 0; i < allRocks.length; i++) {
       const r = allRocks[i]
       const dz = wrappedDelta(r.z, camZ)
       if (dz < 140 || dz > 2200) continue
       const fade = smooth(dz, 140, 320) * (1 - smooth(dz, 1650, 2200)) * diveFade
       if (fade <= 0.01) continue
+      sampleCameraPath(skyZ + dz, pathObj)
+      const ox = (pathObj.x - pathCam.x) * 0.72 * flow + r.x + Math.sin(time * 0.16 + r.phase) * 16
+      const oy = (pathObj.y - pathCam.y) * 0.72 * flow + r.y + Math.cos(time * 0.13 + r.phase) * 12
       const mesh = rockMeshes[r.variant]
-      mesh.position.set(r.x + Math.sin(time * 0.16 + r.phase) * 16, r.y + Math.cos(time * 0.13 + r.phase) * 12, camera.position.z - dz)
+      placeInView(mesh, ox, oy, dz)
       mesh.rotation.set(time * r.spinX + r.phase, time * r.spinY + r.phase, r.phase * 0.5)
       mesh.scale.set(r.scale * 1.15, r.scale * 0.88, r.scale)
       propProg.uniforms.uOpacity.value = fade
@@ -1361,10 +1383,12 @@ export function createSpaceZones(gl, quadGeo) {
     if (hubbleDz > 120 && hubbleDz < 2300) {
       const fade = smooth(hubbleDz, 120, 300) * (1 - smooth(hubbleDz, 1700, 2300)) * diveFade
       if (fade > 0.01) {
-        hubbleMesh.position.set(
-          camera.position.x + 8 - camAim.x * 0.55 + Math.sin(time * 0.25) * 6,
-          camera.position.y + 72 - camAim.y * 0.35 + Math.cos(time * 0.22) * 5,
-          camera.position.z - hubbleDz,
+        sampleCameraPath(skyZ + hubbleDz, pathObj)
+        placeInView(
+          hubbleMesh,
+          (pathObj.x - pathCam.x) * 0.35 * flow + 8 - camAim.x * 0.55 + Math.sin(time * 0.25) * 6,
+          (pathObj.y - pathCam.y) * 0.35 * flow + 72 - camAim.y * 0.35 + Math.cos(time * 0.22) * 5,
+          hubbleDz,
         )
         hubbleMesh.rotation.set(0.28 + Math.sin(time * 0.14) * 0.08, -0.58 + time * 0.06, -0.22)
         hubbleMesh.scale.set(14, 14, 14)
@@ -1378,10 +1402,12 @@ export function createSpaceZones(gl, quadGeo) {
     if (relayDz > 120 && relayDz < 2100) {
       const fade = smooth(relayDz, 120, 300) * (1 - smooth(relayDz, 1550, 2100)) * diveFade
       if (fade > 0.01) {
-        relaySatMesh.position.set(
-          camera.position.x + 178 - camAim.x * 0.45 + Math.sin(time * 0.22) * 8,
-          camera.position.y + 86 - camAim.y * 0.32 + Math.cos(time * 0.19) * 6,
-          camera.position.z - relayDz,
+        sampleCameraPath(skyZ + relayDz, pathObj)
+        placeInView(
+          relaySatMesh,
+          (pathObj.x - pathCam.x) * 0.35 * flow + 178 - camAim.x * 0.45 + Math.sin(time * 0.22) * 8,
+          (pathObj.y - pathCam.y) * 0.35 * flow + 86 - camAim.y * 0.32 + Math.cos(time * 0.19) * 6,
+          relayDz,
         )
         relaySatMesh.rotation.set(0.32 + Math.sin(time * 0.12) * 0.07, -0.45 + time * 0.08, 0.18)
         relaySatMesh.scale.set(9.5, 9.5, 9.5)
@@ -1395,10 +1421,12 @@ export function createSpaceZones(gl, quadGeo) {
     if (voyagerDz > 140 && voyagerDz < 2300) {
       const fade = smooth(voyagerDz, 140, 340) * (1 - smooth(voyagerDz, 1700, 2300)) * diveFade
       if (fade > 0.01) {
-        voyagerMesh.position.set(
-          camera.position.x - 108 - camAim.x * 0.45 + Math.sin(time * 0.18) * 7,
-          camera.position.y + 68 - camAim.y * 0.35 + Math.cos(time * 0.15) * 6,
-          camera.position.z - voyagerDz,
+        sampleCameraPath(skyZ + voyagerDz, pathObj)
+        placeInView(
+          voyagerMesh,
+          (pathObj.x - pathCam.x) * 0.35 * flow - 108 - camAim.x * 0.45 + Math.sin(time * 0.18) * 7,
+          (pathObj.y - pathCam.y) * 0.35 * flow + 68 - camAim.y * 0.35 + Math.cos(time * 0.15) * 6,
+          voyagerDz,
         )
         voyagerMesh.rotation.set(0.24 + Math.sin(time * 0.11) * 0.06, 0.52 + time * 0.045, 0.16)
         voyagerMesh.scale.set(12.5, 12.5, 12.5)
@@ -1412,8 +1440,14 @@ export function createSpaceZones(gl, quadGeo) {
     if (plasmaDz > 180 && plasmaDz < 3000) {
       const fade = smooth(plasmaDz, 180, 750) * (1 - smooth(plasmaDz, 2000, 3000)) * diveFade
       if (fade > 0.01) {
-        plasmaMesh.position.set(0 - camAim.x * 0.4, 20 - camAim.y * 0.3, camera.position.z - plasmaDz)
-        plasmaMesh.rotation.z = time * 0.025
+        sampleCameraPath(skyZ + plasmaDz, pathObj)
+        placeInView(
+          plasmaMesh,
+          (pathObj.x - pathCam.x) * 0.4 * flow - camAim.x * 0.4,
+          (pathObj.y - pathCam.y) * 0.4 * flow + 20 - camAim.y * 0.3,
+          plasmaDz,
+        )
+        plasmaMesh.quaternion.copy(camera.quaternion).rotateZ(time * 0.025)
         plasmaMesh.scale.set(1150, 950, 1)
         plasmaProg.uniforms.uOpacity.value = fade
         gl.renderer.render({ scene: plasmaMesh, camera, clear: false })
@@ -1425,10 +1459,11 @@ export function createSpaceZones(gl, quadGeo) {
     if (Math.abs(ionCenterDz) < 2800) {
       const ionFade = (1 - smooth(Math.abs(ionCenterDz), 1400, 2800)) * diveFade
       if (ionFade > 0.01) {
+        sampleCameraPath(skyZ + ionCenterDz, pathObj)
         ionBand.program.uniforms.uDpr.value = dpr
         ionBand.program.uniforms.uTime.value = time
         ionBand.program.uniforms.uOpacity.value = ionFade * 0.85
-        ionBand.position.z = camera.position.z + 10600 - ionCenterDz
+        ionBand.position.set(pathObj.x * 0.65 * flow, pathObj.y * 0.65 * flow, cz + 10600 - ionCenterDz)
         gl.renderer.render({ scene: ionBand, camera, clear: false })
       }
     }
@@ -1437,10 +1472,11 @@ export function createSpaceZones(gl, quadGeo) {
     if (Math.abs(kuiperCenterDz) < 2800) {
       const kuiperFade = (1 - smooth(Math.abs(kuiperCenterDz), 1400, 2800)) * diveFade
       if (kuiperFade > 0.01) {
+        sampleCameraPath(skyZ + kuiperCenterDz, pathObj)
         kuiperBand.program.uniforms.uDpr.value = dpr
         kuiperBand.program.uniforms.uTime.value = time
         kuiperBand.program.uniforms.uOpacity.value = kuiperFade * 0.72
-        kuiperBand.position.z = camera.position.z + 13200 - kuiperCenterDz
+        kuiperBand.position.set(pathObj.x * 0.65 * flow, pathObj.y * 0.65 * flow, cz + 13200 - kuiperCenterDz)
         gl.renderer.render({ scene: kuiperBand, camera, clear: false })
       }
     }
@@ -1456,9 +1492,8 @@ export function createSpaceZones(gl, quadGeo) {
         const fade = smooth(p, 0, 0.18) * (1 - smooth(p, 0.78, 1.0)) * diveFade
         if (fade <= 0.01) continue
 
-        const x = camera.position.x + b.startX + (b.endX - b.startX) * p - camAim.x * 0.35
-        const y = camera.position.y + b.startY + (b.endY - b.startY) * p - camAim.y * 0.25
-        const z = camera.position.z - b.depth
+        const lx = b.startX + (b.endX - b.startX) * p - camAim.x * 0.35
+        const ly = b.startY + (b.endY - b.startY) * p - camAim.y * 0.25
         const vx = b.endX - b.startX
         const vy = b.endY - b.startY
         const ang = Math.atan2(vy, vx)
@@ -1469,15 +1504,15 @@ export function createSpaceZones(gl, quadGeo) {
         // Delicate silver-cyan dust/ion vapor tail trailing cleanly from nucleus
         const tailLen = b.scale * 26
         const tailOff = tailLen * 0.42
-        burningTailMesh.position.set(x - ux * tailOff, y - uy * tailOff, z - 6)
-        burningTailMesh.rotation.z = ang
+        placeInView(burningTailMesh, lx - ux * tailOff, ly - uy * tailOff, b.depth + 6)
+        burningTailMesh.quaternion.copy(camera.quaternion).rotateZ(ang)
         burningTailMesh.scale.set(tailLen * 0.5, b.scale * 1.9, 1)
         burningTailProg.uniforms.uOpacity.value = fade * 0.72
         gl.renderer.render({ scene: burningTailMesh, camera, clear: false })
 
         // Crisp dark-icy cratered nucleus tumbling slowly inside the coma
         const mesh = rockMeshes[b.variant]
-        mesh.position.set(x, y, z)
+        placeInView(mesh, lx, ly, b.depth)
         mesh.rotation.set(time * b.spinX + i, time * b.spinY + i * 1.4, time * 0.6)
         mesh.scale.set(b.scale * 1.1, b.scale * 0.88, b.scale)
         propProg.uniforms.uOpacity.value = fade
