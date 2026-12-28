@@ -59,9 +59,9 @@ await moon.export().webp({ quality: 84 }).toFile('public/textures/moon.webp')
 const width = 1920,
   height = 480
 const palettes = {
-  team: [88, 171, 246],
+  events: [88, 171, 246],
   about: [189, 197, 211],
-  events: [245, 109, 65],
+  team: [245, 109, 65],
 }
 
 function station(index) {

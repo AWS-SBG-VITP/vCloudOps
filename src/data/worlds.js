@@ -31,9 +31,9 @@ export const worlds = [
   },
   {
     id: 'events',
-    planet: 'Mars',
-    accent: '#ff996f',
-    speed: 0.083,
+    planet: 'Earth',
+    accent: '#7dd3fc',
+    speed: 0.092,
     lines: ['Mission log.'],
     intro: 'Find the next AWS workshop, join a hackathon or revisit a past session with the club.',
     title: 'Mission log',
@@ -41,9 +41,9 @@ export const worlds = [
   },
   {
     id: 'team',
-    planet: 'Earth',
-    accent: '#7dd3fc',
-    speed: 0.092,
+    planet: 'Mars',
+    accent: '#ff996f',
+    speed: 0.083,
     lines: ['The crew.'],
     intro:
       'Meet the students leading our technical teams, running workshops and bringing the community together.',

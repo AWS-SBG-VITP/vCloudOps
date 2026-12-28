@@ -20,7 +20,7 @@
 
 ## Planetary experience V2
 
-Explore six destinations in a persistent WebGL sky. Saturn introduces the engineering pillars, the Moon explains the club's mission, Mars hosts events, Earth shows the team, Jupiter opens the gallery and Neptune covers recruitment.
+Explore six destinations in a persistent WebGL sky. Saturn introduces the engineering pillars, the Moon explains the club's mission, Earth hosts events, Mars shows the team, Jupiter opens the gallery and Neptune covers recruitment.
 
 - Use the wheel, arrow keys, vertical swipes, header or destination dots to travel. The selected planet stays in place while you read.
 - Select a planet or press Enter. Fly over Saturn’s rings to its station, enter Jupiter’s observation deck or dock at Neptune’s launch station. Earth, Mars and the Moon have surface landings. Scroll to explore, then choose Undock, Take Off or Escape to return.
