@@ -1,6 +1,7 @@
 import { Geometry, Mesh, Program, Texture } from 'ogl'
 import { worlds } from '../../data/worlds'
 import { sampleCameraPath, WORLD_SPACING } from '../../utils/spaceCamera'
+import { loadGlb } from '../../utils/loadGlb'
 
 const LOOP_LENGTH = worlds.length * WORLD_SPACING // 14400
 
@@ -1206,6 +1207,292 @@ export function createSpaceZones(gl, quadGeo) {
   const relaySatGeo = buildRelaySatGeometry(gl)
   const relaySatMesh = new Mesh(gl, { geometry: relaySatGeo, program: propProg, frustumCulled: false })
 
+  // High-detail sculpted asteroid & meteor GLB packs (loaded async ONCE, recentered & unit-normalized to radius 1.0):
+  // - rocky: 10 unique asteroids (SebastianSosnowski, CC BY 4.0, 1.48 MB)
+  // - metallic: 10 unique iron-nickel asteroids (SebastianSosnowski, CC BY 4.0, 1.74 MB)
+  // - meteorite: cratered specimen (laboratorija, CC BY-NC-SA 4.0, 0.90 MB)
+  // - meteor: hero meteor/comet nucleus (Maxim Mavrichev, CC BY 4.0, 0.97 MB)
+  // (Raw shatter_cone.glb is 682k tris / 21 MB, so shatter cones variants 5 & 6 stay on our crisp low-poly geometry.)
+  let disposedZones = false
+  const makeRockProg = (metalBoost = 0) =>
+    new Program(gl, {
+      vertex: /* glsl */ `
+        attribute vec3 position;
+        attribute vec3 normal;
+        attribute vec2 uv;
+        uniform mat4 modelViewMatrix;
+        uniform mat4 projectionMatrix;
+        uniform mat3 normalMatrix;
+        varying vec3 vNormal;
+        varying vec2 vUv;
+        void main() {
+          vNormal = normalize(normalMatrix * normal);
+          vUv = uv;
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+        }
+      `,
+      fragment: /* glsl */ `
+        precision highp float;
+        varying vec3 vNormal;
+        varying vec2 vUv;
+        uniform sampler2D uBaseMap;
+        uniform vec3 uTint;
+        uniform float uOpacity;
+        void main() {
+          vec3 base = texture2D(uBaseMap, vUv).rgb;
+          base = mix(base, base * uTint * 1.9, 0.35);
+          vec3 n = normalize(vNormal);
+          vec3 sun = normalize(vec3(0.68, 0.42, 0.55));
+          vec3 halfV = normalize(sun + vec3(0.0, 0.0, 1.0));
+          float diff = max(0.0, dot(n, sun));
+          float spec = pow(max(0.0, dot(n, halfV)), 26.0) * ${metalBoost.toFixed(2)};
+          float rim = pow(1.0 - max(0.0, n.z), 2.8) * 0.28;
+          vec3 col = base * (0.28 + diff * 1.18) + vec3(0.75, 0.85, 0.98) * spec + vec3(0.45, 0.68, 0.96) * rim;
+          gl_FragColor = vec4(col, uOpacity);
+        }
+      `,
+      uniforms: {
+        uBaseMap: { value: null },
+        uTint: { value: [0.55, 0.55, 0.58] },
+        uOpacity: { value: 0 },
+      },
+      transparent: true,
+      depthTest: true,
+      depthWrite: true,
+    })
+
+  const glbPacks = {
+    rocky: { meshes: [], prog: makeRockProg(0.06), asset: null },
+    metallic: { meshes: [], prog: makeRockProg(0.36), asset: null },
+    meteorite: { meshes: [], prog: makeRockProg(0.28), asset: null },
+    meteor: { meshes: [], prog: makeRockProg(0.14), asset: null },
+  }
+
+  function normalizeAndBuildPack(url, pack) {
+    loadGlb(gl, url)
+      .then((asset) => {
+        if (disposedZones || !asset.primitives.length) return
+        pack.asset = asset
+        pack.prog.uniforms.uBaseMap.value = asset.textures[0]
+        pack.meshes = asset.primitives.map((prim) => {
+          const posAttr = prim.geometry.attributes.position
+          if (posAttr?.data?.length) {
+            const d = posAttr.data
+            let minX = 1e9, minY = 1e9, minZ = 1e9
+            let maxX = -1e9, maxY = -1e9, maxZ = -1e9
+            for (let i = 0; i < d.length; i += 3) {
+              const x = d[i], y = d[i + 1], z = d[i + 2]
+              if (x < minX) minX = x; if (x > maxX) maxX = x
+              if (y < minY) minY = y; if (y > maxY) maxY = y
+              if (z < minZ) minZ = z; if (z > maxZ) maxZ = z
+            }
+            const cx = (minX + maxX) * 0.5, cy = (minY + maxY) * 0.5, cz = (minZ + maxZ) * 0.5
+            const invR = 1 / Math.max(0.001, Math.max(maxX - minX, maxY - minY, maxZ - minZ) * 0.5)
+            for (let i = 0; i < d.length; i += 3) {
+              d[i] = (d[i] - cx) * invR
+              d[i + 1] = (d[i + 1] - cy) * invR
+              d[i + 2] = (d[i + 2] - cz) * invR
+            }
+            posAttr.needsUpdate = true
+          }
+          return new Mesh(gl, { geometry: prim.geometry, program: pack.prog, frustumCulled: false })
+        })
+      })
+      .catch(() => {})
+  }
+
+  normalizeAndBuildPack('/models/asteroids-rocky.glb', glbPacks.rocky)
+  normalizeAndBuildPack('/models/asteroids-metallic.glb', glbPacks.metallic)
+  normalizeAndBuildPack('/models/meteorite.glb', glbPacks.meteorite)
+  normalizeAndBuildPack('/models/meteor.glb', glbPacks.meteor)
+
+  // High-detail Hubble Space Telescope GLB (Khaled Abdullah, CC BY 4.0 — merged into 2 draw calls!)
+  let hubbleGlb = null
+  const hubbleGlbProgs = []
+  const makeSpacecraftTexProg = (tex) => {
+    const p = new Program(gl, {
+      vertex: /* glsl */ `
+        attribute vec3 position;
+        attribute vec3 normal;
+        attribute vec2 uv;
+        uniform mat4 modelViewMatrix;
+        uniform mat4 projectionMatrix;
+        uniform mat3 normalMatrix;
+        varying vec3 vNormal;
+        varying vec2 vUv;
+        void main() {
+          vNormal = normalize(normalMatrix * normal);
+          vUv = uv;
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+        }
+      `,
+      fragment: /* glsl */ `
+        precision highp float;
+        varying vec3 vNormal;
+        varying vec2 vUv;
+        uniform sampler2D uBaseMap;
+        uniform float uOpacity;
+        void main() {
+          vec3 base = texture2D(uBaseMap, vUv).rgb;
+          vec3 n = normalize(vNormal);
+          vec3 sun = normalize(vec3(0.68, 0.45, 0.58));
+          vec3 halfV = normalize(sun + vec3(0.0, 0.0, 1.0));
+          float diff = max(0.0, dot(n, sun));
+          float spec = pow(max(0.0, dot(n, halfV)), 28.0) * 0.42;
+          float rim = pow(1.0 - max(0.0, n.z), 2.8) * 0.34;
+          vec3 col = base * (0.58 + diff * 1.12) + vec3(0.84, 0.91, 1.0) * spec + vec3(0.42, 0.72, 1.0) * rim;
+          gl_FragColor = vec4(col, uOpacity);
+        }
+      `,
+      uniforms: { uBaseMap: { value: tex }, uOpacity: { value: 0 } },
+      transparent: true,
+      depthTest: true,
+      depthWrite: true,
+      cullFace: false,
+    })
+    hubbleGlbProgs.push(p)
+    return p
+  }
+  loadGlb(gl, '/models/hubble.glb')
+    .then((asset) => {
+      if (disposedZones || !asset.primitives.length) return
+      const meshes = asset.primitives.map((prim) => {
+        const tex = asset.textures[prim.baseColorTexIdx ?? 0] || asset.textures[0]
+        const p = makeSpacecraftTexProg(tex)
+        return new Mesh(gl, { geometry: prim.geometry, program: p, frustumCulled: false })
+      })
+      hubbleGlb = { meshes, asset }
+    })
+    .catch(() => {})
+
+  // High-detail Voyager 1 GLB (Almaz, CC BY 4.0 — merged into 1 single draw call with per-vertex metallic colors!)
+  let voyagerGlb = null
+  const voyagerGlbProg = new Program(gl, {
+    vertex: /* glsl */ `
+      attribute vec3 position;
+      attribute vec3 normal;
+      attribute vec4 color;
+      uniform mat4 modelViewMatrix;
+      uniform mat4 projectionMatrix;
+      uniform mat3 normalMatrix;
+      varying vec3 vNormal;
+      varying vec4 vCol;
+      void main() {
+        vNormal = normalize(normalMatrix * normal);
+        vCol = color;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+      }
+    `,
+    fragment: /* glsl */ `
+      precision highp float;
+      varying vec3 vNormal;
+      varying vec4 vCol;
+      uniform float uOpacity;
+      void main() {
+        vec3 base = max(vCol.rgb, vec3(0.06));
+        float metal = vCol.a;
+        vec3 n = normalize(vNormal);
+        vec3 sun = normalize(vec3(0.65, 0.42, 0.62));
+        vec3 halfV = normalize(sun + vec3(0.0, 0.0, 1.0));
+        float diff = max(0.0, dot(n, sun));
+        float spec = pow(max(0.0, dot(n, halfV)), 26.0) * (0.25 + metal * 0.55);
+        float rim = pow(1.0 - max(0.0, n.z), 2.8) * 0.36;
+        vec3 col = base * (0.68 + diff * 1.15) + mix(vec3(0.9, 0.94, 1.0), base * 1.5, metal) * spec + vec3(0.45, 0.72, 1.0) * rim;
+        gl_FragColor = vec4(col, uOpacity);
+      }
+    `,
+    uniforms: { uOpacity: { value: 0 } },
+    transparent: true,
+    depthTest: true,
+    depthWrite: true,
+    cullFace: false,
+  })
+  loadGlb(gl, '/models/voyager.glb')
+    .then((asset) => {
+      if (disposedZones || !asset.primitives.length) return
+      const mesh = new Mesh(gl, { geometry: asset.primitives[0].geometry, program: voyagerGlbProg, frustumCulled: false })
+      voyagerGlb = { mesh, asset }
+    })
+    .catch(() => {})
+
+  // Dedicated moody deep-space shader for Mars Relay Satellite:
+  // Desaturates harsh bright blue/gold into dark anodized slate, muted midnight silicon & weathered bronze,
+  // lit with Mars's sunlit warm amber bounce so it belongs physically inside Mars's orbit.
+  const relayGlbProgs = []
+  const makeRelaySatProg = (tex) => {
+    const p = new Program(gl, {
+      vertex: /* glsl */ `
+        attribute vec3 position;
+        attribute vec3 normal;
+        attribute vec2 uv;
+        uniform mat4 modelViewMatrix;
+        uniform mat4 projectionMatrix;
+        uniform mat3 normalMatrix;
+        varying vec3 vNormal;
+        varying vec2 vUv;
+        void main() {
+          vNormal = normalize(normalMatrix * normal);
+          vUv = uv;
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+        }
+      `,
+      fragment: /* glsl */ `
+        precision highp float;
+        varying vec3 vNormal;
+        varying vec2 vUv;
+        uniform sampler2D uBaseMap;
+        uniform float uOpacity;
+        void main() {
+          vec3 raw = texture2D(uBaseMap, vUv).rgb;
+          float luma = dot(raw, vec3(0.299, 0.587, 0.114));
+          // Deepen & desaturate bright toy blue/yellow into dark stealth aerospace tones
+          vec3 base = mix(vec3(luma), raw, 0.36);
+          base = pow(max(base, vec3(0.0)), vec3(1.28)) * 0.72;
+          // Shift any cold blue tint softly toward slate-bronze harmony with Mars
+          base = mix(base, base * vec3(0.95, 0.88, 0.84), 0.35);
+
+          vec3 n = normalize(vNormal);
+          // Match Mars's sunlit upper-left/front key direction & dark shadow side
+          vec3 sun = normalize(vec3(-0.62, 0.42, 0.66));
+          vec3 marsBounce = normalize(vec3(0.35, -0.55, -0.25));
+          vec3 halfV = normalize(sun + vec3(0.0, 0.0, 1.0));
+          float diff = max(0.0, dot(n, sun));
+          float bounce = max(0.0, dot(n, marsBounce));
+          float spec = pow(max(0.0, dot(n, halfV)), 32.0) * 0.34;
+          float rim = pow(1.0 - max(0.0, n.z), 3.0) * 0.36;
+
+          vec3 keyCol = vec3(1.0, 0.90, 0.80);
+          vec3 marsCol = vec3(0.96, 0.46, 0.26);
+          vec3 col = base * (0.14 + diff * keyCol * 1.15 + bounce * marsCol * 0.42)
+            + keyCol * spec
+            + marsCol * rim * 0.78;
+          gl_FragColor = vec4(col, uOpacity);
+        }
+      `,
+      uniforms: { uBaseMap: { value: tex }, uOpacity: { value: 0 } },
+      transparent: true,
+      depthTest: true,
+      depthWrite: true,
+      cullFace: false,
+    })
+    relayGlbProgs.push(p)
+    return p
+  }
+
+  // High-detail Mars Relay Satellite GLB ("Space Satellite" by assetfactory, Sketchfab Standard — 0.37 MB, 2 draw calls!)
+  let relaySatGlb = null
+  loadGlb(gl, '/models/relay-sat.glb')
+    .then((asset) => {
+      if (disposedZones || !asset.primitives.length) return
+      const meshes = asset.primitives.map((prim) => {
+        const tex = asset.textures[prim.baseColorTexIdx ?? 0] || asset.textures[0]
+        const p = makeRelaySatProg(tex)
+        return new Mesh(gl, { geometry: prim.geometry, program: p, frustumCulled: false })
+      })
+      relaySatGlb = { meshes, asset }
+    })
+    .catch(() => {})
+
   // Pre-baked Io plasma torus glow placed right around / after Jupiter (slot 3 -> 4)
   const plasmaTex = bakePlasmaTorusTexture(gl)
   const plasmaProg = new Program(gl, {
@@ -1232,8 +1519,30 @@ export function createSpaceZones(gl, quadGeo) {
   plasmaProg.setBlendFunc(gl.SRC_ALPHA, gl.ONE)
   const plasmaMesh = new Mesh(gl, { geometry: quadGeo, program: plasmaProg, frustumCulled: false })
 
+  // Anchor every scientifically placed prop dynamically to its planet's current slot in `worlds`
+  const planetIndex = (name) => {
+    const i = worlds.findIndex((w) => w.planet.toLowerCase() === name.toLowerCase())
+    return i >= 0 ? i : 0
+  }
+  const earthIdx = planetIndex('Earth')
+  const moonIdx = planetIndex('Moon')
+  const marsIdx = planetIndex('Mars')
+  const jupiterIdx = planetIndex('Jupiter')
+  const neptuneIdx = planetIndex('Neptune')
+
+  const earthZ = earthIdx * WORLD_SPACING
+  const moonZ = moonIdx * WORLD_SPACING
+  const marsZ = marsIdx * WORLD_SPACING
+  const jupiterZ = jupiterIdx * WORLD_SPACING
+  const neptuneZ = neptuneIdx * WORLD_SPACING
+  const ionZ = jupiterZ + 1000
+  const plasmaZ = jupiterZ + 650
+  const kuiperZ = neptuneZ + 1200
+
+  const earthOnLeft = earthIdx % 2 === 1
+
   // Zone particle bands (single draw call each, distance-culled outside their zone)
-  // 1) Jupiter Io plasma ions & colorful energetic dust (after Jupiter, 7200 -> 9400)
+  // 1) Jupiter Io plasma ions & colorful energetic dust (after Jupiter)
   const ionBand = createBandPoints(
     gl,
     150,
@@ -1244,11 +1553,11 @@ export function createSpaceZones(gl, quadGeo) {
       [0.95, 0.42, 0.74], // ionized magenta
     ],
     [2.0, 5.4],
-    8200,
+    ionZ,
     2400,
     401,
   )
-  // 2) Kuiper Belt cold icy specks (beyond Neptune, 12000 -> 14200)
+  // 2) Kuiper Belt cold icy specks (beyond Neptune)
   const kuiperBand = createBandPoints(
     gl,
     120,
@@ -1258,16 +1567,16 @@ export function createSpaceZones(gl, quadGeo) {
       [0.92, 0.97, 1.0],
     ],
     [1.6, 3.8],
-    13200,
+    kuiperZ,
     2400,
     907,
   )
 
-  // Moon micrometeoroid debris (near slot 1: Moon at z=2400) — lunar regolith + 1 iron meteorite
+  // Moon micrometeoroid debris (near Moon) — lunar regolith + 1 iron meteorite
   const moonRocks = Array.from({ length: 7 }, (_, i) => ({
     x: (seeded(21 + i * 7) - 0.5) * 920 + (i % 2 ? 200 : -200),
     y: (seeded(22 + i * 7) - 0.5) * 440,
-    z: 1680 + i * 210,
+    z: (moonZ - 720 + i * 210 + LOOP_LENGTH) % LOOP_LENGTH,
     scale: i === 2 ? 10 : 6 + seeded(23 + i * 7) * 9,
     spinX: 0.08 + seeded(24 + i * 7) * 0.14,
     spinY: 0.10 + seeded(25 + i * 7) * 0.18,
@@ -1277,23 +1586,23 @@ export function createSpaceZones(gl, quadGeo) {
     tint: i % 3 === 0 ? [0.56, 0.57, 0.60] : i % 2 === 0 ? [0.45, 0.46, 0.49] : [0.34, 0.35, 0.38],
   }))
 
-  // Mars orbital rocks (near slot 2: Mars at z=4800) — balanced curated mix:
+  // Mars orbital rocks (near Mars) — balanced curated mix:
   //   3 radiating Shatter Cones (impact geology), 2 iron-nickel meteorites,
   //   only 2 dark basalt boulders (just 1 with subtle irregular magma fissure).
   const marsRocks = [
-    { x: -250, y: 120, z: 4520, scale: 17, spinX: 0.08, spinY: 0.11, phase: 0.7, variant: 5, heat: 0, tint: [0.56, 0.40, 0.31] }, // Hero Shatter Cone (ochre sandstone)
-    { x: -85, y: -150, z: 4720, scale: 15, spinX: 0.07, spinY: 0.09, phase: 2.3, variant: 6, heat: 0, tint: [0.48, 0.43, 0.39] }, // Shatter Cone (warm grey-tan)
-    { x: 295, y: 145, z: 4380, scale: 12, spinX: 0.10, spinY: 0.14, phase: 4.1, variant: 7, heat: 0, tint: [0.34, 0.36, 0.40] }, // Iron-nickel meteorite
-    { x: -340, y: -45, z: 5040, scale: 11, spinX: 0.09, spinY: 0.12, phase: 1.5, variant: 5, heat: 0, tint: [0.52, 0.34, 0.25] }, // Shatter Cone (rusty)
-    { x: 180, y: -175, z: 5180, scale: 12, spinX: 0.07, spinY: 0.10, phase: 5.0, variant: 1, heat: 0.95, tint: [0.18, 0.14, 0.13] }, // Single subtle volcanic basalt rock
-    { x: 320, y: -25, z: 4680, scale: 9, spinX: 0.08, spinY: 0.12, phase: 3.2, variant: 7, heat: 0, tint: [0.34, 0.36, 0.40] }, // Smaller iron meteorite
+    { x: -250, y: 120, z: marsZ - 280, scale: 17, spinX: 0.08, spinY: 0.11, phase: 0.7, variant: 5, heat: 0, tint: [0.56, 0.40, 0.31] }, // Hero Shatter Cone (ochre sandstone)
+    { x: -85, y: -150, z: marsZ - 80, scale: 15, spinX: 0.07, spinY: 0.09, phase: 2.3, variant: 6, heat: 0, tint: [0.48, 0.43, 0.39] }, // Shatter Cone (warm grey-tan)
+    { x: 295, y: 145, z: marsZ - 420, scale: 12, spinX: 0.10, spinY: 0.14, phase: 4.1, variant: 7, heat: 0, tint: [0.34, 0.36, 0.40] }, // Iron-nickel meteorite
+    { x: -340, y: -45, z: marsZ + 240, scale: 11, spinX: 0.09, spinY: 0.12, phase: 1.5, variant: 5, heat: 0, tint: [0.52, 0.34, 0.25] }, // Shatter Cone (rusty)
+    { x: 180, y: -175, z: marsZ + 380, scale: 12, spinX: 0.07, spinY: 0.10, phase: 5.0, variant: 1, heat: 0.95, tint: [0.18, 0.14, 0.13] }, // Single subtle volcanic basalt rock
+    { x: 320, y: -25, z: marsZ - 120, scale: 9, spinX: 0.08, spinY: 0.12, phase: 3.2, variant: 7, heat: 0, tint: [0.34, 0.36, 0.40] }, // Smaller iron meteorite
   ]
 
-  // Main Asteroid Belt rocks (between Mars 4800 and Jupiter 7200)
+  // Main Asteroid Belt rocks (approaching Jupiter)
   const beltRocks = Array.from({ length: 24 }, (_, i) => ({
     x: (seeded(101 + i * 11) - 0.5) * 1240,
     y: (seeded(102 + i * 11) - 0.5) * 480,
-    z: 5350 + seeded(103 + i * 11) * 1850,
+    z: (jupiterZ - 1850 + seeded(103 + i * 11) * 1850 + LOOP_LENGTH) % LOOP_LENGTH,
     scale: 7 + seeded(104 + i * 11) * 18,
     spinX: 0.05 + seeded(105 + i * 11) * 0.18,
     spinY: 0.07 + seeded(106 + i * 11) * 0.20,
@@ -1322,7 +1631,17 @@ export function createSpaceZones(gl, quadGeo) {
     tint: i % 2 === 0 ? [0.34, 0.36, 0.40] : [0.26, 0.25, 0.27],
   }))
 
-  const allRocks = [...moonRocks, ...marsRocks, ...beltRocks, ...deepRocks]
+  // Curated iron-nickel meteorites spread evenly across EVERY planet corridor (not just Mars!)
+  const distributedMeteorites = [
+    { x: -245, y: 110, z: 1180, scale: 12, spinX: 0.07, spinY: 0.11, phase: 0.9, variant: 7, heat: 0, tint: [0.38, 0.40, 0.44] }, // Earth -> Moon
+    { x: 265, y: -115, z: 7680, scale: 14, spinX: 0.06, spinY: 0.10, phase: 2.1, variant: 7, heat: 0, tint: [0.40, 0.42, 0.46] }, // Past Jupiter
+    { x: -280, y: 95, z: 8780, scale: 11, spinX: 0.08, spinY: 0.12, phase: 3.4, variant: 7, heat: 0, tint: [0.36, 0.38, 0.42] }, // Jupiter -> Saturn
+    { x: 290, y: 125, z: 10450, scale: 13, spinX: 0.06, spinY: 0.09, phase: 1.7, variant: 7, heat: 0, tint: [0.42, 0.44, 0.48] }, // Past Saturn
+    { x: -230, y: -120, z: 11520, scale: 11, spinX: 0.07, spinY: 0.11, phase: 4.5, variant: 7, heat: 0, tint: [0.36, 0.40, 0.46] }, // Saturn -> Neptune
+    { x: 250, y: 65, z: 12780, scale: 12, spinX: 0.05, spinY: 0.09, phase: 5.2, variant: 7, heat: 0, tint: [0.38, 0.44, 0.52] }, // Beyond Neptune / Kuiper approach
+  ]
+
+  const allRocks = [...moonRocks, ...marsRocks, ...beltRocks, ...deepRocks, ...distributedMeteorites]
 
   // 2 subtle photorealistic drifting icy comets (thin silver-cyan vapor tail, NOT orange cartoon fire)
   const driftingComets = [
@@ -1367,76 +1686,96 @@ export function createSpaceZones(gl, quadGeo) {
       sampleCameraPath(skyZ + dz, pathObj)
       const ox = (pathObj.x - pathCam.x) * 0.72 * flow + r.x + Math.sin(time * 0.16 + r.phase) * 16
       const oy = (pathObj.y - pathCam.y) * 0.72 * flow + r.y + Math.cos(time * 0.13 + r.phase) * 12
-      const mesh = rockMeshes[r.variant]
-      placeInView(mesh, ox, oy, dz)
-      mesh.rotation.set(time * r.spinX + r.phase, time * r.spinY + r.phase, r.phase * 0.5)
-      mesh.scale.set(r.scale * 1.15, r.scale * 0.88, r.scale)
-      propProg.uniforms.uOpacity.value = fade
-      propProg.uniforms.uHeat.value = r.heat || 0
-      propProg.uniforms.uTint.value = r.tint
-      gl.renderer.render({ scene: mesh, camera, clear: false })
+      // Route every rock/meteor to its matching high-detail WebP GLB pack (keeping fast procedural Shatter Cones for 5 & 6)
+      let usePack = null
+      let useMesh = null
+      if (r.variant === 7) {
+        if (i % 2 === 0 && glbPacks.meteorite.meshes.length) {
+          usePack = glbPacks.meteorite
+          useMesh = glbPacks.meteorite.meshes[0]
+        } else if (glbPacks.metallic.meshes.length) {
+          usePack = glbPacks.metallic
+          useMesh = glbPacks.metallic.meshes[i % glbPacks.metallic.meshes.length]
+        }
+      } else if (r.variant < 5 && glbPacks.rocky.meshes.length) {
+        usePack = glbPacks.rocky
+        useMesh = glbPacks.rocky.meshes[i % glbPacks.rocky.meshes.length]
+      }
+      if (usePack && useMesh) {
+        placeInView(useMesh, ox, oy, dz)
+        useMesh.rotation.set(time * r.spinX + r.phase, time * r.spinY + r.phase, r.phase * 0.5)
+        useMesh.scale.set(r.scale * 1.48, r.scale * 1.32, r.scale * 1.38)
+        usePack.prog.uniforms.uOpacity.value = fade
+        usePack.prog.uniforms.uTint.value = r.tint
+        gl.renderer.render({ scene: useMesh, camera, clear: false })
+      } else {
+        const mesh = rockMeshes[r.variant]
+        placeInView(mesh, ox, oy, dz)
+        mesh.rotation.set(time * r.spinX + r.phase, time * r.spinY + r.phase, r.phase * 0.5)
+        mesh.scale.set(r.scale * 1.15, r.scale * 0.88, r.scale)
+        propProg.uniforms.uOpacity.value = fade
+        propProg.uniforms.uHeat.value = r.heat || 0
+        propProg.uniforms.uTint.value = r.tint
+        gl.renderer.render({ scene: mesh, camera, clear: false })
+      }
     }
     propProg.uniforms.uHeat.value = 0
 
-    // 2. Hubble Space Telescope in Low Earth Orbit (slot 0 = z 0) — compact, realistic scale
-    const hubbleDz = wrappedDelta(280, camZ)
+    // 2. Hubble Space Telescope in Low Earth Orbit (anchored dynamically to Earth's slot)
+    const hubbleDz = wrappedDelta(earthZ + 280, camZ)
     if (hubbleDz > 120 && hubbleDz < 2300) {
       const fade = smooth(hubbleDz, 120, 300) * (1 - smooth(hubbleDz, 1700, 2300)) * diveFade
       if (fade > 0.01) {
         sampleCameraPath(skyZ + hubbleDz, pathObj)
-        placeInView(
-          hubbleMesh,
-          (pathObj.x - pathCam.x) * 0.35 * flow + 8 - camAim.x * 0.55 + Math.sin(time * 0.25) * 6,
-          (pathObj.y - pathCam.y) * 0.35 * flow + 72 - camAim.y * 0.35 + Math.cos(time * 0.22) * 5,
-          hubbleDz,
-        )
-        hubbleMesh.rotation.set(0.28 + Math.sin(time * 0.14) * 0.08, -0.58 + time * 0.06, -0.22)
-        hubbleMesh.scale.set(14, 14, 14)
-        propProg.uniforms.uOpacity.value = fade
-        gl.renderer.render({ scene: hubbleMesh, camera, clear: false })
+        const hBaseX = earthOnLeft ? -8 : 8
+        const hx = (pathObj.x - pathCam.x) * 0.35 * flow + hBaseX - camAim.x * 0.55 + Math.sin(time * 0.25) * 6
+        const hy = (pathObj.y - pathCam.y) * 0.35 * flow + 72 - camAim.y * 0.35 + Math.cos(time * 0.22) * 5
+        if (hubbleGlb) {
+          for (const hm of hubbleGlb.meshes) {
+            placeInView(hm, hx, hy, hubbleDz)
+            hm.rotation.set(0.28 + Math.sin(time * 0.14) * 0.08, -0.58 + time * 0.06, -0.22)
+            hm.scale.set(42, 42, 42)
+            hm.program.uniforms.uOpacity.value = fade
+            gl.renderer.render({ scene: hm, camera, clear: false })
+          }
+        } else {
+          placeInView(hubbleMesh, hx, hy, hubbleDz)
+          hubbleMesh.rotation.set(0.28 + Math.sin(time * 0.14) * 0.08, -0.58 + time * 0.06, -0.22)
+          hubbleMesh.scale.set(14, 14, 14)
+          propProg.uniforms.uOpacity.value = fade
+          gl.renderer.render({ scene: hubbleMesh, camera, clear: false })
+        }
       }
     }
 
-    // 2b. Compact Relay Satellite Module orbiting Mars (slot 2 = z 4800, MRO-style orbit)
-    const relayDz = wrappedDelta(4800 + 240, camZ)
-    if (relayDz > 120 && relayDz < 2100) {
-      const fade = smooth(relayDz, 120, 300) * (1 - smooth(relayDz, 1550, 2100)) * diveFade
-      if (fade > 0.01) {
-        sampleCameraPath(skyZ + relayDz, pathObj)
-        placeInView(
-          relaySatMesh,
-          (pathObj.x - pathCam.x) * 0.35 * flow + 178 - camAim.x * 0.45 + Math.sin(time * 0.22) * 8,
-          (pathObj.y - pathCam.y) * 0.35 * flow + 86 - camAim.y * 0.32 + Math.cos(time * 0.19) * 6,
-          relayDz,
-        )
-        relaySatMesh.rotation.set(0.32 + Math.sin(time * 0.12) * 0.07, -0.45 + time * 0.08, 0.18)
-        relaySatMesh.scale.set(9.5, 9.5, 9.5)
-        propProg.uniforms.uOpacity.value = fade
-        gl.renderer.render({ scene: relaySatMesh, camera, clear: false })
-      }
-    }
+    // (Mars Relay Satellite is rendered in true front/back depth order around Mars's real sphere via `drawMarsRelay()`.)
 
-    // 3. Voyager 1 drifting far out in interstellar space beyond Neptune (z = 13200)
-    const voyagerDz = wrappedDelta(13200, camZ)
-    if (voyagerDz > 140 && voyagerDz < 2300) {
-      const fade = smooth(voyagerDz, 140, 340) * (1 - smooth(voyagerDz, 1700, 2300)) * diveFade
+    // 3. Voyager 1 hero scale right in the open black sky between 06 Neptune and "JOIN THE FLIGHT."
+    const voyagerDz = wrappedDelta(neptuneZ + 360, camZ)
+    if (voyagerDz > 120 && voyagerDz < 2400) {
+      const fade = smooth(voyagerDz, 120, 260) * (1 - smooth(voyagerDz, 1850, 2400)) * diveFade
       if (fade > 0.01) {
         sampleCameraPath(skyZ + voyagerDz, pathObj)
-        placeInView(
-          voyagerMesh,
-          (pathObj.x - pathCam.x) * 0.35 * flow - 108 - camAim.x * 0.45 + Math.sin(time * 0.18) * 7,
-          (pathObj.y - pathCam.y) * 0.35 * flow + 68 - camAim.y * 0.35 + Math.cos(time * 0.15) * 6,
-          voyagerDz,
-        )
-        voyagerMesh.rotation.set(0.24 + Math.sin(time * 0.11) * 0.06, 0.52 + time * 0.045, 0.16)
-        voyagerMesh.scale.set(12.5, 12.5, 12.5)
-        propProg.uniforms.uOpacity.value = fade
-        gl.renderer.render({ scene: voyagerMesh, camera, clear: false })
+        const vx = (pathObj.x - pathCam.x) * 0.10 * flow + 52 - camAim.x * 0.30 + Math.sin(time * 0.18) * 6
+        const vy = (pathObj.y - pathCam.y) * 0.10 * flow + 18 - camAim.y * 0.22 + Math.cos(time * 0.15) * 5
+        if (voyagerGlb) {
+          placeInView(voyagerGlb.mesh, vx, vy, voyagerDz)
+          voyagerGlb.mesh.rotation.set(0.42 + Math.sin(time * 0.11) * 0.05, -0.68 + time * 0.045, 0.22)
+          voyagerGlb.mesh.scale.set(340, 340, 340)
+          voyagerGlbProg.uniforms.uOpacity.value = fade
+          gl.renderer.render({ scene: voyagerGlb.mesh, camera, clear: false })
+        } else {
+          placeInView(voyagerMesh, vx, vy, voyagerDz)
+          voyagerMesh.rotation.set(0.24 + Math.sin(time * 0.11) * 0.06, 0.52 + time * 0.045, 0.16)
+          voyagerMesh.scale.set(12.5, 12.5, 12.5)
+          propProg.uniforms.uOpacity.value = fade
+          gl.renderer.render({ scene: voyagerMesh, camera, clear: false })
+        }
       }
     }
 
-    // 4. Jupiter Io Plasma Torus glow (centered near/after Jupiter at z = 7850)
-    const plasmaDz = wrappedDelta(7850, camZ)
+    // 4. Jupiter Io Plasma Torus glow (anchored dynamically to Jupiter's slot)
+    const plasmaDz = wrappedDelta(plasmaZ, camZ)
     if (plasmaDz > 180 && plasmaDz < 3000) {
       const fade = smooth(plasmaDz, 180, 750) * (1 - smooth(plasmaDz, 2000, 3000)) * diveFade
       if (fade > 0.01) {
@@ -1455,7 +1794,7 @@ export function createSpaceZones(gl, quadGeo) {
     }
 
     // 5. Ionized colorful particles (after Jupiter) & cold icy Kuiper specks (after Neptune)
-    const ionCenterDz = wrappedDelta(8200, camZ)
+    const ionCenterDz = wrappedDelta(ionZ, camZ)
     if (Math.abs(ionCenterDz) < 2800) {
       const ionFade = (1 - smooth(Math.abs(ionCenterDz), 1400, 2800)) * diveFade
       if (ionFade > 0.01) {
@@ -1463,12 +1802,12 @@ export function createSpaceZones(gl, quadGeo) {
         ionBand.program.uniforms.uDpr.value = dpr
         ionBand.program.uniforms.uTime.value = time
         ionBand.program.uniforms.uOpacity.value = ionFade * 0.85
-        ionBand.position.set(pathObj.x * 0.65 * flow, pathObj.y * 0.65 * flow, cz + 8200 - ionCenterDz)
+        ionBand.position.set(pathObj.x * 0.65 * flow, pathObj.y * 0.65 * flow, cz + ionZ - ionCenterDz)
         gl.renderer.render({ scene: ionBand, camera, clear: false })
       }
     }
 
-    const kuiperCenterDz = wrappedDelta(13200, camZ)
+    const kuiperCenterDz = wrappedDelta(kuiperZ, camZ)
     if (Math.abs(kuiperCenterDz) < 2800) {
       const kuiperFade = (1 - smooth(Math.abs(kuiperCenterDz), 1400, 2800)) * diveFade
       if (kuiperFade > 0.01) {
@@ -1476,7 +1815,7 @@ export function createSpaceZones(gl, quadGeo) {
         kuiperBand.program.uniforms.uDpr.value = dpr
         kuiperBand.program.uniforms.uTime.value = time
         kuiperBand.program.uniforms.uOpacity.value = kuiperFade * 0.72
-        kuiperBand.position.set(pathObj.x * 0.65 * flow, pathObj.y * 0.65 * flow, cz + 13200 - kuiperCenterDz)
+        kuiperBand.position.set(pathObj.x * 0.65 * flow, pathObj.y * 0.65 * flow, cz + kuiperZ - kuiperCenterDz)
         gl.renderer.render({ scene: kuiperBand, camera, clear: false })
       }
     }
@@ -1510,23 +1849,126 @@ export function createSpaceZones(gl, quadGeo) {
         burningTailProg.uniforms.uOpacity.value = fade * 0.72
         gl.renderer.render({ scene: burningTailMesh, camera, clear: false })
 
-        // Crisp dark-icy cratered nucleus tumbling slowly inside the coma
-        const mesh = rockMeshes[b.variant]
-        placeInView(mesh, lx, ly, b.depth)
-        mesh.rotation.set(time * b.spinX + i, time * b.spinY + i * 1.4, time * 0.6)
-        mesh.scale.set(b.scale * 1.1, b.scale * 0.88, b.scale)
-        propProg.uniforms.uOpacity.value = fade
-        propProg.uniforms.uHeat.value = 0
-        propProg.uniforms.uTint.value = [0.58, 0.64, 0.74]
-        gl.renderer.render({ scene: mesh, camera, clear: false })
+        // High-detail cratered meteor.glb nucleus (falls back to procedural rock while loading)
+        if (glbPacks.meteor.meshes.length) {
+          const mMesh = glbPacks.meteor.meshes[0]
+          placeInView(mMesh, lx, ly, b.depth)
+          mMesh.rotation.set(time * b.spinX + i, time * b.spinY + i * 1.4, time * 0.6)
+          mMesh.scale.set(b.scale * 1.65, b.scale * 1.45, b.scale * 1.5)
+          glbPacks.meteor.prog.uniforms.uOpacity.value = fade
+          glbPacks.meteor.prog.uniforms.uTint.value = [0.68, 0.78, 0.90]
+          gl.renderer.render({ scene: mMesh, camera, clear: false })
+        } else {
+          const mesh = rockMeshes[b.variant]
+          placeInView(mesh, lx, ly, b.depth)
+          mesh.rotation.set(time * b.spinX + i, time * b.spinY + i * 1.4, time * 0.6)
+          mesh.scale.set(b.scale * 1.1, b.scale * 0.88, b.scale)
+          propProg.uniforms.uOpacity.value = fade
+          propProg.uniforms.uHeat.value = 0
+          propProg.uniforms.uTint.value = [0.58, 0.64, 0.74]
+          gl.renderer.render({ scene: mesh, camera, clear: false })
+        }
       }
+    }
+  }
+
+  // True 3D Keplerian orbit locked to Mars's EXACT rendered screen center & radius.
+  // Called with layer='back' right before Mars renders (so Mars masks the satellite cleanly on the far arc!)
+  // and layer='front' right after Mars renders (so it glides smoothly across Mars's sunlit face!).
+  function drawMarsRelay(camera, flight, placement, width, height, time, camState, layer) {
+    if (flight.zoom > 0.28 || flight.phase === 'LANDED') return
+    if (!placement || placement.opacity < 0.02 || placement.radius < 24) return
+    const orbAng = time * 0.36
+    const depthBias = Math.sin(orbAng) // >= 0 near (in front of Mars), < 0 far (behind Mars)
+    if (layer === 'front' && depthBias < 0) return
+    if (layer === 'back' && depthBias >= 0) return
+
+    const diveFade = 1 - smooth(flight.zoom, 0, 0.26)
+    const fade = placement.opacity * diveFade * smooth(placement.radius, 24, 58)
+    if (fade <= 0.01) return
+
+    const tanHalfFov = Math.tan((50 * Math.PI) / 360)
+    const aspect = width / Math.max(1, height)
+    const depth = 380
+    const halfH = depth * tanHalfFov
+    const halfW = halfH * aspect
+
+    // Exact view-space center and radius matching Mars's rendered sphere pixel-for-pixel
+    const marsViewX = placement.cx * halfW
+    const marsViewY = placement.cy * halfH
+    const marsR = (placement.radius / Math.max(1, height * 0.5)) * halfH
+
+    // Graceful tilted elliptical orbit hugging Mars (rx = 1.48R, ry = 0.28R, tilt = -14 deg)
+    const tilt = -0.24
+    const ct = Math.cos(tilt)
+    const st = Math.sin(tilt)
+    const ex = Math.cos(orbAng) * marsR * 1.48
+    const ey = Math.sin(orbAng) * marsR * 0.28
+    const ox = marsViewX + ex * ct - ey * st
+    const oy = marsViewY + ex * st + ey * ct
+    const oz = depth - depthBias * marsR * 0.38
+
+    const basis = camState?.basis || { rX: 1, rY: 0, rZ: 0, uX: 0, uY: 1, uZ: 0, fX: 0, fY: 0, fZ: -1 }
+    const cx = camera.position.x
+    const cy = camera.position.y
+    const cz = camera.position.z
+    const wx = cx + basis.fX * oz + basis.rX * ox + basis.uX * oy
+    const wy = cy + basis.fY * oz + basis.rY * ox + basis.uY * oy
+    const wz = cz + basis.fZ * oz + basis.rZ * ox + basis.uZ * oy
+
+    // Subtle perspective scale + sleek spacecraft proportion relative to Mars (~0.24 R ≈ half previous size)
+    const depthScale = 1 + depthBias * 0.16
+    const glbScale = Math.max(8, marsR * 0.24) * depthScale
+    const procScale = Math.max(2.4, marsR * 0.052) * depthScale
+
+    // Clear depth only so self-occlusion on the satellite works cleanly without fighting old asteroids
+    gl.clear(gl.DEPTH_BUFFER_BIT)
+    if (relaySatGlb) {
+      for (const rm of relaySatGlb.meshes) {
+        rm.position.set(wx, wy, wz)
+        rm.rotation.set(0.24 + Math.sin(orbAng) * 0.18, -orbAng + Math.PI * 0.5, tilt + 0.08)
+        rm.scale.set(glbScale, glbScale, glbScale)
+        rm.program.uniforms.uOpacity.value = fade
+        gl.renderer.render({ scene: rm, camera, clear: false })
+      }
+    } else {
+      relaySatMesh.position.set(wx, wy, wz)
+      relaySatMesh.rotation.set(0.24 + Math.sin(orbAng) * 0.18, -orbAng + Math.PI * 0.5, tilt + 0.08)
+      relaySatMesh.scale.set(procScale, procScale, procScale)
+      propProg.uniforms.uOpacity.value = fade
+      propProg.uniforms.uHeat.value = 0
+      propProg.uniforms.uTint.value = [0.46, 0.42, 0.40]
+      gl.renderer.render({ scene: relaySatMesh, camera, clear: false })
     }
   }
 
   return {
     draw,
+    drawMarsRelay,
     dispose() {
+      disposedZones = true
       gl.deleteTexture(plasmaTex.texture)
+      for (const pack of Object.values(glbPacks)) {
+        if (pack.asset) {
+          for (const t of pack.asset.textures) if (t) gl.deleteTexture(t.texture)
+          for (const pr of pack.asset.primitives) pr.geometry.remove()
+        }
+        pack.prog.remove()
+      }
+      if (hubbleGlb) {
+        for (const t of hubbleGlb.asset.textures) if (t) gl.deleteTexture(t.texture)
+        for (const pr of hubbleGlb.asset.primitives) pr.geometry.remove()
+      }
+      for (const p of hubbleGlbProgs) p.remove()
+      if (voyagerGlb) {
+        for (const pr of voyagerGlb.asset.primitives) pr.geometry.remove()
+      }
+      voyagerGlbProg.remove()
+      if (relaySatGlb) {
+        for (const t of relaySatGlb.asset.textures) if (t) gl.deleteTexture(t.texture)
+        for (const pr of relaySatGlb.asset.primitives) pr.geometry.remove()
+      }
+      for (const p of relayGlbProgs) p.remove()
       for (const geo of [...rockGeos, hubbleGeo, voyagerGeo, relaySatGeo, ionBand.geometry, kuiperBand.geometry]) geo.remove()
       for (const prog of [propProg, burningTailProg, plasmaProg, ionBand.program, kuiperBand.program]) prog.remove()
     },

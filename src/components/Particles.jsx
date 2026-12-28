@@ -1023,8 +1023,20 @@ export default function Particles({ flight: flightRef, target, root, onWorldChan
       //    Jupiter Io plasma torus & ions, Kuiper icy specks, Voyager 1)
       zones.draw(camera, flight, tSec, renderer.dpr, camAim, camState)
 
-      // 5. Real 3D multi-planet corridor pass (far-to-near, next planet visible from afar)
-      planets.draw(width, height, tSec, dt, camAim, camState)
+      // 5. Real 3D multi-planet corridor pass (far-to-near, with Mars Relay Satellite
+      //    depth-sorted cleanly behind Mars on the far arc and in front on the near arc!)
+      planets.draw(width, height, tSec, dt, camAim, camState, {
+        onBeforePlanet(w, placement, pw, ph, pTime) {
+          if (w.planet === 'Mars') {
+            zones.drawMarsRelay(camera, flight, placement, pw, ph, pTime, camState, 'back')
+          }
+        },
+        onAfterPlanet(w, placement, pw, ph, pTime) {
+          if (w.planet === 'Mars') {
+            zones.drawMarsRelay(camera, flight, placement, pw, ph, pTime, camState, 'front')
+          }
+        },
+      })
 
       // 6. Space station pass when docking
       if (flight.world.station && zoom > 0.37 && (!landed || reduced || window.scrollY < height)) {

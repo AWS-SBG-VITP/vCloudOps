@@ -171,7 +171,15 @@ export function makePlanets(gl, geometry, flight, target, wake) {
     return { cx, cy, radius, opacity, intensity, haze: 0, planeAngle, tilt }
   }
 
-  function draw(width, height, time, dt, camAim = { x: 0, y: 0 }, camState = null) {
+  function draw(
+    width,
+    height,
+    time,
+    dt,
+    camAim = { x: 0, y: 0 },
+    camState = null,
+    hooks = null,
+  ) {
     const { world, zoom, reduced } = flight
     if (flight.phase === 'LANDED' && (!world.station || (!reduced && window.scrollY >= height))) return
     if (!target.current) return
@@ -269,6 +277,7 @@ export function makePlanets(gl, geometry, flight, target, wake) {
 
       // Give each world a deterministic base rotation phase so it never resets abruptly.
       const spinOffset = 0.125 + (worldIndex * 0.17) % 1
+      hooks?.onBeforePlanet?.(w, placement, width, height, time)
       planet.render({
         world: w,
         ...placement,
@@ -278,6 +287,7 @@ export function makePlanets(gl, geometry, flight, target, wake) {
         ringSoft: 1 - smooth(placement.radius, 22, 95),
         time,
       })
+      hooks?.onAfterPlanet?.(w, placement, width, height, time)
 
       if (isActive && w.rings && !reduced && zoom > 0.28 && zoom < 0.75) {
         ringPass ??= makeRingPass(gl)
