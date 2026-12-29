@@ -1387,7 +1387,7 @@ export function createSpaceZones(gl, quadGeo) {
         placeInView(
           hubbleMesh,
           (pathObj.x - pathCam.x) * 0.35 * flow + 8 - camAim.x * 0.55 + Math.sin(time * 0.25) * 6,
-          (pathObj.y - pathCam.y) * 0.35 * flow + (camera.aspect < 0.8 ? -100 : 72) - camAim.y * 0.35 + Math.cos(time * 0.22) * 5,
+          (pathObj.y - pathCam.y) * 0.35 * flow + (camera.aspect < 0.8 ? -135 : 72) - camAim.y * 0.35 + Math.cos(time * 0.22) * 5,
           hubbleDz,
         )
         hubbleMesh.rotation.set(0.28 + Math.sin(time * 0.14) * 0.08, -0.58 + time * 0.06, -0.22)
