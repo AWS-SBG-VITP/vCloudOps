@@ -211,15 +211,17 @@ export default function CampusTour({ onList }) {
   })
 
   const showCard = started && there && closedAt !== stop
-  const nextLabel = moving
-    ? 'Skip flight »'
-    : stop === 0
-      ? window.matchMedia('(pointer: coarse)').matches
-        ? 'Swipe up to walk'
-        : 'Scroll to walk'
-      : stop < LAST
-        ? `Next: ${STOPS[stop + 1].name} ›`
-        : 'See all events ›'
+  let nextLabel = 'See all events ›'
+  if (moving) nextLabel = 'Skip flight »'
+  else if (stop === 0)
+    nextLabel = window.matchMedia('(pointer: coarse)').matches ? 'Swipe up to walk' : 'Scroll to walk'
+  else if (stop < LAST)
+    nextLabel = (
+      <>
+        Next: <span className="campus-long">{STOPS[stop + 1].name}</span>
+        <span className="campus-short">{STOPS[stop + 1].short}</span> ›
+      </>
+    )
   const onNext = () => {
     if (moving) tour.current.skipFlight()
     else if (stop < LAST) tour.current.goTo(stop + 1)
@@ -265,7 +267,7 @@ export default function CampusTour({ onList }) {
           <div className="campus-dock">
             <div className="campus-walk">
               <button
-                className="campus-btn"
+                className="campus-btn campus-play"
                 aria-label={auto ? 'Pause the tour' : 'Play the tour by itself'}
                 onClick={() => tour.current.toggleAuto()}
               >

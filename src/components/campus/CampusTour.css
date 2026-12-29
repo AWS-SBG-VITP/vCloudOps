@@ -43,6 +43,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: 0.3em;
   min-height: 46px;
   padding: 0 18px;
   border: 1px solid var(--edge);
@@ -188,7 +189,7 @@
   gap: 8px;
   transform: translateX(-50%);
 }
-.campus-walk .campus-btn:first-child {
+.campus-play {
   width: 46px;
   padding: 0;
 }
@@ -242,6 +243,20 @@
   white-space: nowrap;
 }
 
+/* tablets: the card and the middle of the screen would touch */
+@media (min-width: 761px) and (max-width: 1180px) and (min-height: 561px) {
+  .campus-walk {
+    left: auto;
+    right: var(--gap);
+    transform: none;
+  }
+  .campus-next .campus-long {
+    display: none;
+  }
+  .campus-next .campus-short {
+    display: inline;
+  }
+}
 @media (max-width: 760px), (max-height: 560px) {
   .campus {
     --gap: 8px;
