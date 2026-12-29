@@ -126,6 +126,9 @@ export default defineConfig({
             if (id.includes('@phosphor-icons')) {
               return 'vendor-icons'
             }
+            if (/[\\/]node_modules[\\/]three[\\/]/.test(id)) {
+              return 'vendor-three'
+            }
             if (id.includes('ogl')) {
               return 'vendor-webgl'
             }

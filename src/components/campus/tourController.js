@@ -1,0 +1,408 @@
+// Runs the campus tour: the clock, the camera, scroll and touch, and how sharp the picture is.
+// React only shows what this reports through onChange.
+import { makeLive } from './engine/live'
+import paths from './paths.json'
+import { LAST, PINS, STOPS } from './stops'
+
+const FONTS = [
+  '40px Bangers',
+  '40px "Sedgwick Ave Display"',
+  '40px "Rubik Wet Paint"',
+  '700 40px "Space Grotesk"',
+  '700 40px "JetBrains Mono"',
+]
+const PHOTOS = [1, 2, 3].map((n) => `/campus/outing-${n}.jpg`)
+const AFTER_STARS = 34 // tour time at which the star show is over
+const spots = Object.fromEntries(paths.map((spot) => [spot.id, spot]))
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x))
+
+async function loadPhoto(src) {
+  const image = new Image()
+  image.src = src
+  await image.decode()
+  return image
+}
+
+export function createTour({ host, pins, events, reduced, onProgress, onReady, onChange, onFail }) {
+  const abort = new AbortController()
+  const { signal } = abort
+  const canvas = document.createElement('canvas')
+  host.append(canvas)
+
+  let live = null
+  let opened = false // the canvas has a graphics context
+  let frameId = 0
+  let last = 0
+  let running = false
+  let clock = STOPS[0].arrive // seconds for people, fans and lights
+  let T = STOPS[0].arrive // seconds on the tour clock
+  let stop = 0
+  let there = false // arrived and its card is open
+  let auto = false
+  let held = 0
+  let boost = 1
+  let rush = 1
+  let look = [0, 0] // where the visitor dragged the view, on top of the tour camera
+  let view = null
+  let inside = ''
+  let flight = null
+  let reported = ''
+
+  const width = () => host.clientWidth || window.innerWidth
+  const height = () => host.clientHeight || window.innerHeight
+  const cameraAt = (time) => live.tour(time, width(), height(), reduced ? 0 : 1)
+  const moving = () => Boolean(flight) || T < STOPS[stop].arrive || T > STOPS[stop].rest + 0.01
+
+  function report() {
+    const state = { stop, there, moving: moving(), auto }
+    const key = JSON.stringify(state)
+    if (key === reported) return
+    reported = key
+    onChange(state)
+  }
+
+  // ---------- sharpness follows the speed of the device: smooth first, sharp second ----------
+  let sharpness = 1
+  let average = 33
+  let frames = 0
+  let slowChecks = 0
+
+  function resize() {
+    if (!live) return
+    const w = width()
+    const h = height()
+    const dpr = Math.min(window.devicePixelRatio, 2)
+    const top = dpr * Math.min(1, Math.sqrt(2.1e6 / (w * h * dpr * dpr)))
+    live.size(w, h, Math.max(0.5, top * sharpness))
+  }
+
+  function pace(ms) {
+    if (++frames < 20 || ms > 400) return
+    average += (ms - average) * 0.06
+    if (frames % 45) return
+    if (average > 40 && sharpness > 0.5) {
+      sharpness = Math.max(0.5, sharpness * (average > 60 ? 0.75 : 0.87))
+      resize()
+    } else if (average < 21 && sharpness < 1) {
+      sharpness = Math.min(1, sharpness * 1.08)
+      resize()
+    }
+    slowChecks = sharpness <= 0.5 && average > 85 ? slowChecks + 1 : 0
+    if (slowChecks > 4) fail('This device is a little slow for the 3D campus, so here is the event list.')
+  }
+
+  // ---------- moving along the tour ----------
+  function tick(ms) {
+    const { arrive, card, rest } = STOPS[stop]
+    const wasMoving = moving()
+    // leaving a stop: hurry through the rest of its pause, so a scroll answers at once
+    const idle = STOPS.some((s, i) => i !== stop && T > s.arrive - 0.1 && T < s.rest - 0.15)
+    rush += ((idle ? 6 : 1) - rush) * Math.min(1, ms / 160)
+    const step = (ms / 1000) * (wasMoving ? rush : 1)
+    if (T < arrive) T = Math.min(arrive, T + step * boost)
+    else if (T > rest + 0.01) T = Math.max(rest, T - step * boost * 1.15)
+    else if (!reduced || T < card) T = Math.min(rest, T + step)
+
+    if (!moving()) {
+      boost = 1
+      if (T >= card) there = true
+      if (auto && T >= rest - 0.02) {
+        held += step
+        if (held > 0.5) {
+          if (stop < LAST) goTo(stop + 1)
+          else auto = false
+        }
+      }
+    }
+    if (moving() || auto) look = look.map((v) => v * Math.exp(-ms / 260))
+    const camera = cameraAt(T)
+    view = { ...camera, yaw: camera.yaw + look[0], pitch: clamp(camera.pitch + look[1], -1.35, 1.45) }
+  }
+
+  function nearestSpot() {
+    let best = 'ground'
+    let shortest = Infinity
+    for (const spot of paths) {
+      if (spot.room !== inside) continue
+      const d = Math.hypot(spot.x - view.x, spot.y - view.y, spot.z - view.z)
+      if (d < shortest) {
+        shortest = d
+        best = spot.id
+      }
+    }
+    return best
+  }
+
+  // A jump from the menu flies along the campus paths and through the doors.
+  function flyTo(index) {
+    const from = nearestSpot()
+    stop = index
+    T = STOPS[index].arrive
+    const start = view
+    const end = cameraAt(T)
+    const route = live.way(from, STOPS[index].id, start, end, inside)
+    const turn = Math.min(0.5, route.turn(start.yaw) * 0.18)
+    const seconds = Math.min(8, 0.75 + route.len ** 0.62 * 0.3 + turn)
+    let gone = 0
+    look = [0, 0]
+    flight = {
+      speed: 1,
+      finish() {
+        flight = null
+        view = end
+      },
+      go(ms) {
+        gone += (ms / 1000) * this.speed
+        const k = Math.min(1, gone / seconds)
+        if (k >= 1) return this.finish()
+        view = {
+          ...route.pose(k, start.yaw, start.pitch, end.yaw, end.pitch),
+          fov: start.fov + (end.fov - start.fov) * k,
+        }
+      },
+    }
+  }
+
+  function goTo(index, fromMenu = false) {
+    if (!running) return
+    index = clamp(index, 0, LAST)
+    flight?.finish()
+    if (index === stop && there) return
+    const steps = index - stop
+    there = false
+    held = 0
+    if (reduced) {
+      // no camera movement: cut straight to the place
+      stop = index
+      T = STOPS[index].card
+      look = [0, 0]
+    } else if (Math.abs(steps) <= 1 && !(index === 0 && fromMenu)) {
+      stop = index
+      boost = 1
+      if (steps < 0 && T < STOPS[index].rest) T = STOPS[index].rest + 0.02
+    } else flyTo(index)
+    report()
+  }
+
+  // One scroll or swipe is one stop. While moving, it speeds up or turns around.
+  function step(direction) {
+    if (!running) return
+    auto = false
+    if (flight) {
+      flight.speed = 2
+      return
+    }
+    if (!moving()) {
+      const index = stop + direction
+      if (index >= 0 && index <= LAST) goTo(index)
+      return
+    }
+    const forward = T < STOPS[stop].arrive
+    if (direction > 0 === forward) {
+      boost = Math.min(2.4, boost + 0.35)
+      return
+    }
+    const index = stop + (forward ? -1 : 1)
+    if (index < 0 || index > LAST) return
+    stop = index
+    boost = 1.2
+    report()
+  }
+
+  function skipFlight() {
+    if (flight) flight.finish()
+    else if (moving()) T = T < STOPS[stop].arrive ? STOPS[stop].arrive : STOPS[stop].rest
+    look = [0, 0]
+    report()
+  }
+
+  function toggleAuto() {
+    auto = !auto
+    held = 0
+    if (auto && stop === LAST && there) goTo(0, true)
+    report()
+  }
+
+  // ---------- name tags over the whole campus ----------
+  function placePins() {
+    if (stop !== LAST || !there) return
+    const { yaw, pitch, fov, x, y, z } = view
+    const [sy, cy, sp, cp] = [Math.sin(yaw), Math.cos(yaw), Math.sin(pitch), Math.cos(pitch)]
+    const w = width()
+    const h = height()
+    const scale = h / 2 / Math.tan((fov * Math.PI) / 360)
+    PINS.forEach((pin, i) => {
+      const el = pins.current[i]
+      if (!el) return
+      const [dx, dy, dz] = [pin.at[0] - x, pin.at[1] - y, -pin.at[2] - z]
+      const depth = dx * sy * cp + dy * sp - dz * cy * cp
+      const right = dx * cy + dz * sy
+      const up = -dx * sy * sp + dy * cp + dz * cy * sp
+      const half = el.offsetWidth / 2 + 6
+      const left = clamp(w / 2 + (right / depth) * scale, half, w - half)
+      el.style.visibility = depth > 0 ? 'visible' : 'hidden'
+      el.style.transform = `translate(${left}px, ${h / 2 - (up / depth) * scale}px) translate(-50%, -100%)`
+    })
+  }
+
+  // ---------- one picture ----------
+  function frame(now) {
+    frameId = requestAnimationFrame(frame)
+    const ms = now - last
+    last = now
+    const dt = Math.min(70, ms)
+    if (flight) flight.go(dt)
+    else tick(dt)
+    clock += dt / 1000
+    pace(ms)
+    if (!live) return
+    const time = { T: clock, dt: dt / 1000, tour: flight ? AFTER_STARS : T, fly: Boolean(flight) }
+    inside = live.draw({ ...view, ...time, w: width(), h: height() })
+    placePins()
+    report()
+  }
+
+  function enter() {
+    if (running || !live) return
+    running = true
+    if (reduced) T = STOPS[0].card
+    frames = 0
+    last = performance.now()
+    frameId = requestAnimationFrame(frame)
+  }
+
+  // ---------- mouse, touch and keys ----------
+  function attachInput(root) {
+    let wheelAt = 0
+    let wheelSum = 0
+    let stepped = false
+    let drag = null
+    const on = (target, type, handler, options) =>
+      target.addEventListener(type, handler, { signal, ...options })
+    // a card that is taller than its box scrolls by itself
+    const scrolls = (target) => {
+      const card = target.closest?.('.campus-card')
+      return card && card.scrollHeight > card.clientHeight + 4
+    }
+
+    on(
+      root,
+      'wheel',
+      (e) => {
+        if (e.ctrlKey || scrolls(e.target)) return
+        e.preventDefault()
+        const now = performance.now()
+        if (now - wheelAt > 170) {
+          wheelSum = 0
+          stepped = false
+        }
+        wheelAt = now
+        wheelSum += e.deltaMode ? e.deltaY * 30 : e.deltaY
+        if (moving()) {
+          stepped = true
+          if (Math.abs(e.deltaY) > 2) step(Math.sign(e.deltaY))
+        } else if (!stepped && Math.abs(wheelSum) > 24) {
+          stepped = true
+          step(Math.sign(wheelSum))
+        }
+      },
+      { passive: false },
+    )
+    on(root, 'pointerdown', (e) => {
+      if (!e.isPrimary || scrolls(e.target)) return
+      const touch = e.pointerType === 'touch'
+      const onView = host.contains(e.target)
+      if (!touch && !onView) return
+      drag = { x: e.clientX, y: e.clientY, startX: e.clientX, startY: e.clientY, touch, onView }
+    })
+    on(window, 'pointermove', (e) => {
+      if (!drag || !e.isPrimary) return
+      const dx = e.clientX - drag.startX
+      const dy = e.clientY - drag.startY
+      if (drag.touch && Math.abs(dy) > 46 && Math.abs(dy) > 1.3 * Math.abs(dx)) {
+        drag = null
+        step(dy < 0 ? 1 : -1)
+        return
+      }
+      if (drag.onView && running && !moving() && (!drag.touch || Math.abs(dx) > 12)) {
+        const perPixel = (view.fov * Math.PI) / 180 / height()
+        look = [
+          look[0] - (e.clientX - drag.x) * perPixel,
+          clamp(look[1] + (e.clientY - drag.y) * perPixel, -1.2, 1.2),
+        ]
+      }
+      drag.x = e.clientX
+      drag.y = e.clientY
+    })
+    const drop = () => {
+      drag = null
+    }
+    on(window, 'pointerup', drop)
+    on(window, 'pointercancel', drop)
+    on(window, 'keydown', (e) => {
+      if (e.ctrlKey || e.metaKey || e.altKey || !running) return
+      if (e.key === ' ' && e.target.closest?.('button, a')) return
+      const forward = ['ArrowDown', 'ArrowRight', 'PageDown', ' '].includes(e.key)
+      const back = ['ArrowUp', 'ArrowLeft', 'PageUp'].includes(e.key)
+      if (!forward && !back) return
+      e.preventDefault()
+      if (!e.repeat) step(forward ? 1 : -1)
+    })
+  }
+
+  // ---------- start and stop ----------
+  function destroy() {
+    if (signal.aborted) return
+    abort.abort()
+    live = null
+    running = false
+    cancelAnimationFrame(frameId)
+    observer.disconnect()
+    canvas.remove()
+    // gives the graphics memory back at once
+    if (opened) canvas.getContext('webgl2')?.getExtension('WEBGL_lose_context')?.loseContext()
+  }
+
+  function fail(message) {
+    if (signal.aborted) return
+    destroy()
+    onFail(message)
+  }
+
+  const observer = new ResizeObserver(resize)
+  observer.observe(host)
+  canvas.addEventListener('webglcontextlost', () => fail('The 3D campus stopped, so here is the event list.'), {
+    signal,
+  })
+
+  async function load() {
+    const [photos] = await Promise.all([
+      Promise.all(PHOTOS.map(loadPhoto)),
+      Promise.all(FONTS.map((font) => document.fonts.load(font))),
+    ])
+    signal.throwIfAborted()
+    onProgress(0.3)
+    const portrait = height() > width()
+    const options = { spots, photos, events, portrait, signal, onProgress }
+    opened = true
+    const made = await makeLive(canvas, options)
+    signal.throwIfAborted()
+    live = made
+    resize()
+    // draw every place once behind the landing clip, so nothing stutters later
+    for (const { arrive } of STOPS) {
+      live.draw({ ...cameraAt(arrive), T: 1, dt: 0.01, tour: arrive, w: width(), h: height() })
+    }
+    live.finish()
+    view = cameraAt(T)
+    onProgress(1)
+    onReady()
+  }
+  load().catch((error) => {
+    if (signal.aborted) return
+    console.warn('Campus tour:', error)
+    fail('This browser could not open the 3D campus, so here is the event list.')
+  })
+
+  return { enter, goTo, step, skipFlight, toggleAuto, attachInput, destroy }
+}

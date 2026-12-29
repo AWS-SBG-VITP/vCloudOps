@@ -20,6 +20,7 @@ export default function Home() {
   const [phase, setPhase] = useState(route.surface ? 'LANDED' : 'HUB')
   const [world, setWorld] = useState(route.world)
   const [menu, setMenu] = useState(false)
+  const [covered, setCovered] = useState(false) // a 3D tour hides the sky
   const reduced = useReducedMotion()
   const target = useRef(null)
   const root = useRef(null)
@@ -36,10 +37,10 @@ export default function Home() {
 
   useLayoutEffect(() => {
     const flight = flightRef.current
-    flight.paused = menu
+    flight.paused = menu || covered
     flight.reduced = reduced
     flight.wake()
-  }, [menu, reduced])
+  }, [menu, covered, reduced])
 
   useLayoutEffect(() => {
     const flight = flightRef.current
@@ -311,7 +312,13 @@ export default function Home() {
         <SpaceHud {...{ world, flight: flightRef, go, land, phase, menu, setMenu }} />
         <StoryChapters {...{ world, setHover, target, land }} />
       </div>
-      {!inSpace && <Surface world={world} takeoff={takeoff} ready={phase === 'LANDED'} />}
+      {!inSpace && <Surface
+        key={world.id}
+        world={world}
+        takeoff={takeoff}
+        ready={phase === 'LANDED'}
+        setCovered={setCovered}
+      />}
     </div>
   )
 }

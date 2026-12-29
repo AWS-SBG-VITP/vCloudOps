@@ -1,6 +1,7 @@
 import { lazy } from 'react'
 
 const Mission = lazy(() => import('../components/AboutTeaser'))
+const loadCampus = () => import('../components/campus/CampusTour')
 
 export const worlds = [
   {
@@ -38,6 +39,8 @@ export const worlds = [
     intro: 'Find the next AWS workshop, join a hackathon or revisit a past session with the club.',
     title: 'Mission log',
     Content: lazy(() => import('../components/EventsSection')),
+    loadTour: loadCampus,
+    Tour: lazy(loadCampus),
   },
   {
     id: 'team',

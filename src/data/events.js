@@ -21,6 +21,7 @@ export const CLUB_EVENTS = [
   {
     id: 'ai-agentic-hackathon-26',
     title: '26 Roadmap: AI & Agentic AI Hackathon',
+    shortTitle: 'AI & Agentic AI Hackathon', // optional: the name used on the 3D campus signs
     dateLabel: 'TBA',
     venueOrMode: 'To Be Announced',
     topics: ['Agentic AI', 'RAG', 'ML on AWS'],

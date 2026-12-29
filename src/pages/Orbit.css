@@ -602,6 +602,15 @@ dialog :focus-visible {
   text-transform: uppercase;
   font: 12px var(--mono);
 }
+.surface-actions {
+  display: flex;
+  gap: 8px;
+}
+.surface-note {
+  padding: calc(var(--top) + 24px) var(--side) 0;
+  text-align: center;
+  color: #ffd290;
+}
 .takeoff,
 .vista button {
   border: 1px solid #ffffff44;
