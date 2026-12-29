@@ -25,7 +25,7 @@ const K = {
   glow: [0.62, 0.88, 0.95],
 }
 
-export function makeRoom(kind, kit, U, events) {
+export async function makeRoom(kind, kit, U, events, rest) {
   const { Builder, mat, act, inst, lines, sit, VV, PV, HOOD } = kit,
     scene = new THREE.Scene(),
     panel = (...a) => kit.on(scene, () => kit.panel(...a)),
@@ -130,9 +130,11 @@ export function makeRoom(kind, kit, U, events) {
     bx(9.92, 0, 0.95, 0.1, 6.3, 2.1, K.wood, 2)
     bx(9.7, 0, 0.86, 0.3, 6.3, 0.07, K.wood, 2)
     bx(9.1, 2.9, 0, 0.7, 1.3, 0.95, K.desk, 2)
+    await rest()
     panel(signs.classroom(events), [9.86, 3.06], [9.86, -3.06], 1.0, 3.0, 0, 0.55, o)
     for (let r = 0; r < 4; r++)
       for (const s of [-1, 1]) {
+        await rest()
         const x = 3.7 + r * 1.35,
           z = s * 2.1
         bx(x, z, 0.7, 0.52, 2.5, 0.06, K.desk, 2)
@@ -205,6 +207,7 @@ export function makeRoom(kind, kit, U, events) {
         for (let i = 0; i < 3; i++)
           bx(S - 0.18 - i * 0.34, z, low, 0.36, 3.6, 0.56 - (i + 1) * 0.14, hex(0xc4c2cc)) // grey steps up to the stage at the end of the hall
       bx(L - 0.06, 0, 0.0, 0.1, 6.3, 3.5, K.ink)
+      await rest()
       panel(signs.hall(events), [L - 0.14, 3.02], [L - 0.14, -3.02], 0.08, 3.42, 0, 0.8, o)
       for (const z of [-5, 5]) side(0.0001 + z, K.grey, 3, low + 0.56, h, L - 0.3, L, 0)
       wall(
@@ -266,6 +269,7 @@ export function makeRoom(kind, kit, U, events) {
         2,
       )
       bx(L - 0.06, 0, 1.05, 0.1, 6.3, 3.4, K.ink)
+      await rest()
       panel(signs.arena(events), [L - 0.14, 2.95], [L - 0.14, -2.95], 1.12, 4.4, 0, 0.95, o)
       for (const s of [-1, 1]) {
         wall(
@@ -301,8 +305,9 @@ export function makeRoom(kind, kit, U, events) {
     let seed = 5
     const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647
     for (let i = 0; i < 20; i++) rnd()
-    X.forEach((x, r) => {
-      for (const s of [-1, 1])
+    for (const [r, x] of X.entries())
+      for (const s of [-1, 1]) {
+        await rest()
         for (let k = 0; k < 8; k++) {
           const z = s * (1.35 + k * 0.62),
             y = fl(x - 0.1)
@@ -310,8 +315,9 @@ export function makeRoom(kind, kit, U, events) {
           if (rnd() < (hall ? 0.3 : 0.24) && !(r < 2 && k < 3))
             speaker(x + 0.02, y + 0.02, z, 0, 5, HOOD[Math.floor(rnd() * 6)])
         }
-    })
+      }
   }
+  await rest()
   scene.add(new THREE.Mesh(b.mesh(null).geometry, mat('rstat', { ...o, def: { ROOM: 1, STATIC: 1 } })))
   const fans = []
   kit.on(scene, () => {

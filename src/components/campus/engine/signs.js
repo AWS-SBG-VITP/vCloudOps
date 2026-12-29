@@ -10,7 +10,7 @@ function sheet(w, h) {
   const canvas = document.createElement('canvas')
   canvas.width = w
   canvas.height = h
-  return [canvas, canvas.getContext('2d')]
+  return [canvas, canvas.getContext('2d', { willReadFrequently: true })]
 }
 
 // Writes one line and shrinks it when it is wider than max. Returns the width it took.

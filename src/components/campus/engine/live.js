@@ -1,6 +1,6 @@
 // Draws the campus, the rooms behind its doors and the stars. Night only, to stay light.
 import * as THREE from 'three'
-import { createWorld, rest } from './world.js'
+import { createWorld, makeRest } from './world.js'
 import { LOGO } from './signs.js'
 import { makeRoom } from './rooms.js'
 import { DOOR, makeTrack } from './route.js'
@@ -181,7 +181,8 @@ export async function makeLive(
   canvas,
   { spots: N, photos: outs, events, portrait: small, signal, onProgress },
 ) {
-  const say = (f) => {
+  const rest = makeRest(signal),
+    say = (f) => {
       signal.throwIfAborted()
       onProgress(f)
     },
@@ -194,6 +195,7 @@ export async function makeLive(
   })
   gl.outputColorSpace = THREE.LinearSRGBColorSpace
   gl.autoClear = false
+  gl.debug.checkShaderErrors = import.meta.env.DEV // asking for errors makes the browser wait
   gl.info.autoReset = false
   const tracks = [makeTrack(false), makeTrack(true)],
     tk = tracks[+small],
@@ -212,7 +214,7 @@ export async function makeLive(
           eye.push([p.x, -p.z, p.y, 0.9])
         }
       }
-  const world = await createWorld(gl, 1280, 720, eye, events),
+  const world = await createWorld(gl, 1280, 720, eye, events, rest),
     U = world.U,
     kit = world.kit,
     camera = new THREE.PerspectiveCamera(60, 1, 0.3, 9000),
@@ -224,7 +226,7 @@ export async function makeLive(
   const rooms = {}
   for (const r of ['class', 'hall', 'old']) {
     await rest()
-    rooms[r] = makeRoom(r, kit, U, events)
+    rooms[r] = await makeRoom(r, kit, U, events, rest)
     rooms[r].back.visible = true
   }
   say(0.75)
@@ -303,7 +305,7 @@ export async function makeLive(
         [23.5, -1.2, 21.5],
       ]
   await rest()
-  const stars = (() => {
+  const stars = await (async () => {
       const n = small ? 18000 : 30000,
         g = new THREE.BufferGeometry(),
         home = [],
@@ -341,7 +343,7 @@ export async function makeLive(
           const q = document.createElement('canvas')
           q.width = 160
           q.height = Math.round((160 * m.height) / m.width)
-          const y = q.getContext('2d')
+          const y = q.getContext('2d', { willReadFrequently: true })
           y.drawImage(m, 0, 0, q.width, q.height)
           return { w: q.width, h: q.height, d: y.getImageData(0, 0, q.width, q.height).data }
         }),
@@ -351,6 +353,7 @@ export async function makeLive(
       let s = 11
       const rnd = () => (s = (s * 48271) % 2147483647) / 2147483647
       for (let i = 0; i < n; i++) {
+        if (!(i & 255)) await rest()
         const q = on[Math.floor(rnd() * on.length)],
           px = q % Z,
           py = (q / Z) | 0
@@ -607,9 +610,41 @@ export async function makeLive(
   }
   camera.position.copy(c0)
   camera.updateMatrixWorld()
-  await gl.compileAsync(world.scene, camera)
+  // waits, without blocking the page, until the graphics card has caught up
+  const settle = async () => {
+    const c = gl.getContext(),
+      done = c.fenceSync(c.SYNC_GPU_COMMANDS_COMPLETE, 0)
+    c.flush()
+    while (c.clientWaitSync(done, 0, 0) === c.TIMEOUT_EXPIRED) {
+      await new Promise((r) => setTimeout(r, 8))
+      signal.throwIfAborted()
+    }
+    c.deleteSync(done)
+    signal.throwIfAborted()
+  }
+  const scenes = [world.scene, ...Object.values(rooms).map((r) => r.scene)],
+    pictures = new Set()
+  for (const s of scenes) {
+    s.traverse((o) => {
+      for (const { value } of Object.values(o.material?.uniforms ?? {}))
+        if (value?.isTexture && !value.isDepthTexture) pictures.add(value)
+    })
+  }
+  for (const picture of pictures) {
+    gl.initTexture(picture)
+    await rest()
+  }
+  await settle()
+  for (const s of scenes) {
+    await rest()
+    await gl.compileAsync(s, camera)
+  }
+  await settle()
   say(0.9)
-  for (const r in rooms) await gl.compileAsync(rooms[r].scene, camera)
+  for (const program of gl.info.programs) {
+    program.getUniforms()
+    await rest()
+  }
   // where the tour camera is at tour time T. It was framed for 16:9 (or 9:16); other windows see the same middle part
   const TR = tracks.map((k) => {
     const L = ['']
@@ -641,9 +676,6 @@ export async function makeLive(
     tour,
     size,
     way,
-    finish: () => {
-      const g = gl.getContext()
-      g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, new Uint8Array(4))
-    },
+    settle,
   }
 }

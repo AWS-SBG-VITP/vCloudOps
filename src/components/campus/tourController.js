@@ -77,14 +77,14 @@ export function createTour({ host, pins, events, reduced, onProgress, onReady, o
   }
 
   function pace(ms) {
-    if (++frames < 20 || ms > 400) return
+    if (++frames < 60 || ms > 400) return // the first second is still settling
     average += (ms - average) * 0.06
-    if (frames % 45) return
+    if (frames % 30) return
     if (average > 40 && sharpness > 0.5) {
-      sharpness = Math.max(0.5, sharpness * (average > 60 ? 0.75 : 0.87))
+      sharpness = Math.max(0.5, sharpness * (average > 60 ? 0.85 : 0.94)) // small steps, so nobody sees it
       resize()
     } else if (average < 21 && sharpness < 1) {
-      sharpness = Math.min(1, sharpness * 1.08)
+      sharpness = Math.min(1, sharpness * 1.04)
       resize()
     }
     slowChecks = sharpness <= 0.5 && average > 85 ? slowChecks + 1 : 0
@@ -388,12 +388,14 @@ export function createTour({ host, pins, events, reduced, onProgress, onReady, o
     const made = await makeLive(canvas, options)
     signal.throwIfAborted()
     live = made
-    resize()
-    // draw every place once behind the landing clip, so nothing stutters later
+    // draw every place once, small, behind the landing clip, so nothing stutters later
     for (const { arrive } of STOPS) {
       live.draw({ ...cameraAt(arrive), T: 1, dt: 0.01, tour: arrive, w: width(), h: height() })
+      await live.settle()
     }
-    live.finish()
+    resize()
+    live.draw({ ...cameraAt(T), T: 1, dt: 0.01, tour: T, w: width(), h: height() })
+    await live.settle()
     view = cameraAt(T)
     onProgress(1)
     onReady()

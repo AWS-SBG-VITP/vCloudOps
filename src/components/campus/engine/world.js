@@ -20,7 +20,8 @@ const cv = (w, h) => {
   const c = document.createElement('canvas')
   c.width = w
   c.height = h
-  return [c, c.getContext('2d', { willReadFrequently: false })]
+  // drawn by the processor: the graphics card is busy playing the landing clip
+  return [c, c.getContext('2d', { willReadFrequently: true })]
 }
 const tex = (c, rep) => {
   const t = new THREE.CanvasTexture(c)
@@ -31,7 +32,7 @@ const tex = (c, rep) => {
 }
 
 // ---------- textures ----------
-function noiseTex() {
+async function noiseTex(rest) {
   const N = 256,
     d = new Uint8Array(N * N * 4)
   const lat = (p) => {
@@ -57,6 +58,7 @@ function noiseTex() {
   x.fillStyle = '#808080'
   x.fillRect(0, 0, N, N) // brush strokes
   for (let i = 0; i < 1500; i++) {
+    await rest()
     const g = rr(40, 215) | 0,
       px = rr(0, N),
       py = rr(0, N),
@@ -74,7 +76,8 @@ function noiseTex() {
   }
   const br = x.getImageData(0, 0, N, N).data
   const f = (o, u, v) => o[0](u, v) * 0.5 + o[1](u, v) * 0.27 + o[2](u, v) * 0.15 + o[3](u, v) * 0.08
-  for (let j = 0; j < N; j++)
+  for (let j = 0; j < N; j++) {
+    await rest()
     for (let i = 0; i < N; i++) {
       const k = (j * N + i) * 4,
         u = i / N,
@@ -85,6 +88,7 @@ function noiseTex() {
       d[k + 2] = S(u, v) * 255
       d[k + 3] = c1(f(B, u, v))
     }
+  }
   const t = new THREE.DataTexture(d, N, N)
   t.wrapS = t.wrapT = THREE.RepeatWrapping
   t.minFilter = THREE.LinearMipmapLinearFilter
@@ -93,7 +97,7 @@ function noiseTex() {
   t.needsUpdate = true
   return t
 }
-function paperTex() {
+async function paperTex(rest) {
   // crumpled paper: random facets at two scales
   const W = 960,
     H = 540,
@@ -105,7 +109,8 @@ function paperTex() {
       Array.from({ length: n }, () => [rr(-60, W + 60), rr(-60, H + 60), rr(-1, 1), rr(-1, 1), rr(-1, 1)]),
       w,
     ])
-  for (let j = 0; j < H; j++)
+  for (let j = 0; j < H; j++) {
+    await rest()
     for (let i = 0; i < W; i++) {
       let v = 0
       for (const [P, w] of L) {
@@ -135,6 +140,7 @@ function paperTex() {
       d[k] = d[k + 1] = d[k + 2] = g
       d[k + 3] = 255
     }
+  }
   const t = new THREE.DataTexture(d, W, H)
   t.minFilter = t.magFilter = THREE.LinearFilter
   t.needsUpdate = true
@@ -520,8 +526,21 @@ const asset = async (name) => {
   if (!r.ok) throw new Error('campus/' + name + ': ' + r.status)
   return r.arrayBuffer()
 }
-// lets the page breathe between the heavy steps of building the campus
-export const rest = () => new Promise((r) => setTimeout(r))
+// Building the campus is heavy, and the landing clip plays meanwhile. Awaiting this between the steps
+// hands the browser back after about 12 ms of work, and stops the work when the visitor leaves.
+export function makeRest(signal) {
+  let since = performance.now()
+  const yieldNow = globalThis.scheduler?.yield
+    ? () => scheduler.yield()
+    : () => new Promise((r) => setTimeout(r))
+  return async () => {
+    signal.throwIfAborted()
+    if (performance.now() - since < 12) return
+    await yieldNow()
+    signal.throwIfAborted()
+    since = performance.now()
+  }
+}
 const COMMON = /* glsl */ `
 uniform sampler2D uArr,uNoise,uPaper,uMap,uInk; uniform highp sampler2D uShadow; uniform mat4 uShadowM; uniform vec3 uSun; uniform float uProg,uTime,uSky,uGrow,uGlow; uniform vec2 uRes;
 varying vec3 vW,vN,vC; varying vec2 vUv; varying float vF; float gK=0.,gR=.82,gM=0.,gS=.04,gT=0.;
@@ -1028,13 +1047,12 @@ const near = (p, pl) => {
   return m
 }
 
-function arrivalTex() {
-  // r = when the paint front reaches this spot (in metres of spill), g = distance to the spill
+async function arrivalTex(rest) {
+  // g = distance to the spill. r, the time the paint gets here, stays 0: everything is painted already
   const N = 256,
     d = new Uint16Array(N * N * 4),
     pts = []
-  for (const [s0, P] of PATHS) {
-    let s = s0
+  for (const [, P] of PATHS)
     for (let i = 1; i < P.length; i++) {
       const l = Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]),
         n = Math.ceil(l / 1.5)
@@ -1042,26 +1060,21 @@ function arrivalTex() {
         pts.push([
           P[i - 1][0] + ((P[i][0] - P[i - 1][0]) * k) / n,
           P[i - 1][1] + ((P[i][1] - P[i - 1][1]) * k) / n,
-          s + (l * k) / n,
         ])
-      s += l
     }
-  }
-  for (let j = 0; j < N; j++)
+  for (let j = 0; j < N; j++) {
+    await rest()
     for (let i = 0; i < N; i++) {
       const x = ((i + 0.5) / N - 0.5) * 400,
         n = -((j + 0.5) / N - 0.5) * 400
-      let T = 1e9,
-        D = 1e9
+      let D = 1e9
       for (const p of pts) {
-        const q = Math.hypot(p[0] - x, p[1] - n)
-        D = Math.min(D, q)
-        T = Math.min(T, p[2] + q * 1.35)
+        const q = (p[0] - x) ** 2 + (p[1] - n) ** 2
+        if (q < D) D = q
       }
-      const k = (j * N + i) * 4
-      d[k] = THREE.DataUtils.toHalfFloat(T)
-      d[k + 1] = THREE.DataUtils.toHalfFloat(D)
+      d[(j * N + i) * 4 + 1] = THREE.DataUtils.toHalfFloat(Math.sqrt(D))
     }
+  }
   const t = new THREE.DataTexture(d, N, N, THREE.RGBAFormat, THREE.HalfFloatType)
   t.minFilter = t.magFilter = THREE.LinearFilter
   t.needsUpdate = true
@@ -1276,7 +1289,7 @@ function groundTex(osm, soil) {
   return [a, b]
 }
 
-export async function createWorld(renderer, W, H, eye, events) {
+export async function createWorld(renderer, W, H, eye, events, rest) {
   seed = firstSeed // the same campus every time it is built
   const osm = JSON.parse(new TextDecoder().decode(await asset('osm.json'))),
     scene = new THREE.Scene()
@@ -1320,9 +1333,9 @@ export async function createWorld(renderer, W, H, eye, events) {
     },
     uTime: { value: 0 },
     uDraw: { value: 1 },
-    uArr: { value: arrivalTex() },
-    uNoise: { value: noiseTex() },
-    uPaper: { value: paperTex() },
+    uArr: { value: await arrivalTex(rest) },
+    uNoise: { value: await noiseTex(rest) },
+    uPaper: { value: await paperTex(rest) },
     uShadow: { value: sm.depthTexture },
     uSun: { value: sun },
     uRes: { value: new THREE.Vector2(W, H) },
@@ -1700,18 +1713,21 @@ export async function createWorld(renderer, W, H, eye, events) {
     ],
     cc = [0xf4d9c0, 0xe7b9a8, 0xd9cbe0, 0xf6e7c8, 0xc9d8d2, 0xe9c78f, 0xf0c6cf].map(hex),
     rf = [0xd9c8bc, 0x6fa6cf, 0xe3d3c4, 0xc98a6a].map(hex)
-  for (const P of osm.buildings)
+  for (const P of osm.buildings) {
+    await rest()
     b.at(0.02 + 0.46 * Math.min(1, Math.hypot(...P[0]) / 440)).prism(P, 0, rr(6, 13), pick(cc), {
       fac: 4,
       roof: pick(rf),
       w: 0.7,
       nobase: 1,
     })
+  }
   const cen = osm.buildings.map((P) =>
     P.reduce((a, p) => [a[0] + p[0] / P.length, a[1] + p[1] / P.length], [0, 0]),
   )
   for (let e = -440; e < 440; e += 19)
     for (let n = -400; n < 420; n += 18) {
+      await rest()
       const p = [e + rr(-3, 3), n + rr(-3, 3)]
       if (Math.hypot(...p) > 430 || R() < 0.16 || inside(p, camp) || near(p, [...camp, camp[0]]) < 9) continue
       if (osm.roads.some((r) => near(p, r[1]) < 10)) continue
@@ -1830,6 +1846,7 @@ void main(){ float dr=clamp(uDraw*2.2-aS.x*1.2,0.,1.); vec3 dir=normalize(aB-aA)
     t.generateMipmaps = true
     add(new THREE.Mesh(g, mat('mural', { map: t, tr: 1 })))
   }
+  await rest()
   mural(murals.arena(), [18.2, 68.37], [33.2, 70.39], 2.4, 9.2, 0.75)
   const panel = (c, p, q, y0, y1, off = 0.1, glow = 0, o = {}) => {
     const L = Math.hypot(q[0] - p[0], q[1] - p[1]),
@@ -1857,9 +1874,13 @@ void main(){ float dr=clamp(uDraw*2.2-aS.x*1.2,0.,1.); vec3 dir=normalize(aB-aA)
     m.side = THREE.DoubleSide
     return add(new THREE.Mesh(g, m))
   }
+  await rest()
   panel(murals.vi(), [-7.2, 37.4], [-11.2, 37.4], 0, 4.6, 0.02, 0)
+  await rest()
   panel(murals.plate('NEW SEMINAR HALL', '2005'), [-11.35, 33.95], [-13.55, 33.99], 3.62, 4.42, 0.62, 0.3)
+  await rest()
   panel(murals.vi(), [25.4, 34.75], [21.8, 34.75], 0, 4.4, 0.02, 0)
+  await rest()
   {
     const A = Math.atan2(3.5, 26),
       c = Math.cos(A),
@@ -1876,11 +1897,17 @@ void main(){ float dr=clamp(uDraw*2.2-aS.x*1.2,0.,1.); vec3 dir=normalize(aB-aA)
       0.55,
     )
   }
+  await rest()
   panel(murals.fruit(), [19, 49.25], [29, 49.25], 3.62, 5.48, 0.04, 0.85)
+  await rest()
   panel(murals.food(), [17.5, 48.95], [30.5, 48.95], 0.04, 1.04, 0.03, 0.25)
+  await rest()
   panel(signs.menu(events), [22.4, 53.2], [25.6, 53.2], 0.92, 2.31, 0.5, 0.8)
+  await rest()
   mural(murals.build(), [-14, 34], [-14, 23], 1.5, 17.4)
+  await rest()
   mural(murals.hello(), [-87, -14], [-87, -25], 1.5, 12.5)
+  await rest()
   mural(murals.sign(), [-1.9, 69.4], [6.1, 68.28], 4.75, 6.25, 0.15)
 
   // --- plants ---
@@ -1981,12 +2008,13 @@ void main(){ float dr=clamp(uDraw*2.2-aS.x*1.2,0.,1.); vec3 dir=normalize(aB-aA)
     [36.5, 63, 8],
   ])
     palm(e, n, h)
-  const fill = (n, P, r0, r1, clear) => {
+  const fill = async (n, P, r0, r1, clear) => {
     let k = 0,
       tr = 0
     const xs = P.map((p) => p[0]),
       ns = P.map((p) => p[1])
     while (k < n && tr++ < n * 40) {
+      await rest()
       const p = [rr(Math.min(...xs), Math.max(...xs)), rr(Math.min(...ns), Math.max(...ns))],
         r = rr(r0, r1)
       if (
@@ -2009,7 +2037,7 @@ void main(){ float dr=clamp(uDraw*2.2-aS.x*1.2,0.,1.); vec3 dir=normalize(aB-aA)
       k++
     }
   }
-  fill(
+  await fill(
     20,
     [
       [-72, 69],
@@ -2023,7 +2051,7 @@ void main(){ float dr=clamp(uDraw*2.2-aS.x*1.2,0.,1.); vec3 dir=normalize(aB-aA)
     3.8,
     5,
   )
-  fill(
+  await fill(
     13,
     [
       [-50, 32],
@@ -2037,7 +2065,7 @@ void main(){ float dr=clamp(uDraw*2.2-aS.x*1.2,0.,1.); vec3 dir=normalize(aB-aA)
     3.8,
     7,
   )
-  fill(
+  await fill(
     26,
     [
       [-52, -30],
@@ -2057,7 +2085,7 @@ void main(){ float dr=clamp(uDraw*2.2-aS.x*1.2,0.,1.); vec3 dir=normalize(aB-aA)
     4,
     5,
   )
-  fill(
+  await fill(
     14,
     [
       [-110, -24],
@@ -2070,6 +2098,7 @@ void main(){ float dr=clamp(uDraw*2.2-aS.x*1.2,0.,1.); vec3 dir=normalize(aB-aA)
     5,
   )
   for (let i = 0, t = 0; i < 210 && t < 9000; t++) {
+    await rest()
     const p = [rr(-330, 330), rr(-300, 320)]
     if (
       inside(p, camp) ||
@@ -2115,8 +2144,7 @@ void main(){ float dr=clamp(uDraw*2.2-aS.x*1.2,0.,1.); vec3 dir=normalize(aB-aA)
     for (const L of C.values()) {
       const q = new THREE.InstancedMesh(g, m, L.length)
       L.forEach((i, j) => {
-        o.getMatrixAt(i, M.matrix)
-        q.setMatrixAt(j, M.matrix)
+        q.instanceMatrix.array.set(e.subarray(i * 16, i * 16 + 16), j * 16)
         o.getColorAt(i, c)
         q.setColorAt(j, c)
       })
@@ -2242,6 +2270,7 @@ void main(){ float dr=clamp(uDraw*2.2-aS.x*1.2,0.,1.); vec3 dir=normalize(aB-aA)
     farT = T.filter((t) => !isC(t)),
     champa = close.filter((t) => t[2] < 2.3 && t[3] > 3),
     broad = close.filter((t) => !champa.includes(t))
+  await rest()
   for (const [list, geos] of [
     [champa, [sprout(0.12, 0.62, 2, 0.3), sprout(0.1, 0.7, 2, 0.28)]],
     [broad, [sprout(0.1, 0.6, 5, 0.36), sprout(0.16, 0.52, 5, 0.38)]],
@@ -2267,6 +2296,7 @@ void main(){ float dr=clamp(uDraw*2.2-aS.x*1.2,0.,1.); vec3 dir=normalize(aB-aA)
   cg2.setAttribute('position', new THREE.BufferAttribute(cg.attributes.position.array.slice(0, 22 * 18), 3))
   cg2.setAttribute('normal', new THREE.BufferAttribute(cg.attributes.normal.array.slice(0, 22 * 18), 3))
   cg2.setAttribute('uv', new THREE.BufferAttribute(cg.attributes.uv.array.slice(0, 22 * 12), 2))
+  await rest()
   inst(cg, mat('leaf', { map: lt, side: ds, def: { SWAY: 1 } }), farT.length, (o, i) => {
     const [e, n, r, h, c] = farT[i]
     o.position.set(e, h + r * 0.25, -n)
@@ -2275,6 +2305,7 @@ void main(){ float dr=clamp(uDraw*2.2-aS.x*1.2,0.,1.); vec3 dir=normalize(aB-aA)
     return c
   })
   const tg = new THREE.CylinderGeometry(0.6, 1, 1, 6, 1, true).translate(0, 0.5, 0)
+  await rest()
   inst(tg, mat('solid', { def: { WIND: 1 } }), farT.length + Pm.length, (o, i) => {
     if (i < farT.length) {
       const [e, n, r, h] = farT[i]
@@ -2291,11 +2322,12 @@ void main(){ float dr=clamp(uDraw*2.2-aS.x*1.2,0.,1.); vec3 dir=normalize(aB-aA)
   // --- instanced foliage: grass tufts, shrubs, potted plants, fallen leaves ---
   await rest()
   const clear = (p, d) => PATHS.every((q) => near(p, q[1]) > d) && foot.every((f) => !inside(p, f)),
-    scatter = (P, k, d) => {
+    scatter = async (P, k, d) => {
       const o = [],
         xs = P.map((p) => p[0]),
         ns = P.map((p) => p[1])
       for (let i = 0; i < k * 6 && o.length < k; i++) {
+        await rest()
         const p = [rr(Math.min(...xs), Math.max(...xs)), rr(Math.min(...ns), Math.max(...ns))]
         if (inside(p, P) && clear(p, d)) o.push(p)
       }
@@ -2316,7 +2348,7 @@ void main(){ float dr=clamp(uDraw*2.2-aS.x*1.2,0.,1.); vec3 dir=normalize(aB-aA)
       [-43, 73],
       [-52, 80],
     ]
-  const gp = [...scatter(SITE.lawn, 8200, 0.8), ...scatter(garden, 1500, 1), ...scatter(grove, 3300, 2.8)],
+  const gp = [...(await scatter(SITE.lawn, 8200, 0.8)), ...(await scatter(garden, 1500, 1)), ...(await scatter(grove, 3300, 2.8))],
     bl = { p: [], n: [], u: [] }
   for (let i = 0; i < 7; i++) {
     const a = i * 0.9 + rr(-0.3, 0.3),
@@ -2335,6 +2367,7 @@ void main(){ float dr=clamp(uDraw*2.2-aS.x*1.2,0.,1.); vec3 dir=normalize(aB-aA)
   gg.setAttribute('normal', new THREE.Float32BufferAttribute(bl.n, 3))
   gg.setAttribute('uv', new THREE.Float32BufferAttribute(bl.u, 2))
   const gc2 = [0x9fae45, 0x8a9c3c, 0xb7b64c, 0x7d9040, 0xc7b850].map(hex)
+  await rest()
   inst(gg, mat('grass', { side: ds, def: { GRASS: 1 } }), gp.length, (o, i) => {
     o.position.set(gp[i][0], 0, -gp[i][1])
     const q = rr(0.24, 0.46) * (i < 8200 ? 1 : 1.35)
@@ -2349,7 +2382,7 @@ void main(){ float dr=clamp(uDraw*2.2-aS.x*1.2,0.,1.); vec3 dir=normalize(aB-aA)
   for (let e = 9; e < 44; e += 1.7) if (Math.abs(e - 23.6) > 3) sh.push([e, 35.9, rr(0.5, 0.75)])
   for (let n = -40; n < 20; n += 1.8)
     if (Math.abs(n - 12) > 5 && Math.abs(n + 12) > 5) sh.push([3.4, n, rr(0.5, 0.8)])
-  for (const p of scatter(grove, 40, 3.4)) sh.push([...p, rr(0.6, 1.1)])
+  for (const p of await scatter(grove, 40, 3.4)) sh.push([...p, rr(0.6, 1.1)])
   sh.splice(
     sh.findIndex((p) => p[0] === 12.7),
     1,
@@ -2366,6 +2399,7 @@ void main(){ float dr=clamp(uDraw*2.2-aS.x*1.2,0.,1.); vec3 dir=normalize(aB-aA)
     pots.push(p)
   const sc2 = [0x6f8f3a, 0x8fa53c, 0xb9b04a, 0x5f8240, 0xd98a5a].map(hex),
     all = [...sh, ...pots.map((p) => [...p, 0.42, 0.5])]
+  await rest()
   inst(cg2, mat('leaf', { map: lt, side: ds, def: { SWAY: 1 } }), all.length, (o, i) => {
     const [e, n, r, y = 0] = all[i]
     o.position.set(e, y + r * 0.55, -n)
@@ -2373,6 +2407,7 @@ void main(){ float dr=clamp(uDraw*2.2-aS.x*1.2,0.,1.); vec3 dir=normalize(aB-aA)
     o.rotation.y = i * 1.7
     return pick(sc2)
   })
+  await rest()
   inst(
     new THREE.CylinderGeometry(0.3, 0.2, 0.42, 8).translate(0, 0.21, 0),
     mat('solid'),
@@ -2383,8 +2418,8 @@ void main(){ float dr=clamp(uDraw*2.2-aS.x*1.2,0.,1.); vec3 dir=normalize(aB-aA)
     },
   )
   const fl = [
-    ...scatter(grove, 420, 0.5),
-    ...scatter(
+    ...(await scatter(grove, 420, 0.5)),
+    ...(await scatter(
       [
         [-40, 68],
         [-40, 76],
@@ -2393,8 +2428,9 @@ void main(){ float dr=clamp(uDraw*2.2-aS.x*1.2,0.,1.); vec3 dir=normalize(aB-aA)
       ],
       420,
       0.2,
-    ),
+    )),
   ]
+  await rest()
   inst(
     new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2),
     mat('leaf', { map: lt, side: ds, def: { DRIFT: 1 } }),
@@ -2406,6 +2442,7 @@ void main(){ float dr=clamp(uDraw*2.2-aS.x*1.2,0.,1.); vec3 dir=normalize(aB-aA)
       return pick([hex(0xe39a35), hex(0xf0a7b0), hex(0xc9662f)])
     },
   )
+  await rest()
   inst(fg, mat('leaf', { map: ft, side: ds, def: { SWAY: 1 } }), Pm.length, (o, i) => {
     const [e, n, h] = Pm[i]
     o.position.set(e, h - 0.1, -n)
@@ -2424,6 +2461,7 @@ void main(){ float dr=clamp(uDraw*2.2-aS.x*1.2,0.,1.); vec3 dir=normalize(aB-aA)
     t2 = new Uint16Array(nn * 4),
     hf = THREE.DataUtils.toHalfFloat
   for (let i = 0; i < nn; i++) {
+    if (!(i & 2047)) await rest()
     t2[i * 4] = hf(hv(i))
     t2[i * 4 + 1] = hf(TB[nn + i] / 65535)
   }
@@ -2456,6 +2494,7 @@ void main(){ float dr=clamp(uDraw*2.2-aS.x*1.2,0.,1.); vec3 dir=normalize(aB-aA)
   const far = [],
     bush = []
   for (let i = 0; i < 60000 && far.length < 1500; i++) {
+    if (!(i & 255)) await rest()
     const a = rr(0, 6.283),
       d = Math.sqrt(rr(0.045, 1)) * 2100,
       e = Math.cos(a) * d,
@@ -2465,12 +2504,14 @@ void main(){ float dr=clamp(uDraw*2.2-aS.x*1.2,0.,1.); vec3 dir=normalize(aB-aA)
     far.push([e, n, h])
   }
   for (let i = 0; i < 90000 && bush.length < 1700; i++) {
+    if (!(i & 255)) await rest()
     const e = rr(-2700, 2700),
       n = rr(-2700, 2700),
       h = hAt(e, n)
     if (Math.hypot(e, n) < 560 || h / TI.EX < 18 || wet(e, n) < rr(0.35, 1.1)) continue
     bush.push([e, n, h])
   } // trees gather where the water ran
+  await rest()
   inst(
     new THREE.BoxGeometry(1, 1, 1).translate(0, 0.5, 0),
     mat('block', { def: { HILL: 1 } }),
@@ -2483,6 +2524,7 @@ void main(){ float dr=clamp(uDraw*2.2-aS.x*1.2,0.,1.); vec3 dir=normalize(aB-aA)
       return pick(cc)
     },
   )
+  await rest()
   inst(new THREE.IcosahedronGeometry(1, 0), mat('solid', { def: { HILL: 1 } }), bush.length, (o, i) => {
     const [e, n, h] = bush[i],
       q = rr(6, 13)
@@ -2516,7 +2558,7 @@ void main(){ float dr=clamp(uDraw*2.2-aS.x*1.2,0.,1.); vec3 dir=normalize(aB-aA)
       }),
     VV = ACT.VEH_VERT(HEAD),
     vm = act(VV, ACT.VEH_FRAG)
-  const park = (mk, list, lean, cols) => {
+  const park = async (mk, list, lean, cols) => {
     const put = (o, i) => {
       const v = list[i]
       o.rotation.order = 'YXZ'
@@ -2528,9 +2570,12 @@ void main(){ float dr=clamp(uDraw*2.2-aS.x*1.2,0.,1.); vec3 dir=normalize(aB-aA)
     const C = {},
       col = list.map((v) => v[3] ?? pick(cols))
     list.forEach((v, i) => (C[Math.round(v[0] / 30) + '|' + Math.round(v[1] / 30)] ??= []).push(i))
-    const g = mk(),
-      f = ACT.far(mk)
+    await rest()
+    const g = mk()
+    await rest()
+    const f = ACT.far(mk)
     for (const L of Object.values(C)) {
+      await rest()
       const [n, h] = [g, f].map((q) => {
         const o = inst(q, vm, L.length, (o, i) => (put(o, L[i]), col[L[i]]))
         o.computeBoundingSphere()
@@ -2548,20 +2593,20 @@ void main(){ float dr=clamp(uDraw*2.2-aS.x*1.2,0.,1.); vec3 dir=normalize(aB-aA)
       [-100, 8, 1.5, COL.car4, 0],
       [41, 39.4, 0.02, COL.car1, 1],
     ]
-  park(
+  await park(
     () => ACT.scooter(),
     parked.filter((_, i) => (i * 7) % 5 < 3),
     -0.1,
     paint,
   )
-  park(
+  await park(
     () => ACT.moto(),
     parked.filter((_, i) => (i * 7) % 5 >= 3),
     -0.13,
     paint,
   )
   for (const k of [0, 1, 2])
-    park(
+    await park(
       () => ACT.car(k),
       CARS.filter((c) => c[4] === k),
       0,
@@ -2617,6 +2662,7 @@ void main(){ float dr=clamp(uDraw*2.2-aS.x*1.2,0.,1.); vec3 dir=normalize(aB-aA)
       p = [-46 + 43 * t, 81 + 6.2 * t]
     pp.push([p[0] + 0.1, f * F, -(p[1] - 1.3), 0, 0, 0, 0, Math.PI / 2 + rr(-0.5, 0.5)])
   }
+  await rest()
   const pg = ACT.person(),
     col = {
       s: [
@@ -2757,8 +2803,10 @@ void main(){ float dr=clamp(uDraw*2.2-aS.x*1.2,0.,1.); vec3 dir=normalize(aB-aA)
         x.drawImage(c0, 0, 0)
         return x.getImageData(0, 0, N, N).data
       }
-    const A = lay(0.9, 1),
-      [vc, y] = cv(N, N),
+    await rest()
+    const A = lay(0.9, 1)
+    await rest()
+    const [vc, y] = cv(N, N),
       [, vx] = cv(N, N)
     y.fillStyle = '#fff'
     for (const [L, w, h] of [
@@ -2774,9 +2822,11 @@ void main(){ float dr=clamp(uDraw*2.2-aS.x*1.2,0.,1.); vec3 dir=normalize(aB-aA)
       }
     vx.filter = `blur(${0.34 * k}px)`
     vx.drawImage(vc, 0, 0)
-    const cars = vx.getImageData(0, 0, N, N).data,
-      B = lay(4.5),
+    const cars = vx.getImageData(0, 0, N, N).data
+    await rest()
+    const B = lay(4.5),
       d = new Uint8Array(N * N * 2)
+    await rest()
     for (let i = 0; i < N * N; i++) {
       d[i * 2] = Math.max(A[i * 4 + 3], cars[i * 4 + 3])
       d[i * 2 + 1] = B[i * 4 + 3]
@@ -2818,6 +2868,7 @@ void main(){ float dr=clamp(uDraw*2.2-aS.x*1.2,0.,1.); vec3 dir=normalize(aB-aA)
         [30, 45],
       ].flatMap(([e, n]) => [-1, 1].map((q) => [e + q * 1.9, 7.9, n, 0.2])),
     ]
+  await rest()
   inst(new THREE.SphereGeometry(1, 8, 6), bm, all2.length, (o, i) => {
     const q = all2[i]
     o.position.set(q[0], q[1], -q[2])
@@ -2832,6 +2883,7 @@ void main(){ float dr=clamp(uDraw*2.2-aS.x*1.2,0.,1.); vec3 dir=normalize(aB-aA)
       c,
     ]),
   )
+  await rest()
   inst(new THREE.IcosahedronGeometry(0.095, 1), mat('solid', { def: { METAL: 1 } }), fr.length, (o, i) => {
     const q = fr[i]
     o.position.set(q[0], q[2], -q[1])
