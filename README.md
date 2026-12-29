@@ -51,6 +51,8 @@ Deploy the generated dist directory with SPA rewrites for the surface paths. Lea
 
 React 19, React Router, Vite and Tailwind CSS provide the application and layout. OGL and GLSL render the universe and analytical spheres. GSAP coordinates changes between orbit and native scrolling. The CSS fallback retains all destinations without WebGL.
 
+The Events landing opens a 3D tour of the campus (`src/components/campus`). It loads only there, uses three.js and reads `src/data/events.js`: the latest past events appear in the classroom and the New Seminar Hall, the next one in the Old Seminar Hall, and everything upcoming at the canteen. An event can set `shortTitle` for the campus signs. The plain event list is shown for Skip 3D, reduced motion, data saver and devices that cannot run the tour. The map data is © OpenStreetMap contributors (ODbL), so keep the credit on the last tour card.
+
 See the [integration guide](docs/SPACE_BACKGROUND.md) for paths, asset generation, quality targets and test procedures. The original visual reference is [ASTRAL by Felipe Henrique](https://felipehdesign.com/labs/astral/).
 
 ## 🤝 Contribution Guidelines

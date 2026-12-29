@@ -122,9 +122,6 @@ export const signs = {
       write(x, 'Also:', 1390, 130, 60, CHALK, '#ffe27a')
       write(x, hall.headline, 1390, 235, 92, CHALK, '#fff', 540)
       write(x, hall.dateLabel, 1390, 315, 56, CHALK, '#c9b6ff', 540)
-      hall.topics
-        .slice(0, 3)
-        .forEach((topic, i) => write(x, '- ' + topic, 1390, 415 + i * 78, 58, CHALK, '#ff9ad0', 540))
     }
     return canvas
   },
