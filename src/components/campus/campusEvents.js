@@ -16,7 +16,8 @@ function withHeadline(event) {
 export function campusEvents(events = CLUB_EVENTS, now = new Date()) {
   const { upcoming, past } = partitionEventsByIST(events, now)
   const hall = past.find((ev) => /new seminar hall/i.test(ev.venueOrMode)) ?? past[1] ?? past[0]
-  const classroom = past.find((ev) => ev !== hall) ?? hall
+  const classroom =
+    past.find((ev) => /classroom/i.test(ev.venueOrMode)) ?? past.find((ev) => ev !== hall) ?? hall
   const dated = upcoming
     .filter((ev) => ev.dateIST)
     .sort((a, b) => Date.parse(a.dateIST) - Date.parse(b.dateIST))
