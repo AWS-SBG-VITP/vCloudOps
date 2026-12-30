@@ -108,7 +108,7 @@ function RegisterCard({ events }) {
   )
 }
 
-function Card({ stop, events, onRegister, onList }) {
+function Card({ stop, events, onRegister }) {
   if (stop === 0)
     return (
       <>
@@ -126,11 +126,9 @@ function Card({ stop, events, onRegister, onList }) {
       <small>THE WHOLE CAMPUS</small>
       <h2>VIT Pune</h2>
       <p>Tap any place to go there.</p>
-      <button className="campus-btn campus-main" onClick={onList}>
-        See all events
-      </button>
       <p className="campus-credit">
-        Map data © OpenStreetMap contributors | Hills: Copernicus DEM via Open-Meteo
+        Map data © OpenStreetMap contributors | Hills: Copernicus DEM via Open-Meteo | Satellite pictures:
+        NASA EOSDIS GIBS
       </p>
     </>
   )
@@ -139,8 +137,8 @@ function Card({ stop, events, onRegister, onList }) {
 const cardName = (stop, { classroom, hall, next }) =>
   ['Look up', classroom?.headline, hall?.headline, next?.headline, 'Register', 'VIT Pune'][stop] ?? 'Details'
 
-/** The 3D campus. onList closes it and shows the plain event list, with a reason when it could not run. */
-export default function CampusTour({ onList }) {
+/** The 3D campus. onFail gets the reason when it cannot run, so the page can show the plain event list. */
+export default function CampusTour({ onFail }) {
   const reduced = useReducedMotion()
   const events = useMemo(() => campusEvents(), [])
   const root = useRef(null)
@@ -157,10 +155,10 @@ export default function CampusTour({ onList }) {
   const [shape] = useState(() => (window.innerHeight > window.innerWidth ? 'phone' : 'laptop'))
   const { stop, there, moving, auto } = state
   const started = ready && landed
-  const onListRef = useRef(onList)
+  const onFailRef = useRef(onFail)
   useEffect(() => {
-    onListRef.current = onList
-  }, [onList])
+    onFailRef.current = onFail
+  }, [onFail])
 
   useEffect(() => {
     const made = createTour({
@@ -174,7 +172,7 @@ export default function CampusTour({ onList }) {
         setState(next)
         if (!next.there) setClosedAt(-1)
       },
-      onFail: (why) => onListRef.current(why),
+      onFail: (why) => onFailRef.current(why),
     })
     made.attachInput(root.current)
     tour.current = made
@@ -211,7 +209,7 @@ export default function CampusTour({ onList }) {
   })
 
   const showCard = started && there && closedAt !== stop
-  let nextLabel = 'See all events ›'
+  let nextLabel = 'Start again ›'
   if (moving) nextLabel = 'Skip flight »'
   else if (stop === 0)
     nextLabel = window.matchMedia('(pointer: coarse)').matches ? 'Swipe up to walk' : 'Scroll to walk'
@@ -225,7 +223,7 @@ export default function CampusTour({ onList }) {
   const onNext = () => {
     if (moving) tour.current.skipFlight()
     else if (stop < LAST) tour.current.goTo(stop + 1)
-    else onList()
+    else tour.current.goTo(0, true)
   }
 
   return (
@@ -285,7 +283,6 @@ export default function CampusTour({ onList }) {
                 <Card
                   stop={stop}
                   events={events}
-                  onList={() => onList()}
                   onRegister={() => tour.current.goTo(REGISTER)}
                 />
               </article>

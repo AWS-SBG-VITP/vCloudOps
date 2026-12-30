@@ -1,13 +1,10 @@
 import { Suspense, useEffect, useRef, useState } from 'react'
 import { Socials } from './SpaceHud'
 
-const startsWithList = () =>
-  window.matchMedia('(prefers-reduced-motion: reduce)').matches || Boolean(navigator.connection?.saveData)
-
 export default function Surface({ world, takeoff, ready, setCovered }) {
   const { Content, Tour, loadTour } = world
-  // Worlds with a 3D tour open it first. The normal page below is its "Skip 3D" list.
-  const [tour, setTour] = useState(() => Boolean(Tour) && !startsWithList())
+  // Worlds with a 3D tour show only the tour. The normal page is its backup: data saver, or 3D that cannot run.
+  const [tour, setTour] = useState(() => Boolean(Tour) && !navigator.connection?.saveData)
   const [note, setNote] = useState('')
   const details = useRef(null)
   const jump = useRef(false)
@@ -26,7 +23,7 @@ export default function Surface({ world, takeoff, ready, setCovered }) {
     details.current.focus({ preventScroll: true })
     details.current.scrollIntoView()
   }
-  const showList = (why = '') => {
+  const showBackup = (why) => {
     jump.current = true
     setNote(why)
     setTour(false)
@@ -44,9 +41,9 @@ export default function Surface({ world, takeoff, ready, setCovered }) {
           AWS <b>SBG</b> × VIT <span>/ {world.planet}</span>
         </strong>
         <div className="surface-actions">
-          {Tour && (
-            <button className="takeoff" onClick={() => (tour ? showList() : setTour(true))}>
-              {tour ? 'Skip 3D' : '3D campus'}
+          {Tour && !tour && (
+            <button className="takeoff" onClick={() => setTour(true)}>
+              3D campus
             </button>
           )}
           <button className="takeoff" onClick={takeoff}>
@@ -78,7 +75,7 @@ export default function Surface({ world, takeoff, ready, setCovered }) {
       </section>
       {showTour && (
         <Suspense fallback={null}>
-          <Tour onList={showList} />
+          <Tour onFail={showBackup} />
         </Suspense>
       )}
       {!tour && (
