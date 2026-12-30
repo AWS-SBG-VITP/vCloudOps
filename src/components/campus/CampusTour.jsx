@@ -8,6 +8,7 @@ import {
   PersonSimpleWalk,
   Play,
   Presentation,
+  Question,
   X,
 } from '@phosphor-icons/react'
 import '@fontsource/bangers/latin-400.css'
@@ -16,12 +17,29 @@ import '@fontsource/sedgwick-ave-display/latin-400.css'
 import { useReducedMotion } from '../../hooks/useReducedMotion'
 import EventCalendarButton from '../EventCalendarButton'
 import { campusEvents } from './campusEvents'
+import CampusIntro, { INTRO_STEPS } from './CampusIntro'
 import { LAST, PINS, STOPS } from './stops'
 import { createTour } from './tourController'
 import './CampusTour.css'
 
 const ICONS = [PersonSimpleWalk, ChalkboardTeacher, Presentation, MicrophoneStage, Orange, MapTrifold]
 const REGISTER = 4
+const SEEN = 'campus-intro-seen'
+
+function introSeen() {
+  try {
+    return Boolean(localStorage.getItem(SEEN))
+  } catch {
+    return false // storage is blocked: show it again
+  }
+}
+function rememberIntro() {
+  try {
+    localStorage.setItem(SEEN, '1')
+  } catch {
+    // storage is blocked: the intro opens again on the next visit
+  }
+}
 
 function PastCard({ event }) {
   const [open, setOpen] = useState(false)
@@ -41,7 +59,7 @@ function PastCard({ event }) {
       {open && (
         <div className="campus-more">
           <p>{event.description}</p>
-          <p>Held at {event.venueOrMode}.</p>
+          <p>Venue: {event.venueOrMode}</p>
         </div>
       )}
       <button className="campus-btn campus-main" aria-expanded={open} onClick={() => setOpen(!open)}>
@@ -137,6 +155,15 @@ function Card({ stop, events, onRegister }) {
 const cardName = (stop, { classroom, hall, next }) =>
   ['Look up', classroom?.headline, hall?.headline, next?.headline, 'Register', 'VIT Pune'][stop] ?? 'Details'
 
+function Tag({ place }) {
+  return (
+    <small className="campus-tag" data-tag={place.tagShort}>
+      <span className="campus-long">{place.tag}</span>
+      <span className="campus-short">{place.tagShort}</span>
+    </small>
+  )
+}
+
 /** The 3D campus. onFail gets the reason when it cannot run, so the page can show the plain event list. */
 export default function CampusTour({ onFail }) {
   const reduced = useReducedMotion()
@@ -152,6 +179,9 @@ export default function CampusTour({ onFail }) {
   const [landed, setLanded] = useState(reduced)
   const [state, setState] = useState({ stop: 0, there: false, moving: false, auto: false })
   const [closedAt, setClosedAt] = useState(-1) // stop whose card the visitor closed
+  const [intro, setIntro] = useState(-1) // open step of the first-visit guide, -1 when closed
+  const firstVisit = useRef(!introSeen())
+  const [touch] = useState(() => window.matchMedia('(pointer: coarse)').matches)
   const [shape] = useState(() => (window.innerHeight > window.innerWidth ? 'phone' : 'laptop'))
   const { stop, there, moving, auto } = state
   const started = ready && landed
@@ -171,6 +201,11 @@ export default function CampusTour({ onFail }) {
       onChange: (next) => {
         setState(next)
         if (!next.there) setClosedAt(-1)
+        if (next.there && firstVisit.current) {
+          firstVisit.current = false
+          setIntro(0)
+          rememberIntro()
+        }
       },
       onFail: (why) => onFailRef.current(why),
     })
@@ -194,6 +229,18 @@ export default function CampusTour({ onFail }) {
     if (started) tour.current.enter()
   }, [started])
 
+  // a scroll turns the pages of the guide; the last one closes it and starts the walk
+  useEffect(() => {
+    if (intro < 0) return
+    const controller = tour.current
+    controller.setGuide((direction) => {
+      const last = intro + direction === INTRO_STEPS
+      setIntro(last ? -1 : Math.max(0, intro + direction))
+      return !last
+    })
+    return () => controller.setGuide(null)
+  }, [intro])
+
   // a swipe on the card moves the tour, unless the card itself has more to scroll
   useLayoutEffect(() => {
     const box = cardBox.current
@@ -211,8 +258,7 @@ export default function CampusTour({ onFail }) {
   const showCard = started && there && closedAt !== stop
   let nextLabel = 'Start again ›'
   if (moving) nextLabel = 'Skip flight »'
-  else if (stop === 0)
-    nextLabel = window.matchMedia('(pointer: coarse)').matches ? 'Swipe up to walk' : 'Scroll to walk'
+  else if (stop === 0) nextLabel = touch ? 'Swipe up to walk' : 'Scroll to walk'
   else if (stop < LAST)
     nextLabel = (
       <>
@@ -258,6 +304,7 @@ export default function CampusTour({ onFail }) {
                   onClick={() => tour.current.goTo(pin.stop, true)}
                 >
                   {STOPS[pin.stop].name}
+                  <Tag place={STOPS[pin.stop]} />
                 </button>
               ))}
             </div>
@@ -274,9 +321,12 @@ export default function CampusTour({ onFail }) {
               <button className="campus-btn campus-next" onClick={onNext}>
                 {nextLabel}
               </button>
+              <button className="campus-btn campus-play" aria-label="How this works" onClick={() => setIntro(0)}>
+                <Question weight="bold" size={20} />
+              </button>
             </div>
             {showCard && (
-              <article ref={cardBox} key={stop} className="campus-panel campus-card">
+              <article ref={cardBox} key={stop} className="campus-panel campus-card" data-tag={STOPS[stop].tagShort}>
                 <button className="campus-close" aria-label="Close" onClick={() => setClosedAt(stop)}>
                   <X size={18} />
                 </button>
@@ -298,18 +348,25 @@ export default function CampusTour({ onFail }) {
                 return (
                   <button
                     key={place.id}
-                    aria-label={place.name}
+                    data-tag={place.tagShort}
+                    aria-label={`${place.name}, ${place.tag}`}
                     aria-current={i === stop}
                     onClick={() => tour.current.goTo(i, true)}
                   >
                     <Icon size={22} aria-hidden="true" />
-                    <span className="campus-long">{place.name}</span>
-                    <span className="campus-short">{place.short}</span>
+                    <span>
+                      <span className="campus-long">{place.name}</span>
+                      <span className="campus-short">{place.short}</span>
+                      <Tag place={place} />
+                    </span>
                   </button>
                 )
               })}
             </nav>
           </div>
+          {intro >= 0 && (
+            <CampusIntro step={intro} touch={touch} events={events} onStep={setIntro} onClose={() => setIntro(-1)} />
+          )}
         </>
       )}
 

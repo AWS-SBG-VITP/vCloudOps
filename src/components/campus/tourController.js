@@ -47,6 +47,7 @@ export function createTour({ host, pins, events, reduced, onProgress, onReady, o
   let inside = ''
   let flight = null
   let reported = ''
+  let guide = null // while the intro is open, scrolls and swipes go there first
 
   const width = () => host.clientWidth || window.innerWidth
   const height = () => host.clientHeight || window.innerHeight
@@ -186,7 +187,7 @@ export function createTour({ host, pins, events, reduced, onProgress, onReady, o
 
   // One scroll or swipe is one stop. While moving, it speeds up or turns around.
   function step(direction) {
-    if (!running) return
+    if (!running || guide?.(direction)) return
     auto = false
     if (flight) {
       flight.speed = 2
@@ -221,6 +222,14 @@ export function createTour({ host, pins, events, reduced, onProgress, onReady, o
     held = 0
     if (auto && stop === LAST && there) goTo(0, true)
     report()
+  }
+
+  // The intro gets each scroll and swipe while it is open. It returns true when it used one up.
+  function setGuide(next) {
+    guide = next
+    if (!next) return
+    auto = false
+    skipFlight()
   }
 
   // ---------- name tags over the whole campus ----------
@@ -406,5 +415,5 @@ export function createTour({ host, pins, events, reduced, onProgress, onReady, o
     fail('This browser could not open the 3D campus, so here is the event list.')
   })
 
-  return { enter, goTo, step, skipFlight, toggleAuto, attachInput, destroy }
+  return { enter, goTo, step, skipFlight, toggleAuto, setGuide, attachInput, destroy }
 }
