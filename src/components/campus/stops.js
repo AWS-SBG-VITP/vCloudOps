@@ -11,7 +11,7 @@ export const STOPS = [
 ]
 export const LAST = STOPS.length - 1
 export const ARENA = 3 // the Old Seminar Hall, which shows the upcoming events in turn
-export const SLIDE_SECONDS = 3 // how long it shows each one
+export const SLIDE_SECONDS = 2 // how long it shows each one
 
 // Name tags shown over the campus at the last stop: stop number and [east, up, north] in metres.
 export const PINS = [

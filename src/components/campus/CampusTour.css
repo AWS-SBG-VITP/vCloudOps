@@ -154,6 +154,7 @@
 }
 .campus-close {
   position: absolute;
+  z-index: 1; /* over the text of an event that fades */
   top: 4px;
   right: 4px;
   display: grid;
