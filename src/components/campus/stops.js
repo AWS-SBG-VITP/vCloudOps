@@ -10,6 +10,8 @@ export const STOPS = [
   { id: 'sky', name: 'Whole campus', short: 'Map', tag: 'All places', tagShort: 'All', arrive: 69, card: 69.1, rest: 75.9 },
 ]
 export const LAST = STOPS.length - 1
+export const ARENA = 3 // the Old Seminar Hall, which shows the upcoming events in turn
+export const SLIDE_SECONDS = 3 // how long it shows each one
 
 // Name tags shown over the campus at the last stop: stop number and [east, up, north] in metres.
 export const PINS = [

@@ -4,7 +4,7 @@ import { flightSound } from '../../utils/flightSound'
 import { makeLive } from './engine/live'
 import { LAUNCH_SECONDS } from './engine/launch'
 import paths from './paths.json'
-import { LAST, PINS, STOPS } from './stops'
+import { ARENA, LAST, PINS, SLIDE_SECONDS, STOPS } from './stops'
 
 const FONTS = [
   '40px Bangers',
@@ -117,7 +117,9 @@ export function createTour({ host, pins, events, reduced, onProgress, onReady, o
       if (T >= card) there = true
       if (auto && T >= rest - 0.02) {
         held += step
-        if (held > 0.5) {
+        // in the Old Seminar Hall it waits until every event has had its turn
+        const slides = stop === ARENA ? events.arena.length * SLIDE_SECONDS - (rest - card) : 0
+        if (held > Math.max(0.5, slides)) {
           if (stop < LAST) goTo(stop + 1)
           else auto = false
         }

@@ -24,7 +24,7 @@ import EventCalendarButton from '../EventCalendarButton'
 import { campusEvents } from './campusEvents'
 import AllEvents from './AllEvents'
 import CampusIntro, { INTRO_STEPS } from './CampusIntro'
-import { LAST, PINS, STOPS } from './stops'
+import { ARENA, LAST, PINS, SLIDE_SECONDS, STOPS } from './stops'
 import { createTour } from './tourController'
 import './CampusTour.css'
 
@@ -75,8 +75,8 @@ function PastCard({ event }) {
   )
 }
 
-// The upcoming events, one at a time. The arrows also change the screen on the stage.
-function ArenaCard({ events, shown, onShow, onRegister }) {
+// The upcoming events, one at a time, with the screen on the stage. All texts share one spot, so the card keeps its height.
+function ArenaCard({ events, shown, picked, onShow, onRegister }) {
   const event = events[shown]
   if (!event)
     return (
@@ -88,17 +88,26 @@ function ArenaCard({ events, shown, onShow, onRegister }) {
     )
   return (
     <>
-      <small>
-        UPCOMING{events.length > 1 && ` ${shown + 1} OF ${events.length}`} /{' '}
-        {event.dateLabel === 'TBA' ? 'DATE TBA' : event.dateLabel}
-      </small>
-      <h2 aria-live="polite">{event.headline}</h2>
-      <p>{event.description}</p>
+      <div className="campus-slides">
+        {events.map(({ id, dateLabel, headline, description }, i) => (
+          <div key={id} data-shown={i === shown}>
+            <small>
+              UPCOMING{events.length > 1 && ` ${i + 1} OF ${events.length}`} /{' '}
+              {dateLabel === 'TBA' ? 'DATE TBA' : dateLabel}
+            </small>
+            <h2>{headline}</h2>
+            <p>{description}</p>
+          </div>
+        ))}
+      </div>
+      <p className="sr-only" role="status">
+        {picked && event.headline}
+      </p>
       <div className="campus-switch">
         {event.closed ? (
           <b>Registration closed</b>
         ) : (
-          <button className="campus-btn campus-main" onClick={onRegister}>
+          <button className="campus-btn campus-main" onClick={() => onRegister(event.id)}>
             Register at the canteen
           </button>
         )}
@@ -121,8 +130,8 @@ function ArenaCard({ events, shown, onShow, onRegister }) {
   )
 }
 
-function RegisterCard({ events }) {
-  const [picked, setPicked] = useState(null)
+function RegisterCard({ events, wanted }) {
+  const [picked, setPicked] = useState(() => events.find((event) => event.id === wanted))
   return (
     <>
       <small>REGISTER</small>
@@ -161,7 +170,7 @@ function RegisterCard({ events }) {
   )
 }
 
-function Card({ stop, events, shown, onShow, onRegister }) {
+function Card({ stop, events, wanted, ...arena }) {
   if (stop === 0)
     return (
       <>
@@ -172,9 +181,8 @@ function Card({ stop, events, shown, onShow, onRegister }) {
     )
   if (stop === 1) return <PastCard event={events.classroom} />
   if (stop === 2) return <PastCard event={events.hall} />
-  if (stop === 3)
-    return <ArenaCard events={events.arena} shown={shown} onShow={onShow} onRegister={onRegister} />
-  if (stop === REGISTER) return <RegisterCard events={events.signups} />
+  if (stop === ARENA) return <ArenaCard events={events.arena} {...arena} />
+  if (stop === REGISTER) return <RegisterCard events={events.signups} wanted={wanted} />
   return (
     <>
       <small>THE WHOLE CAMPUS</small>
@@ -234,6 +242,9 @@ export default function CampusTour({ landing, list, onList, onArrived, onFail, s
   const [state, setState] = useState({ stop: 0, there: false, moving: false, auto: false, launching: false })
   const [closedAt, setClosedAt] = useState(-1) // stop whose card the visitor closed
   const [shown, setShown] = useState(0) // which event the Old Seminar Hall shows
+  const [picked, setPicked] = useState(false) // the visitor chose that event, so the slideshow stops until the next visit
+  const [wanted, setWanted] = useState(null) // the event to register for, already picked at the canteen
+  const idle = useRef(0) // seconds since the slide changed or the card was touched
   const [intro, setIntro] = useState(-1) // open step of the first-visit guide, -1 when closed
   const firstVisit = useRef(!introSeen())
   const [touch] = useState(() => window.matchMedia('(pointer: coarse)').matches)
@@ -259,6 +270,7 @@ export default function CampusTour({ landing, list, onList, onArrived, onFail, s
       onChange: (next) => {
         setState(next)
         if (!next.there) setClosedAt(-1)
+        if (next.stop !== ARENA) setPicked(false)
         if (next.there && firstVisit.current) {
           firstVisit.current = false
           setIntro(0)
@@ -308,6 +320,21 @@ export default function CampusTour({ landing, list, onList, onArrived, onFail, s
     if (ready) tour.current.slide(shown)
   }, [ready, shown])
 
+  // the slideshow of upcoming events; it waits while the card is in use
+  const slideshow =
+    stop === ARENA && there && !picked && !reduced && !list && intro < 0 && events.arena.length > 1
+  useEffect(() => {
+    if (!slideshow) return
+    idle.current = 0
+    const timer = setInterval(() => {
+      idle.current = cardBox.current?.contains(document.activeElement) ? 0 : idle.current + 0.25
+      if (idle.current < SLIDE_SECONDS) return
+      idle.current = 0
+      setShown((index) => (index + 1) % events.arena.length)
+    }, 250)
+    return () => clearInterval(timer)
+  }, [slideshow, events])
+
   useEffect(() => {
     tour.current?.setPaused(list)
   }, [list])
@@ -354,9 +381,13 @@ export default function CampusTour({ landing, list, onList, onArrived, onFail, s
     else if (stop < LAST) tour.current.goTo(stop + 1)
     else onList(true)
   }
+  const pick = (index) => {
+    setShown(index)
+    setPicked(true)
+  }
   const onVisit = (index, id) => {
     const inArena = events.arena.findIndex((event) => event.id === id)
-    if (inArena >= 0) setShown(inArena)
+    if (inArena >= 0) pick(inArena)
     onList(false)
     setClosedAt(-1)
     tour.current.goTo(index, true)
@@ -427,7 +458,14 @@ export default function CampusTour({ landing, list, onList, onArrived, onFail, s
               </button>
             </div>
             {showCard && (
-              <article ref={cardBox} key={stop} className="campus-panel campus-card" data-tag={STOPS[stop].tagShort}>
+              <article
+                ref={cardBox}
+                key={stop}
+                className="campus-panel campus-card"
+                data-tag={STOPS[stop].tagShort}
+                onPointerMove={() => (idle.current = 0)}
+                onPointerDown={() => (idle.current = 0)}
+              >
                 <button className="campus-close" aria-label="Close" onClick={() => setClosedAt(stop)}>
                   <X size={18} />
                 </button>
@@ -435,8 +473,13 @@ export default function CampusTour({ landing, list, onList, onArrived, onFail, s
                   stop={stop}
                   events={events}
                   shown={shown}
-                  onShow={setShown}
-                  onRegister={() => tour.current.goTo(REGISTER)}
+                  picked={picked}
+                  wanted={wanted}
+                  onShow={pick}
+                  onRegister={(id) => {
+                    setWanted(id)
+                    tour.current.goTo(REGISTER)
+                  }}
                 />
               </article>
             )}
