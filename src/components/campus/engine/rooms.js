@@ -491,6 +491,7 @@ export async function makeRoom(kind, kit, U, events, rest) {
   return {
     scene,
     back,
+    slides,
     slide,
     o,
     door: { class: [2.1, 2.55], hall: [2.3, 2.7], old: [2.5, 2.6] }[kind],

@@ -28,7 +28,7 @@ async function loadPhoto(src) {
   return image
 }
 
-export function createTour({ host, pins, events, reduced, onProgress, onReady, onChange, onEnd, onFail }) {
+export function createTour({ host, pins, arrows, events, reduced, onProgress, onReady, onChange, onEnd, onFail }) {
   const abort = new AbortController()
   const { signal } = abort
   const canvas = document.createElement('canvas')
@@ -338,26 +338,42 @@ export function createTour({ host, pins, events, reduced, onProgress, onReady, o
     if (t >= LAUNCH_SECONDS) endLaunch()
   }
 
-  // ---------- name tags over the whole campus ----------
-  function placePins() {
-    if (stop !== LAST || !there) return
+  // ---------- buttons that stay at a spot in the 3D view ----------
+  function toPage(px, py, pz) {
     const { yaw, pitch, fov, x, y, z } = view
     const [sy, cy, sp, cp] = [Math.sin(yaw), Math.cos(yaw), Math.sin(pitch), Math.cos(pitch)]
-    const w = width()
-    const h = height()
-    const scale = h / 2 / Math.tan((fov * Math.PI) / 360)
+    const [dx, dy, dz] = [px - x, py - y, pz - z]
+    const depth = dx * sy * cp + dy * sp - dz * cy * cp
+    const scale = height() / 2 / Math.tan((fov * Math.PI) / 360) / depth
+    return {
+      left: width() / 2 + (dx * cy + dz * sy) * scale,
+      top: height() / 2 - (-dx * sy * sp + dy * cp + dz * cy * sp) * scale,
+      visibility: depth > 0 ? 'visible' : 'hidden',
+    }
+  }
+
+  // name tags over the whole campus
+  function placePins() {
+    if (stop !== LAST || !there) return
     PINS.forEach((pin, i) => {
       const el = pins.current[i]
       if (!el) return
-      const [dx, dy, dz] = [pin.at[0] - x, pin.at[1] - y, -pin.at[2] - z]
-      const depth = dx * sy * cp + dy * sp - dz * cy * cp
-      const right = dx * cy + dz * sy
-      const up = -dx * sy * sp + dy * cp + dz * cy * sp
+      const { left, top, visibility } = toPage(pin.at[0], pin.at[1], -pin.at[2])
       const half = el.offsetWidth / 2 + 6
-      const left = clamp(w / 2 + (right / depth) * scale, half, w - half)
-      el.style.visibility = depth > 0 ? 'visible' : 'hidden'
-      el.style.transform = `translate(${left}px, ${h / 2 - (up / depth) * scale}px) translate(-50%, -100%)`
+      el.style.visibility = visibility
+      el.style.transform = `translate(${clamp(left, half, width() - half)}px, ${top}px) translate(-50%, -100%)`
     })
+  }
+
+  // the box with the arrows lies exactly over the screen in the Old Seminar Hall
+  function placeArrows() {
+    const box = arrows.current
+    if (!box) return
+    const [a, b] = live.screen.map(({ x, y, z }) => toPage(x, y, z))
+    box.style.visibility = a.visibility === b.visibility ? a.visibility : 'hidden'
+    box.style.transform = `translate(${a.left}px, ${b.top}px)`
+    box.style.width = `${b.left - a.left}px`
+    box.style.height = `${a.top - b.top}px`
   }
 
   // ---------- one picture ----------
@@ -379,6 +395,7 @@ export function createTour({ host, pins, events, reduced, onProgress, onReady, o
     const time = { T: clock, dt: dt / 1000, tour: stars, fly: Boolean(flight) }
     inside = live.draw({ ...view, ...time, w: width(), h: height() })
     placePins()
+    placeArrows()
     report()
   }
 
