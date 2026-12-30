@@ -47,7 +47,7 @@ const prerenderedBody = {
           <a href="https://github.com/AWS-SBG-VITP">GitHub</a> &middot;
           <a href="https://www.linkedin.com/company/awssbgvit">LinkedIn</a> &middot;
           <a href="https://www.instagram.com/awssbgvit">Instagram</a> &middot;
-          <a href="https://discord.gg/yMZhKMhc2n">Discord</a> &middot;
+          <a href="https://chat.whatsapp.com/DCksdZE5cH2ChTyDUolMAy">WhatsApp</a> &middot;
           <a href="https://builder.aws.com/connect/space/2efa3167-3e35-315f-968c-671760a05a75/student-builder-x-vit-pune">AWS Builder Center</a>
         </p>
       </footer>

@@ -78,7 +78,7 @@ See the [integration guide](docs/SPACE_BACKGROUND.md) for paths, asset generatio
 - **GitHub:** [AWS-SBG-VITP](https://github.com/AWS-SBG-VITP)
 - **LinkedIn:** [AWS SBG VIT](https://www.linkedin.com/company/awssbgvit)
 - **Instagram:** [@awssbgvit](https://www.instagram.com/awssbgvit)
-- **Discord:** [Community Server](https://discord.gg/yMZhKMhc2n)
+- **WhatsApp:** [Community](https://chat.whatsapp.com/DCksdZE5cH2ChTyDUolMAy)
 - **Email:** [vcloudops@vit.edu](mailto:vcloudops@vit.edu)
 
 ---
