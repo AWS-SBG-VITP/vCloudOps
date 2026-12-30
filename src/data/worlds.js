@@ -30,25 +30,28 @@ export const worlds = [
     Content: Mission,
   },
   {
-    id: 'events',
+    id: 'team',
     planet: 'Mars',
     accent: '#ff996f',
     speed: 0.083,
-    lines: ['Mission log.'],
-    intro: 'Find the next AWS workshop, join a hackathon or revisit a past session with the club.',
-    title: 'Mission log',
-    Content: lazy(() => import('../components/EventsSection')),
-  },
-  {
-    id: 'team',
-    planet: 'Earth',
-    accent: '#7dd3fc',
-    speed: 0.092,
+    horizon: '/horizons/events.webp',
     lines: ['The crew.'],
     intro:
       'Meet the students leading our technical teams, running workshops and bringing the community together.',
     title: 'The crew',
-    Content: lazy(() => import('../components/TeamSection')),
+    explore: 'the crew',
+    SurfaceLayout: lazy(() => import('../planets/mars/MarsExpedition')),
+  },
+  {
+    id: 'events',
+    planet: 'Earth',
+    accent: '#7dd3fc',
+    speed: 0.092,
+    horizon: '/horizons/team.webp',
+    lines: ['Mission log.'],
+    intro: 'Find the next AWS workshop, join a hackathon or revisit a past session with the club.',
+    title: 'Mission log',
+    Content: lazy(() => import('../components/EventsSection')),
   },
   {
     id: 'gallery',
@@ -81,7 +84,7 @@ export const worlds = [
   index,
   number: String(index + 1).padStart(2, '0'),
   texture: '/textures/' + world.planet.toLowerCase() + '.webp',
-  horizon: '/horizons/' + world.id + '.webp',
+  horizon: world.horizon ?? '/horizons/' + world.id + '.webp',
   color: world.accent
     .slice(1)
     .match(/../g)

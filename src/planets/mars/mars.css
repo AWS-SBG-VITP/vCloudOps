@@ -1,0 +1,296 @@
+html:has(.mars-crew[data-cinematic='true']) {
+  scrollbar-gutter: stable;
+}
+
+html:has(.flight[data-phase='LANDED'] .mars-crew[data-cinematic='true']) {
+  scroll-behavior: smooth;
+}
+
+.mars-crew {
+  --mars-red: #a74332;
+  --mars-gunmetal: #34383c;
+  --mars-metal: #909498;
+  --mars-carbon: #131415;
+  --mars-cream: #eee8dc;
+  color: var(--mars-cream);
+}
+
+.mars-journey, .mars-track {
+  position: relative;
+}
+
+.mars-crew[data-cinematic='true'] .mars-track {
+  --mars-scroll: 300svh;
+  min-block-size: calc(100dvh + var(--mars-scroll));
+}
+
+.mars-stage {
+  position: relative;
+  block-size: 100dvh;
+  overflow: clip;
+  isolation: isolate;
+}
+
+.mars-crew[data-cinematic='true'] .mars-stage {
+  position: sticky;
+  inset-block-start: 0;
+}
+
+.mars-exterior, .mars-launch-site {
+  position: absolute;
+  inset: 0;
+}
+
+.mars-launch-site, .mars-cabin { pointer-events: none; }
+
+.mars-crew[data-cinematic='true'] .vista :is(.arrival, button) {
+  z-index: 1;
+  translate: 0 var(--mars-title-y, 0px);
+}
+
+.mars-crew .vista .ridge { opacity: var(--mars-touchdown-skyline-opacity, 1); }
+.mars-launch-ridge { opacity: var(--mars-new-skyline-opacity, 0); }
+
+.mars-crew .vista .arrival { --mars-vista-opacity: var(--mars-title-opacity, 1); }
+.mars-crew .vista button { --mars-vista-opacity: var(--mars-explore-opacity, 1); }
+
+.flight[data-phase='LANDED'] .mars-crew .vista :is(.arrival, button) {
+  opacity: var(--mars-vista-opacity);
+}
+
+.flight[data-phase='LANDED'] .mars-crew .ridge,
+.flight[data-phase='TAKEOFF'] .mars-crew[data-cinematic='true'][data-departure='pinned'] .ridge {
+  transform: translateX(var(--mars-ridge-x, 0px))
+    scale(var(--mars-ridge-scale, 1), var(--mars-ridge-scale-y, 1));
+  transform-origin: 50% 100%;
+}
+
+.mars-exterior .vista button[inert] { visibility: hidden; }
+
+.flight[data-phase='TAKEOFF'] .surface:has(.mars-crew[data-cinematic='true'][data-departure='pinned']) {
+  transform: none !important;
+}
+
+.flight[data-phase='TAKEOFF'] .mars-crew[data-cinematic='true'][data-departure='pinned'] .vista :is(.arrival, button) {
+  opacity: calc(var(--touchdown, 0) * var(--mars-vista-opacity));
+}
+
+.mars-crew #details.mars-approach-anchor {
+  position: absolute;
+  inset-block-start: calc(var(--mars-scroll) * 0.22);
+  min-block-size: 0;
+  background: transparent;
+  scroll-margin: 0;
+}
+
+.mars-midground, .mars-ground {
+  position: absolute;
+  display: block;
+  max-width: none;
+  object-fit: cover;
+}
+
+.mars-midground {
+  inset: 66% 0 auto;
+  width: 100%;
+  height: 47%;
+  transform-origin: 50% 100%;
+  opacity: var(--mars-terrain-opacity, 0);
+  mask-image: linear-gradient(transparent, #000 24%, #000 60%, transparent);
+}
+
+.mars-ground {
+  object-position: center bottom;
+  mask-image: linear-gradient(transparent, #000 16%);
+}
+
+.mars-site-camera {
+  position: absolute;
+  inset: 0 auto auto 0;
+  width: 864px;
+  height: 1152px;
+  visibility: hidden;
+  transform-origin: 0 0;
+}
+
+.mars-rocket {
+  position: absolute;
+  inset: 0;
+}
+
+.mars-hull-shadow {
+  position: absolute;
+  left: 126px;
+  top: 981px;
+  width: 507px;
+  height: 105px;
+  background: radial-gradient(ellipse, #1008068f, #170b0854 34%, transparent 71%);
+}
+
+.mars-contact-shadow {
+  position: absolute;
+  translate: -50% -50%;
+  background: radial-gradient(ellipse, #120805ed 10%, #100805b3 33%, #1c0d0959 54%, transparent 73%);
+}
+
+.mars-sprite, .mars-aperture, .mars-airlock-light, .mars-door, .mars-door-face, .mars-hinge-space {
+  position: absolute;
+}
+
+.mars-sprite, .mars-door-face {
+  display: block;
+  max-width: none;
+  user-select: none;
+}
+
+.mars-aperture {
+  overflow: hidden;
+  background: #241e15;
+}
+
+.mars-aperture img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.mars-aperture::after {
+  position: absolute;
+  inset: 0;
+  content: '';
+  box-shadow: inset 0 0 12px #ffb87275;
+  opacity: var(--mars-activation, 0);
+}
+
+.mars-hull, .mars-railing {
+  filter: brightness(0.89) sepia(0.12);
+}
+
+.mars-hinge-space {
+  inset: 0;
+  perspective: 535px;
+  perspective-origin: 559px 769px;
+}
+
+.mars-door {
+  transform-style: preserve-3d;
+  transform-origin: 100% 50%;
+}
+
+.mars-door-face {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  backface-visibility: hidden;
+  transform: translateZ(0.65px);
+  filter: brightness(0.89) sepia(0.12);
+}
+
+.mars-door-back {
+  transform: rotateY(180deg) translateZ(0.65px);
+  filter: brightness(0.76) sepia(0.14);
+}
+
+.mars-door::after {
+  content: '';
+  position: absolute;
+  inset: 21px auto 17px 5px;
+  width: 2px;
+  background: linear-gradient(#77726a, #494740 70%, #282520);
+  transform: rotateY(90deg);
+}
+
+.mars-airlock-light {
+  width: 9px;
+  height: 10px;
+  margin: -5px 0 0 -4px;
+  opacity: 0;
+  border-radius: 50%;
+  background: radial-gradient(#fff0ce 4%, #f9c57a 25%, #d98c4ba6 56%, transparent 72%);
+  box-shadow: 0 0 10px 2px #ee9b5166, 14px -3px 28px 7px #ffb96529;
+}
+
+.mars-cabin {
+  position: absolute;
+  inset: 0;
+}
+
+.mars-cabin-window {
+  position: sticky;
+  inset-block-start: 0;
+  block-size: 100dvh;
+  overflow: clip;
+  opacity: 0;
+  background: var(--mars-carbon);
+}
+
+.mars-cabin-window img {
+  position: absolute;
+  max-width: none;
+  inset: 0 auto auto 0;
+}
+
+.mars-cabin-window::after {
+  position: absolute;
+  inset: 0;
+  content: '';
+  background: linear-gradient(155deg, #13141525 8%, var(--mars-carbon) 100%);
+  opacity: var(--mars-cabin-grade, 0);
+}
+
+.mars-core {
+  position: relative;
+  min-block-size: 100svh;
+  display: grid;
+  place-items: center;
+  padding: max(72px, var(--top)) var(--side) 48px;
+}
+
+.mars-crew[data-cinematic='true'] .mars-core {
+  margin-block-start: -61svh;
+}
+
+.mars-core h2 {
+  margin: 0;
+  color: var(--mars-cream);
+  text-shadow: 0 3px 24px #0b0b0a, 0 2px 7px #131415;
+  font-size: clamp(3rem, 10vw, 8.5rem);
+  font-weight: 680;
+  letter-spacing: -0.06em;
+  line-height: 1;
+}
+
+.mars-crew[data-cinematic='false'] .mars-core {
+  background: radial-gradient(ellipse at 50% 0%, #3a2924, var(--mars-carbon) 66%);
+}
+
+.mars-crew .mars-core #details {
+  min-block-size: 0;
+  background: none;
+  scroll-margin: 0;
+}
+
+.mars-footer {
+  position: relative;
+  background: var(--mars-carbon);
+  border-top: 1px solid var(--mars-gunmetal);
+  color: var(--mars-cream);
+}
+
+.mars-footer footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 18px;
+  padding: 30px var(--side);
+  font: 13px var(--mono);
+}
+
+@media (max-width: 680px), (max-height: 520px) {
+  .mars-crew[data-cinematic='true'] .mars-track { --mars-scroll: 255svh; }
+}
+
+@media (max-width: 520px) {
+  .mars-footer footer { justify-content: center; }
+}

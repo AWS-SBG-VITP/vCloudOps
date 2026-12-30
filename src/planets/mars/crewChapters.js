@@ -1,0 +1,17 @@
+export const crewChapters = [
+  { id: 'core', title: 'Core' },
+  { id: 'cloud', title: 'Cloud' },
+  { id: 'app-development', title: 'App Development' },
+  { id: 'operations', title: 'Operations' },
+  { id: 'publicity-and-outreach', title: 'Publicity and Outreach' },
+  { id: 'ai-ml', title: 'AI/ML' },
+  { id: 'competitive-programming', title: 'Competitive Programming' },
+  { id: 'curation', title: 'Curation' },
+  { id: 'sponsorship', title: 'Sponsorship' },
+  { id: 'finance', title: 'Finance' },
+  { id: 'web-development', title: 'Web Development' },
+  { id: 'multimedia', title: 'Multimedia' },
+  { id: 'content-and-social-media', title: 'Content and Social Media' },
+  { id: 'aesthetics', title: 'Aesthetics' },
+  { id: 'cybersecurity', title: 'Cybersecurity' },
+]

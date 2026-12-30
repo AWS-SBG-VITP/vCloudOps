@@ -52,6 +52,8 @@ const TEAMS = [
   { id: 'cybersecurity', label: 'Cybersecurity', color: '#ff5e5e', members: MEMBERS.filter((m) => m.domain === 'Cybersecurity') },
 ]
 
+export { TEAMS }
+
 function MemberNode({ member }) {
   const [imgFailed, setImgFailed] = useState(false)
 
