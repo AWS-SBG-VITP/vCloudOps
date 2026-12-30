@@ -61,6 +61,7 @@ export async function makeRoom(kind, kit, U, events, rest) {
         f,
       ),
     P = { iA: [], iB: [], iC: [], iS: [], iT: [], iK: [] },
+    photos = [],
     chairs = []
   const low = kind === 'hall' ? -0.96 : 0,
     side = (z, col, f, y0 = low, y1 = h, x0 = 0, x1 = L, i = 0) =>
@@ -206,10 +207,22 @@ export async function makeRoom(kind, kit, U, events, rest) {
       for (const z of [0])
         for (let i = 0; i < 3; i++)
           bx(S - 0.18 - i * 0.34, z, low, 0.36, 3.6, 0.56 - (i + 1) * 0.14, hex(0xc4c2cc)) // grey steps up to the stage at the end of the hall
-      bx(L - 0.06, 0, 0.0, 0.1, 6.3, 3.5, K.ink)
-      await rest()
-      panel(signs.hall(events), [L - 0.14, 3.02], [L - 0.14, -3.02], 0.08, 3.42, 0, 0.8, o)
-      for (const z of [-5, 5]) side(0.0001 + z, K.grey, 3, low + 0.56, h, L - 0.3, L, 0)
+      // one screen in the middle, or the photos on the left and the slide next to them
+      const screen = (canvas, z0, z1, y0, y1) =>
+        panel(canvas, [L - 0.24, -z0], [L - 0.24, -z1], y0, y1, 0, 0.8, o)
+      if (events.hallPhotos.length) {
+        bx(L - 0.16, 0.48, 0.23, 0.1, 5.3, 3.04, K.ink)
+        bx(L - 0.16, -4.33, 0.23, 0.1, 4.0, 3.04, K.ink)
+        await rest()
+        screen(signs.hall(events), -2.1, 3.06, 0.3, 3.2)
+        for (const image of events.hallPhotos) photos.push(screen(signs.photo(image), -6.26, -2.4, 0.3, 3.2))
+      } else {
+        bx(L - 0.16, 0, 0.0, 0.1, 6.3, 3.5, K.ink)
+        await rest()
+        screen(signs.hall(events), -3.02, 3.02, 0.08, 3.42)
+        side(-5, K.grey, 3, low + 0.56, h, L - 0.3, L, 0)
+      }
+      side(5, K.grey, 3, low + 0.56, h, L - 0.3, L, 0)
       wall(
         [
           [L - 0.1, low, 3.6],
@@ -476,6 +489,9 @@ export async function makeRoom(kind, kit, U, events, rest) {
     o,
     door: { class: [2.1, 2.55], hall: [2.3, 2.7], old: [2.5, 2.6] }[kind],
     D,
-    tick: (T) => fans.forEach((f) => (f.rotation.y = T * 4.2)),
+    tick(T) {
+      fans.forEach((f) => (f.rotation.y = T * 4.2))
+      photos.forEach((p, i) => (p.visible = i === Math.floor(T / 5) % photos.length)) // five seconds each
+    },
   }
 }

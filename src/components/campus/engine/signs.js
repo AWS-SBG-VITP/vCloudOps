@@ -143,6 +143,14 @@ export const signs = {
     return canvas
   },
 
+  // photo screen next to it. A photo fills the screen; a tall one keeps its upper part, where the faces are
+  photo(image) {
+    const [canvas, x] = sheet(1024, 768)
+    const k = Math.max(1024 / image.width, 768 / image.height)
+    x.drawImage(image, (1024 - image.width * k) / 2, (768 - image.height * k) * 0.24, image.width * k, image.height * k)
+    return canvas
+  },
+
   // screen in the Old Seminar Hall (Sharad Arena)
   arena({ next: event }) {
     const [canvas, x] = sheet(1600, 900)

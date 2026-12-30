@@ -22,7 +22,7 @@ function Ticket({ event, past, picture, onVisit }) {
   const [day, month] = ticketDate(event.dateLabel)
   const times = !past && getCalendarTimes(event)
   const open = !past && event.registrationUrl
-  const image = event.photo ?? picture
+  const image = event.photos?.[0] ?? picture
   return (
     <article className="event-ticket" data-past={past}>
       <p className="event-date">

@@ -441,14 +441,16 @@ export function createTour({ host, pins, events, reduced, onProgress, onReady, o
   })
 
   async function load() {
-    const [photos] = await Promise.all([
+    const [photos, hallPhotos] = await Promise.all([
       Promise.all(PHOTOS.map(loadPhoto)),
+      Promise.allSettled((events.hall?.photos ?? []).map(loadPhoto)), // a missing one is left out
       Promise.all(FONTS.map((font) => document.fonts.load(font))),
     ])
     signal.throwIfAborted()
     onProgress(0.3)
     const portrait = height() > width()
-    const options = { spots, photos, events, portrait, signal, onProgress }
+    const shown = { ...events, hallPhotos: hallPhotos.flatMap(({ value }) => value ?? []) }
+    const options = { spots, photos, events: shown, portrait, signal, onProgress }
     opened = true
     const made = await makeLive(canvas, options)
     signal.throwIfAborted()
@@ -460,7 +462,7 @@ export function createTour({ host, pins, events, reduced, onProgress, onReady, o
     }
     // a small picture of the place of each event that has no photo, for the all events page
     const { upcoming, past } = events.list
-    const places = new Set([...upcoming, ...past].filter((ev) => !ev.photo).map((ev) => ev.place))
+    const places = new Set([...upcoming, ...past].filter((ev) => !ev.photos).map((ev) => ev.place))
     const [w, h] = PICTURE
     live.size(w, h, 1)
     const pictures = STOPS.map(({ rest }, i) => {

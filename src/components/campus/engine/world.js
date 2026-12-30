@@ -2914,8 +2914,9 @@ void main(){ float dr=clamp(uDraw*2.2-aS.x*1.2,0.,1.); vec3 dir=normalize(aB-aA)
       on: (t, f) => {
         const o = into
         into = t
-        f()
+        const made = f()
         into = o
+        return made
       },
     },
     scene,

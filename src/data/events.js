@@ -35,7 +35,8 @@ export const CLUB_EVENTS = [
   {
     id: 'rag-and-roll-2026',
     title: 'RAG & Roll: Intro to AWS and CNCF',
-    photo: '/images/events/rag-and-roll.webp', // optional: shown on the event's ticket, else its place on the campus
+    // optional: the first one is on the event's ticket, all of them take turns on the photo screen in the New Seminar Hall
+    photos: ['/images/events/rag-and-roll.webp'],
     dateLabel: '5 Dec 2026',
     venueOrMode: 'New Seminar Hall, VIT Pune', // the 3D campus shows a past event in the room named here
     topics: ['AI chatbot on AWS', 'Cloud Native basics'],
