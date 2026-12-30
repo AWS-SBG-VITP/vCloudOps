@@ -232,7 +232,7 @@ export async function makeLive(
     rooms[r].back.visible = true
   }
   await rest()
-  const rocket = await makeRocket(U, rest),
+  const rocket = await makeRocket(U, gl, small, rest),
     launch = makeLaunch(U, rocket)
   world.scene.add(rocket, ...launch.effects)
   say(0.75)
@@ -663,10 +663,13 @@ export async function makeLive(
     }
     return L
   })
-  const tour = (T, w, h, sway = 1) => {
-    const c = tracks[+(h > w)].map((f) => f(T)),
-      B = h > w ? 9 / 16 : 16 / 9,
+  const cover = (fov, w, h) => {
+    const B = h > w ? 9 / 16 : 16 / 9,
       A = w / h
+    return A > B ? (Math.atan((Math.tan((fov * Math.PI) / 360) * B) / A) * 360) / Math.PI : fov
+  }
+  const tour = (T, w, h, sway = 1) => {
+    const c = tracks[+(h > w)].map((f) => f(T))
     return {
       x: c[0] + Math.sin(T * 0.9) * 0.05 * sway,
       y: c[1] + Math.sin(T * 0.7) * 0.03 * sway,
@@ -674,13 +677,16 @@ export async function makeLive(
       room: TR[+(h > w)][cl(Math.round((T - 12) * 50), 0, 3300)],
       yaw: c[3],
       pitch: c[4],
-      fov: A > B ? (Math.atan((Math.tan((c[5] * Math.PI) / 360) * B) / A) * 360) / Math.PI : c[5],
+      fov: cover(c[5], w, h),
     }
   }
   return {
     draw,
     tour,
-    launch: launch.at,
+    launch: (L, w, h) => {
+      const c = launch.at(L, w, h)
+      return { ...c, fov: cover(c.fov, w, h) }
+    },
     size,
     way,
     settle,
