@@ -472,6 +472,13 @@ dialog :focus-visible {
 .flight:is([data-phase='LANDING'], [data-phase='TAKEOFF']) :is(.arrival, .surface header, .vista button) {
   opacity: var(--touchdown, 0);
 }
+/* a 3D tour fades in by itself, over the planet */
+.flight[data-phase='LANDING'] .surface[data-tour] {
+  opacity: 1;
+}
+.surface[data-tour] header {
+  transition: opacity 0.3s;
+}
 .flight:is([data-phase='LANDING'], [data-phase='TAKEOFF']) .ridge {
   transform: translateY(calc((1 - var(--atmosphere, 0)) * 70% + (1 - var(--touchdown, 0)) * 10%));
 }
@@ -620,6 +627,15 @@ dialog :focus-visible {
 .surface-actions {
   display: flex;
   gap: 8px;
+}
+/* only a slow connection gets to see this */
+.surface-wait {
+  animation: surface-wait 0.3s 1s both;
+}
+@keyframes surface-wait {
+  from {
+    opacity: 0;
+  }
 }
 .surface-note {
   padding: calc(var(--top) + 24px) var(--side) 0;

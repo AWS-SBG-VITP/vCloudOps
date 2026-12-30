@@ -9,7 +9,7 @@ import SpaceHud from '../components/SpaceHud'
 import StoryChapters from '../components/StoryChapters'
 import Surface from '../components/Surface'
 import { createFlight, shortestTrip, WORLD_SPACING } from '../utils/spaceCamera'
-import { worlds, destination } from '../data/worlds'
+import { worlds, destination, opensWithTour } from '../data/worlds'
 import './Orbit.css'
 
 export default function Home() {
@@ -29,6 +29,13 @@ export default function Home() {
   const launch = useRef(null) // a 3D tour can show its own take off first
   const setLaunch = useCallback((show) => {
     launch.current = show
+  }, [])
+  // the landing film of a 3D tour covers the planet: the zoom behind it can stop
+  const onArrived = useCallback(() => {
+    // on the next frame, as gsap would: the page must be out of inert before finish() moves the focus
+    requestAnimationFrame(() => {
+      if (flightRef.current.phase === 'LANDING') timelineRef.current?.progress(1)
+    })
   }, [])
   const { world: next, surface } = route
   usePageMeta(
@@ -91,7 +98,7 @@ export default function Home() {
       el.style.setProperty('--drift', 0)
       el.dataset.drift = 'orbit'
       if (surface)
-        requestAnimationFrame(() => el.querySelector('.arrival h1')?.focus({ preventScroll: true }))
+        requestAnimationFrame(() => el.querySelector('.surface h1')?.focus({ preventScroll: true }))
       else if (!trip)
         requestAnimationFrame(() => target.current?.parentElement.focus({ preventScroll: true }))
     }
@@ -162,6 +169,13 @@ export default function Home() {
       if (timelineRef.current === timeline) timelineRef.current = null
     }
   }, [location.key, next, surface])
+
+  // the planet in front has a 3D tour: fetch its code before the visitor lands
+  useEffect(() => {
+    if (phase !== 'HUB' || !opensWithTour(world)) return
+    const timer = setTimeout(() => world.loadTour().catch(() => {}), 600)
+    return () => clearTimeout(timer)
+  }, [phase, world])
 
   const lastSyncedSlot = useRef(route.world.index)
   const onWorldChange = useCallback((nearestSlot, prox) => {
@@ -332,7 +346,8 @@ export default function Home() {
         key={world.id}
         world={world}
         takeoff={takeoff}
-        ready={phase === 'LANDED'}
+        phase={phase}
+        onArrived={onArrived}
         setCovered={setCovered}
         setLaunch={setLaunch}
       />}

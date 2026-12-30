@@ -1,7 +1,9 @@
 import { lazy } from 'react'
 
 const Mission = lazy(() => import('../components/AboutTeaser'))
-const loadCampus = () => import('../components/campus/CampusTour')
+
+// A world with a 3D tour opens with it. Data saver gets the normal page instead.
+export const opensWithTour = (world) => Boolean(world.loadTour) && !navigator.connection?.saveData
 
 export const worlds = [
   {
@@ -39,8 +41,7 @@ export const worlds = [
     intro: 'Find the next AWS workshop, join a hackathon or revisit a past session with the club.',
     title: 'Mission log',
     Content: lazy(() => import('../components/EventsSection')),
-    loadTour: loadCampus,
-    Tour: lazy(loadCampus),
+    loadTour: () => import('../components/campus/CampusTour'),
   },
   {
     id: 'team',

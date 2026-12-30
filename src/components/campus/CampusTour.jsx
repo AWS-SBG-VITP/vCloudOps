@@ -164,8 +164,9 @@ function Tag({ place }) {
   )
 }
 
-/** The 3D campus. onFail gets the reason when it cannot run, so the page can show the plain event list. */
-export default function CampusTour({ onFail, setLaunch }) {
+/** The 3D campus. During a landing it stays clear until the film has a picture; onArrived tells when it covers the page.
+ * onFail gets the reason when it cannot run, so the page can show the plain event list. */
+export default function CampusTour({ landing, onArrived, onFail, setLaunch }) {
   const reduced = useReducedMotion()
   const events = useMemo(() => campusEvents(), [])
   const root = useRef(null)
@@ -177,6 +178,7 @@ export default function CampusTour({ onFail, setLaunch }) {
   const [progress, setProgress] = useState(0.05)
   const [ready, setReady] = useState(false)
   const [landed, setLanded] = useState(reduced)
+  const [film, setFilm] = useState(false) // the landing film has its first picture
   const [state, setState] = useState({ stop: 0, there: false, moving: false, auto: false, launching: false })
   const [closedAt, setClosedAt] = useState(-1) // stop whose card the visitor closed
   const [intro, setIntro] = useState(-1) // open step of the first-visit guide, -1 when closed
@@ -190,7 +192,9 @@ export default function CampusTour({ onFail, setLaunch }) {
     onFailRef.current = onFail
   }, [onFail])
 
+  // the campus is built once the film covers the page, so the film starts smoothly
   useEffect(() => {
+    if (landing) return
     const made = createTour({
       host: host.current,
       pins,
@@ -217,7 +221,7 @@ export default function CampusTour({ onFail, setLaunch }) {
       made.destroy()
       setReady(false)
     }
-  }, [events, reduced, setLaunch])
+  }, [landing, events, reduced, setLaunch])
 
   // the landing clip plays while the campus loads behind it
   useEffect(() => {
@@ -283,6 +287,8 @@ export default function CampusTour({ onFail, setLaunch }) {
       data-stop={STOPS[stop].id}
       data-there={there}
       data-launching={launching}
+      data-hold={landing && !film && !landed}
+      onAnimationEnd={(event) => event.target === event.currentTarget && onArrived()}
     >
       <div
         ref={host}
@@ -386,10 +392,11 @@ export default function CampusTour({ onFail, setLaunch }) {
             muted
             playsInline
             preload="auto"
+            onLoadedData={() => setFilm(true)}
             onEnded={() => setLanded(true)}
             onError={() => setLanded(true)}
           />
-          {!landed && (
+          {!landed && !landing && (
             <button className="campus-btn campus-skip" onClick={() => setLanded(true)}>
               Skip landing »
             </button>

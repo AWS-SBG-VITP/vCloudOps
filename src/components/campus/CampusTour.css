@@ -14,6 +14,10 @@
   user-select: none;
   animation: campus-in 0.35s ease both;
 }
+/* landing: the planet stays in view until the film has its first picture */
+.campus[data-hold='true'] {
+  animation-play-state: paused;
+}
 @keyframes campus-in {
   from {
     opacity: 0;
