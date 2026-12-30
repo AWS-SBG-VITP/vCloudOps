@@ -125,6 +125,58 @@
 .crew-phone .crew-nameplate span { font-size: 9px; }
 .crew-phone--sara .crew-nameplate,.crew-phone--arnav .crew-nameplate { border-color: var(--crew-metal); }
 
+/* The next three chapters keep the scroll choreography while changing the print language. */
+.crew-chapter--core { --chapter-scroll: 130svh; }
+.crew-chapter--cloud { --chapter-scroll: 122svh; }
+.crew-chapter--app { --chapter-scroll: 135svh; }
+.crew-chapter--operations { --chapter-bg: var(--crew-gunmetal); --chapter-ink: var(--crew-cream); --chapter-accent: var(--crew-red); --chapter-scroll: 210svh; }
+.crew-chapter--pno { --chapter-bg: var(--crew-cream); --chapter-ink: var(--crew-carbon); --chapter-accent: var(--crew-red); --chapter-scroll: 230svh; }
+.crew-chapter--aiml { --chapter-bg: var(--crew-carbon); --chapter-ink: var(--crew-cream); --chapter-accent: var(--crew-red); --chapter-scroll: 210svh; }
+.crew-art--operations,.crew-art--pno,.crew-art--aiml { opacity: .86; }
+.crew-art--operations svg,.crew-art--pno svg,.crew-art--aiml svg { width: 100%; height: 100%; }
+.crew-chapter--operations .crew-chapter__stage::after { opacity: .08; }
+.crew-chapter--pno .crew-chapter__stage::after { opacity: .24; background-size: 7px 7px; }
+.crew-chapter--aiml .crew-chapter__stage::after { opacity: .23; background-size: 4px 4px; mask-image: linear-gradient(120deg,#000 5%,transparent 52%,#000 95%); }
+.crew-layout--operations,.crew-layout--pno,.crew-layout--aiml { height: 100%; }
+.crew-chapter--operations .crew-intro h2 { font-size: clamp(4.7rem,9.3vw,9.3rem); }
+.crew-chapter--pno .crew-intro { max-width: 1040px; }
+.crew-chapter--pno .crew-intro h2 { display: flex; flex-direction: column; gap: .04em; font-size: clamp(3.6rem,7.35vw,7.25rem); line-height: .78; white-space: normal; }
+.crew-chapter--pno .crew-intro h2 span:last-child { padding-left: .42em; color: var(--crew-red); }
+.crew-chapter--aiml .crew-intro h2 { font-size: clamp(5rem,11vw,11.5rem); }
+.crew-chapter--aiml .crew-intro h2::after { content: ''; display: inline-block; width: .15em; height: .15em; margin-left: .12em; background: var(--crew-red); vertical-align: .08em; }
+.crew-chapter--operations .crew-intro .crew-deck { color: var(--crew-cream); }
+.crew-chapter--pno .crew-deck { max-width: 460px; }
+.crew-gallery-note,.crew-gallery-instruction { position: absolute; z-index: 2; margin: 0; font: 600 9px/1.5 var(--mono,ui-monospace,monospace); letter-spacing: .16em; text-transform: uppercase; }
+.crew-gallery-note { top: 19vh; right: 0; color: var(--chapter-ink); opacity: .68; text-align: right; }
+.crew-chapter--operations .crew-gallery-note { top: 9vh; }
+.crew-gallery-instruction { right: 0; bottom: 20px; color: var(--chapter-ink); opacity: .64; }
+.crew-gallery-instruction span { margin-left: 10px; color: var(--chapter-accent); font-size: 15px; }
+.crew-gallery { position: absolute; z-index: 2; inset: 35vh 0 15vh; overflow: hidden; perspective: 1100px; }
+.crew-gallery-person { position: absolute; top: 50%; left: 50%; width: clamp(235px,23vw,318px); margin: 0; transform: translate(-50%,-50%); transform-origin: 50% 55%; will-change: transform,opacity; }
+.crew-gallery-person .crew-photo { flex: 0 0 auto; width: 100%; aspect-ratio: 4 / 5; }
+.crew-gallery-person .crew-nameplate { min-height: 61px; padding: 10px 12px; }
+.crew-gallery-person .crew-nameplate strong { font-size: clamp(16px,1.2vw,20px); }
+.crew-gallery-person .crew-nameplate span { font-size: 11px; }
+.crew-chapter--operations .crew-gallery-person .crew-photo { border-color: #eee8dcba; box-shadow: 0 13px 32px #13141555; }
+.crew-chapter--operations .crew-photo-backplate { border-color: #eee8dc54; background: #13141562; }
+.crew-chapter--operations .crew-nameplate { color: var(--crew-carbon); background: var(--crew-cream); border-color: var(--crew-red); }
+.crew-chapter--operations .crew-nameplate span { color: #53575a; }
+.crew-chapter--pno .crew-gallery-person { width: clamp(220px,21vw,294px); }
+.crew-chapter--pno .crew-gallery-person .crew-photo { border: 5px solid #eee8dc; box-shadow: 5px 7px 0 #34383c18,0 15px 28px #34383c21; }
+.crew-chapter--pno .crew-gallery-person .crew-photo-backplate { inset: 10px -9px -9px 10px; border-color: #34383c65; background: #a7433215; }
+.crew-chapter--pno .crew-gallery-person .crew-nameplate { min-height: 58px; color: var(--crew-carbon); background: #e2dacb; border-color: var(--crew-red); }
+.crew-chapter--pno .crew-gallery-person .crew-nameplate span { color: #55585a; }
+.crew-chapter--aiml .crew-gallery-person .crew-photo { border-color: #909498a8; box-shadow: 0 14px 34px #0009; }
+.crew-chapter--aiml .crew-gallery-person .crew-nameplate { background: #202224; border-color: var(--crew-red); }
+.crew-chapter--aiml .crew-gallery-person .crew-photo-backplate { border-color: #90949852; background: #34383c7a; }
+.crew-chapter--pno .crew-gallery-instruction { bottom: 22px; }
+
+@media (max-width: 1050px) and (min-width: 701px) {
+  .crew-gallery { inset-inline: -3vw; }
+  .crew-gallery-person { width: clamp(220px,27vw,290px); }
+  .crew-chapter--pno .crew-gallery-person { width: clamp(210px,25vw,280px); }
+}
+
 @media (max-width: 1050px) and (min-width: 701px) {
   .crew-layout { width: calc(100% - 7vw); }
   .crew-core-composition { gap: 10px; grid-template-columns: .92fr .92fr 1.28fr 1fr .92fr .92fr; }
@@ -175,6 +227,29 @@
   .crew-phone .crew-nameplate { min-height: 53px; padding: 8px 9px; }
   .crew-phone .crew-nameplate strong { font-size: 14px; }
   .crew-phone .crew-nameplate span { font-size: 10px; }
+
+  .mars-crew-experience.is-animated .crew-chapter--operations { min-height: 225svh; }
+  .mars-crew-experience.is-animated .crew-chapter--pno { min-height: 245svh; }
+  .mars-crew-experience.is-animated .crew-chapter--aiml { min-height: 225svh; }
+  .mars-crew-experience.is-animated .crew-chapter--operations .crew-chapter__stage,
+  .mars-crew-experience.is-animated .crew-chapter--pno .crew-chapter__stage,
+  .mars-crew-experience.is-animated .crew-chapter--aiml .crew-chapter__stage { position: sticky; inset-block-start: 0; display: block; height: 100svh; min-height: 0; padding: 0; }
+  .crew-layout--operations,.crew-layout--pno,.crew-layout--aiml { position: relative; width: calc(100% - 34px); height: 100%; }
+  .crew-chapter--operations .crew-intro,.crew-chapter--pno .crew-intro,.crew-chapter--aiml .crew-intro { position: absolute; inset: 80px 0 auto; margin: 0; }
+  .crew-chapter--operations .crew-intro h2 { font-size: clamp(3.3rem,13vw,5.6rem); }
+  .crew-chapter--pno .crew-intro h2 { font-size: clamp(2.65rem,11.4vw,4.15rem); line-height: .82; }
+  .crew-chapter--pno .crew-intro h2 span:last-child { padding-left: .18em; }
+  .crew-chapter--aiml .crew-intro h2 { font-size: clamp(4.1rem,18vw,6rem); }
+  .crew-chapter--operations .crew-deck,.crew-chapter--pno .crew-deck,.crew-chapter--aiml .crew-deck { max-width: min(86vw,390px); margin-top: 12px; }
+  .crew-gallery-note { top: 28vh; right: 0; font-size: 8px; }
+  .crew-gallery { inset: 34vh -17px 7vh; }
+  .crew-gallery-person,.crew-chapter--pno .crew-gallery-person { width: min(62vw,260px); }
+  .crew-gallery-person .crew-nameplate { min-height: 58px; padding: 8px 9px; }
+  .crew-gallery-person .crew-nameplate strong { font-size: 15px; }
+  .crew-gallery-person .crew-nameplate span { font-size: 10px; }
+  .crew-gallery-instruction { right: 0; bottom: 18px; font-size: 8px; }
+  .crew-art--operations,.crew-art--pno,.crew-art--aiml { opacity: .45; }
+  .crew-art--operations svg,.crew-art--pno svg,.crew-art--aiml svg { width: 145%; height: 100%; margin-left: -22%; }
 }
 
 @media (max-width: 390px) {
@@ -187,4 +262,23 @@
 
 @media (prefers-reduced-motion: reduce) {
   .crew-chapter__stage,.crew-person,.crew-phone,.crew-art,.crew-intro h2,.crew-nameplate { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+  .mars-crew-experience.is-animated .crew-chapter--operations,
+  .mars-crew-experience.is-animated .crew-chapter--pno,
+  .mars-crew-experience.is-animated .crew-chapter--aiml { min-height: auto !important; }
+  .mars-crew-experience.is-animated .crew-chapter--operations .crew-chapter__stage,
+  .mars-crew-experience.is-animated .crew-chapter--pno .crew-chapter__stage,
+  .mars-crew-experience.is-animated .crew-chapter--aiml .crew-chapter__stage { position: relative !important; inset: auto !important; display: block; height: auto !important; min-height: 100svh; padding: 105px 0 55px; }
+  .crew-layout--operations,.crew-layout--pno,.crew-layout--aiml { height: auto; }
+  .crew-gallery { position: relative; inset: auto; display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); align-items: start; gap: 24px 18px; overflow: visible; height: auto; margin-top: 58px; perspective: none; }
+  .crew-gallery-person,.crew-chapter--pno .crew-gallery-person { position: relative; top: auto; left: auto; width: 100%; max-width: 310px; margin: 0; transform: none !important; opacity: 1 !important; }
+  .crew-gallery-person .crew-nameplate { opacity: 1 !important; }
+  .crew-gallery-instruction { display: none; }
+}
+
+@media (max-width: 700px) and (prefers-reduced-motion: reduce) {
+  .crew-gallery { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 20px 12px; margin-top: 28px; }
+  .crew-gallery-person,.crew-chapter--pno .crew-gallery-person { width: 100%; max-width: none; }
+  .crew-gallery-person .crew-nameplate { padding: 8px 7px; }
+  .crew-gallery-person .crew-nameplate strong { font-size: 13px; }
+  .crew-gallery-person .crew-nameplate span { font-size: 9px; }
 }

@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 900" fill="none">
+  <defs>
+    <pattern id="aiml-dots" width="12" height="12" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="#EEE8DC" fill-opacity=".28"/>
+    </pattern>
+  </defs>
+  <path d="M0 0H1440V900H0Z" fill="url(#aiml-dots)" opacity=".3"/>
+  <g data-graphic="neural-network" stroke="#909498" stroke-opacity=".66" stroke-width="1.5">
+    <path data-draw d="M123 244 308 156 443 282 606 188 780 308 958 199 1110 286 1305 178"/>
+    <path data-draw d="M123 244 288 421 443 282 600 476 780 308 954 492 1110 286 1289 446"/>
+    <path data-draw d="M288 421 443 282 606 188M600 476 780 308M954 492 1110 286" stroke="#A74332" stroke-opacity=".9"/>
+    <g fill="#131415" stroke="#A74332" stroke-width="2.5"><circle cx="123" cy="244" r="7"/><circle cx="308" cy="156" r="7"/><circle cx="443" cy="282" r="9"/><circle cx="606" cy="188" r="7"/><circle cx="780" cy="308" r="10"/><circle cx="958" cy="199" r="7"/><circle cx="1110" cy="286" r="9"/><circle cx="1305" cy="178" r="7"/><circle cx="288" cy="421" r="7"/><circle cx="600" cy="476" r="7"/><circle cx="954" cy="492" r="7"/><circle cx="1289" cy="446" r="7"/></g>
+  </g>
+  <g data-graphic="processor" transform="translate(1150 590)" stroke="#EEE8DC" stroke-width="2">
+    <rect x="0" y="0" width="132" height="132" rx="8"/><rect x="25" y="25" width="82" height="82" rx="4" stroke="#A74332"/>
+    <path d="M43 64h46M66 42v46M-18 20H0M-18 44H0M-18 68H0M-18 92H0M132 20h18M132 44h18M132 68h18M132 92h18M20-18V0M44-18V0M68-18V0M92-18V0M20 132v18M44 132v18M68 132v18M92 132v18"/>
+  </g>
+  <g data-graphic="pixel-cluster" fill="#A74332">
+    <path d="M125 628h15v15h-15zM145 628h15v15h-15zM165 628h15v15h-15zM125 648h15v15h-15zM145 648h15v15h-15zM125 668h15v15h-15z"/>
+    <path d="M1320 328h9v9h-9zM1335 328h9v9h-9zM1350 328h9v9h-9zM1335 343h9v9h-9zM1350 343h9v9h-9zM1350 358h9v9h-9z" fill="#909498"/>
+  </g>
+  <g data-graphic="aiml-register" fill="#EEE8DC" font-family="ui-monospace,monospace" font-size="10" letter-spacing="2" opacity=".75">
+    <text x="87" y="718">MODEL / TRAIN / REFINE</text><text x="1090" y="765">SIGNAL PATH / 06</text>
+  </g>
+</svg>

@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 900" fill="none">
+  <defs>
+    <pattern id="ops-grid" width="28" height="28" patternUnits="userSpaceOnUse">
+      <path d="M28 0H0V28" stroke="#EEE8DC" stroke-opacity=".16" stroke-width=".7"/>
+    </pattern>
+  </defs>
+  <path d="M0 0H1440V900H0Z" fill="url(#ops-grid)" opacity=".26"/>
+  <g data-graphic="ops-route" stroke="#A74332" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity=".76">
+    <path data-draw d="M82 725C238 651 267 545 401 542S563 634 670 555 799 417 936 429"/>
+    <path d="m919 414 22 14-20 13"/><circle cx="82" cy="725" r="6" fill="#A74332"/>
+    <circle cx="401" cy="542" r="5" fill="#34383C"/><circle cx="670" cy="555" r="5" fill="#34383C"/>
+  </g>
+  <g data-graphic="clipboard" transform="translate(1040 150) rotate(5)" stroke="#EEE8DC" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="0" y="18" width="205" height="278" rx="5" fill="#34383C"/>
+    <path d="M61 18V5h83v25H61z" fill="#A74332"/><path d="M31 88h18l9 10 17-23M84 92h85M31 139h18l9 10 17-23M84 143h85M31 190h18l9 10 17-23M84 194h85" data-draw/>
+    <path d="M28 235h146" stroke="#909498" stroke-dasharray="3 8"/>
+  </g>
+  <g data-graphic="mission-clock" transform="translate(1190 580)" stroke="#909498" stroke-width="2.5" stroke-linecap="round">
+    <circle cx="76" cy="76" r="63"/><circle cx="76" cy="76" r="47" stroke="#A74332" stroke-dasharray="2 8"/>
+    <path d="M76 38v39l27 17M60 3h32M76 3v10" stroke="#EEE8DC"/><path d="M76 22v7M130 76h7M76 130v7M22 76h-7"/>
+  </g>
+  <g data-graphic="ops-labels" fill="#EEE8DC" font-family="ui-monospace,monospace" font-size="11" letter-spacing="2" opacity=".72">
+    <text x="75" y="780">FLIGHT PLAN / 04</text><text x="1080" y="505">CHECK / VERIFY / RELEASE</text>
+  </g>
+  <g data-graphic="ops-marks" stroke="#A74332" stroke-width="2" opacity=".7">
+    <path d="M1275 150h86M1318 107v86M1320 750h50M1345 725v50"/><circle cx="1318" cy="150" r="19"/><circle cx="1345" cy="750" r="12"/>
+  </g>
+</svg>

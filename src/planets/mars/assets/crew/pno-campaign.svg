@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 900" fill="none">
+  <defs>
+    <pattern id="paper-speckle" width="17" height="17" patternUnits="userSpaceOnUse">
+      <circle cx="3" cy="5" r=".7" fill="#34383C" fill-opacity=".16"/><circle cx="13" cy="13" r=".6" fill="#A74332" fill-opacity=".2"/>
+    </pattern>
+    <path id="pno-ribbon-path" d="M110 320C350 300 525 345 744 320s379-25 584 0"/>
+  </defs>
+  <path d="M0 0H1440V900H0Z" fill="url(#paper-speckle)" opacity=".32"/>
+  <g data-graphic="campaign-poster" transform="translate(78 585) rotate(-7)" stroke="#34383C" stroke-width="2">
+    <path d="M0 0h205v245H0z" fill="#EEE8DC"/><path d="M18 20h169v107H18z" fill="#A74332" fill-opacity=".16"/>
+    <path d="M27 158h129M27 175h155M27 192h91" stroke="#A74332" stroke-width="4"/>
+    <path d="M34 77h132M34 91h94" stroke="#34383C" stroke-width="7"/>
+    <circle cx="162" cy="219" r="12" fill="#A74332"/><text x="20" y="232" fill="#34383C" stroke="none" font-size="10" font-family="ui-monospace,monospace" letter-spacing="2">FIELD NOTE / 05</text>
+  </g>
+  <g data-graphic="megaphone" transform="translate(1130 170) rotate(11)" stroke="#A74332" stroke-width="3" stroke-linejoin="round">
+    <path d="M0 74 142 18v135L0 103z" fill="#A74332" fill-opacity=".16"/><path d="M0 74H-27v29H0M30 111l20 62h36l-27-74" fill="#EEE8DC"/>
+    <path d="M163 46q30 25 0 50M180 28q48 42 0 85M196 10q66 58 0 121" stroke="#34383C" stroke-linecap="round"/>
+  </g>
+  <g data-graphic="broadcast-mark" transform="translate(1170 600)" stroke="#34383C" stroke-width="2.5" stroke-linecap="round">
+    <circle cx="50" cy="50" r="7" fill="#A74332"/><path d="M31 31a27 27 0 0 0 0 38M69 31a27 27 0 0 1 0 38M16 16a48 48 0 0 0 0 68M84 16a48 48 0 0 1 0 68"/>
+  </g>
+  <g data-graphic="printed-stickers" stroke="#A74332" stroke-width="2" fill="#EEE8DC">
+    <path d="m1000 700 30-12 25 21-9 32-31 6-21-23z"/><path d="M305 680h90v38h-90z"/><path d="M323 699h54" stroke-dasharray="3 7"/>
+  </g>
+  <g data-graphic="ribbon" fill="#A74332" stroke="#34383C" stroke-width="1.4">
+    <path d="M110 315C350 295 525 340 744 315s379-25 584 0v30c-205-25-367-25-580 0s-394-25-638 0z" fill-opacity=".18"/>
+    <text font-family="ui-monospace,monospace" font-size="16" letter-spacing="4" stroke="none" fill="#34383C">
+      <textPath href="#pno-ribbon-path">PUBLICITY  •  OUTREACH  •  CONNECTING THE MISSION  •  PUBLICITY  •  OUTREACH</textPath>
+    </text>
+  </g>
+  <g data-graphic="pno-annotation" fill="#34383C" font-family="ui-monospace,monospace" font-size="10" letter-spacing="2" opacity=".7">
+    <text x="78" y="170">CAMPAIGN ARCHIVE</text><text x="1110" y="790">REACH / 05</text>
+  </g>
+</svg>

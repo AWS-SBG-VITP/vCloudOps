@@ -152,6 +152,7 @@ html:has(.flight[data-phase='LANDED'] .mars-crew[data-cinematic='true']) {
   display: block;
   width: 100%;
   height: 100%;
+  filter: brightness(var(--mars-interior-brightness, 1));
 }
 
 .mars-aperture::after {
@@ -234,7 +235,7 @@ html:has(.flight[data-phase='LANDED'] .mars-crew[data-cinematic='true']) {
   position: absolute;
   inset: 0;
   content: '';
-  background: linear-gradient(155deg, #13141525 8%, var(--mars-carbon) 100%);
+  background: var(--mars-carbon);
   opacity: var(--mars-cabin-grade, 0);
 }
 

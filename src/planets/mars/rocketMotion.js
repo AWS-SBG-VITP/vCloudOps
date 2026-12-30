@@ -66,6 +66,7 @@ export function startRocketEntrance(crew, track, stage) {
     const exploreOpacity = Math.max(0, 1 - frame.slide / 0.36)
     const drift = mix(0, wide ? width * -0.045 : width * -0.022, frame.approach)
     const lift = frame.approach + frame.entry * 2
+    const interiorBrightness = 1 - frame.approach * 0.14 - frame.entry * 0.52
     siteCamera.style.transform = transform(aimX - threshold.x * scale,
       aimY + revealOffset - threshold.y * scale, scale)
     siteCamera.style.visibility = 'visible'
@@ -83,18 +84,19 @@ export function startRocketEntrance(crew, track, stage) {
     door.style.transform = `rotateY(${frame.door}deg)`
     indicator.style.opacity = frame.signal
     rocket.style.setProperty('--mars-activation', frame.signal)
+    rocket.style.setProperty('--mars-interior-brightness', interiorBrightness)
     exterior.style.opacity = 1 - frame.handoff
 
     // The same projection is visible inside the aperture and behind the stage at the threshold.
     if (frame.handoff > 0) {
-      const hallScale = through * (1 + frame.handoff * 0.025)
+      const hallScale = through
       cabinImage.style.width = `${opening.width * hallScale}px`
       cabinImage.style.height = `${opening.height * hallScale}px`
       cabinImage.style.transform = `translate3d(${width / 2 + (opening.left - threshold.x) * hallScale}px,
         ${height / 2 + (opening.top - threshold.y) * hallScale}px, 0)`
     }
     cabin.style.opacity = frame.handoff > 0 ? 1 : 0
-    cabin.style.setProperty('--mars-cabin-grade', frame.handoff * 0.48)
+    cabin.style.setProperty('--mars-cabin-grade', frame.handoff)
 
     const hideExplore = exploreOpacity < 0.4
     if (explore.inert !== hideExplore) explore.inert = hideExplore
@@ -118,7 +120,7 @@ export function startRocketEntrance(crew, track, stage) {
     start: 'top top',
     end: 'bottom bottom',
     animation: timeline,
-    scrub: 0.32,
+    scrub: true,
     onRefresh: () => {
       measure()
       paint()
