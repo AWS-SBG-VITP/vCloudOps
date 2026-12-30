@@ -4,11 +4,11 @@ import { X, ArrowsOutSimple } from '@phosphor-icons/react'
 import { handlePanelPointerMove } from './SectorHud'
 
 const EVENT_PHOTOS = [
-  { src: '/gallery/real-1.png', alt: 'Community members at a team event', title: 'Community', subtitle: 'Team Event' },
-  { src: '/gallery/real-2.png', alt: 'Players celebrating after a match', title: 'Game day', subtitle: 'Sports Event' },
-  { src: '/gallery/real-3.png', alt: 'The community gathered for a group photo', title: 'Together', subtitle: 'Team Building' },
-  { src: '/gallery/real-4.png', alt: 'A team cheering together', title: 'The big cheer', subtitle: 'Celebration' },
-  { src: '/gallery/real-5.png', alt: 'A team huddled together before an event', title: 'In formation', subtitle: 'Community' },
+  { src: '/gallery/real-1.webp', alt: 'Community members at a team event', title: 'Community', subtitle: 'Team Event' },
+  { src: '/gallery/real-2.webp', alt: 'Players celebrating after a match', title: 'Game day', subtitle: 'Sports Event' },
+  { src: '/gallery/real-3.webp', alt: 'The community gathered for a group photo', title: 'Together', subtitle: 'Team Building' },
+  { src: '/gallery/real-4.webp', alt: 'A team cheering together', title: 'The big cheer', subtitle: 'Celebration' },
+  { src: '/gallery/real-5.webp', alt: 'A team huddled together before an event', title: 'In formation', subtitle: 'Community' },
 ]
 
 export default function GallerySection() {

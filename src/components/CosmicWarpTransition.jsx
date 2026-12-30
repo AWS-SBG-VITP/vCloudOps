@@ -70,7 +70,7 @@ export default function CosmicWarpTransition() {
       >
         <div className="relative flex items-center justify-center w-16 h-16 rounded-2xl bg-slate-950/80 border border-sky-400/50 shadow-[0_0_30px_rgba(56,189,248,0.6)] backdrop-blur-md">
           <img
-            src="/Logo/aws-logo-white.png"
+            src="/Logo/aws-logo-white.webp"
             alt="AWS SBG"
             className="w-10 h-10 object-contain drop-shadow-[0_0_12px_rgba(255,153,0,0.8)] animate-pulse"
           />

@@ -28,14 +28,14 @@ Reconcile these differences when the updated 15-domain roster is provided in a l
 
 ## Review artifacts
 
-- Framed portrait contact sheets: `contact-framed-light.png`, `contact-framed-dark.png`.
-- Reference viewport: `core-reference.png`, `cloud-reference.png`, `app-reference.png`.
-- Desktop: `core-desktop.png`, `cloud-desktop.png`, `app-desktop.png`.
-- Tablet: `core-tablet.png`, `cloud-tablet.png`, `app-tablet.png`.
-- Mobile completed scroll states: `core-mobile.png`, `cloud-mobile.png`, `app-mobile.png`.
-- Mobile chapter entrances: `core-mobile-entry.png`, `cloud-mobile-entry.png`, `app-mobile-entry.png`.
-- Rocket transition frames: `transition-reference-*.png`, `transition-desktop-*.png`, and `transition-mobile-*.png`.
-- Reduced motion: `core-mobile-reduced-motion.png`.
+- Framed portrait contact sheets: `contact-framed-light.webp`, `contact-framed-dark.webp`.
+- Reference viewport: `core-reference.webp`, `cloud-reference.webp`, `app-reference.webp`.
+- Desktop: `core-desktop.webp`, `cloud-desktop.webp`, `app-desktop.webp`.
+- Tablet: `core-tablet.webp`, `cloud-tablet.webp`, `app-tablet.webp`.
+- Mobile completed scroll states: `core-mobile.webp`, `cloud-mobile.webp`, `app-mobile.webp`.
+- Mobile chapter entrances: `core-mobile-entry.webp`, `cloud-mobile-entry.webp`, `app-mobile-entry.webp`.
+- Rocket transition frames: `transition-reference-*.webp`, `transition-desktop-*.webp`, and `transition-mobile-*.webp`.
+- Reduced motion: `core-mobile-reduced-motion.webp`.
 - Machine-readable results: `visual-check-results.json`.
 - Repeatable visual validation: `scripts/visual-check-mars-crew.mjs`.
 

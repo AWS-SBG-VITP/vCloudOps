@@ -15,7 +15,7 @@
 - **Publicity & Outreach:** Shubham Jadhav (Head); Tejas Moghe, Viral Dhengle, Ansh Gurudatta, Saurav (Co-Heads).
 - **AI/ML:** Raghav Kumar (Head); Raghav Deo, Anand Nair, Aditya Bhujbal (Co-Heads).
 
-`Raghu-operation.png` was not assigned to this roster and was not imported. Saurav and Ansh’s HEIC sources were decoded locally before WebP conversion; no portrait was regenerated or appearance-retouched.
+The extra Raghu-operation portrait was not assigned to this roster and was not imported. Saurav and Ansh’s HEIC sources were decoded locally before WebP conversion; no portrait was regenerated or appearance-retouched.
 
 ## Validation
 
@@ -26,14 +26,14 @@
 
 ## Screenshots and contact sheet
 
-- [Operations, desktop](mars-desktop-operations-final.png)
-- [Publicity & Outreach, desktop](mars-desktop-pno-final.png)
-- [AI/ML, desktop](mars-desktop-aiml-final.png)
-- [Operations, mobile](mars-mobile-operations-final.png)
-- [Publicity & Outreach, mobile](mars-mobile-pno-final.png)
-- [AI/ML, mobile](mars-mobile-aiml-final.png)
-- [Rocket approach, desktop](mars-gateway-approach-desktop.png)
-- [Rocket cabin handoff, desktop](mars-gateway-handoff-desktop.png)
-- [Rocket approach, mobile](mars-gateway-approach-mobile.png)
-- [Rocket cabin handoff, mobile](mars-gateway-handoff-mobile.png)
+- [Operations, desktop](mars-desktop-operations-final.webp)
+- [Publicity & Outreach, desktop](mars-desktop-pno-final.webp)
+- [AI/ML, desktop](mars-desktop-aiml-final.webp)
+- [Operations, mobile](mars-mobile-operations-final.webp)
+- [Publicity & Outreach, mobile](mars-mobile-pno-final.webp)
+- [AI/ML, mobile](mars-mobile-aiml-final.webp)
+- [Rocket approach, desktop](mars-gateway-approach-desktop.webp)
+- [Rocket cabin handoff, desktop](mars-gateway-handoff-desktop.webp)
+- [Rocket approach, mobile](mars-gateway-approach-mobile.webp)
+- [Rocket cabin handoff, mobile](mars-gateway-handoff-mobile.webp)
 - [13-photo contact sheet](mars-batch2-contact-sheet.webp)

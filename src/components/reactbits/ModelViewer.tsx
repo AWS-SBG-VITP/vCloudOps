@@ -381,10 +381,10 @@ const ModelViewer = ({
     });
     if (contactRef.current) contactRef.current.visible = false;
     g.render(s, c);
-    const urlPNG = g.domElement.toDataURL('image/png');
+    const urlWebP = g.domElement.toDataURL('image/webp', 0.92);
     const a = document.createElement('a');
-    a.download = 'model.png';
-    a.href = urlPNG;
+    a.download = 'model.webp';
+    a.href = urlWebP;
     a.click();
     g.shadowMap.enabled = true;
     tmp.forEach(({ l, cast }) => (l.castShadow = cast));

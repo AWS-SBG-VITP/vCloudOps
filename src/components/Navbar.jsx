@@ -127,7 +127,7 @@ export default function Navbar() {
             className="flex items-center gap-2 pl-1 pr-2 py-1 select-none group shrink-0 whitespace-nowrap"
           >
             <img
-              src="/Logo/aws-logo-white.png"
+              src="/Logo/aws-logo-white.webp"
               alt="AWS SBG x VIT Logo"
               className="h-6 sm:h-7 w-auto object-contain transition-transform duration-300 group-hover:scale-105 shrink-0"
             />
