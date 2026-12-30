@@ -28,8 +28,10 @@ export function campusEvents(events = CLUB_EVENTS, now = new Date()) {
     .filter((ev) => ev.dateIST)
     .sort((a, b) => Date.parse(a.dateIST) - Date.parse(b.dateIST))
   const next = dated.find((ev) => !isClosed(ev, now)) ?? dated[0] ?? upcoming.find((ev) => ev.dateLabel === 'TBA') ?? upcoming[0]
+  // the Old Seminar Hall (Sharad Arena) shows every upcoming event with a date, the next one first
+  const arena = [next, ...dated.filter((ev) => ev !== next)].filter(Boolean)
   // the stop of the tour where an event is shown (see stops.js); everything you can sign up for is at the canteen
-  const stops = new Map([[next?.id, 3], [hall?.id, 2], [classroom?.id, 1]])
+  const stops = new Map([...arena.map((ev) => [ev.id, 3]), [hall?.id, 2], [classroom?.id, 1]])
   const listed = (events, stop) => events.map((ev) => ({ ...withHeadline(ev, now), place: stops.get(ev.id) ?? stop }))
   return {
     list: {
@@ -38,7 +40,7 @@ export function campusEvents(events = CLUB_EVENTS, now = new Date()) {
     },
     classroom: withHeadline(classroom, now),
     hall: withHeadline(hall, now),
-    next: withHeadline(next, now),
+    arena: arena.map((ev) => withHeadline(ev, now)),
     signups: upcoming.filter((ev) => !isClosed(ev, now)).map((ev) => withHeadline(ev, now)),
   }
 }

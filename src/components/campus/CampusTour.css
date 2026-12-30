@@ -154,6 +154,7 @@
 }
 .campus-close {
   position: absolute;
+  z-index: 1; /* over the text of an event that fades */
   top: 4px;
   right: 4px;
   display: grid;
@@ -195,6 +196,56 @@
 .campus-row ~ .campus-main:not(:disabled) {
   position: sticky;
   bottom: 0;
+}
+/* the events in the Old Seminar Hall fade into each other */
+.campus-slides {
+  display: grid;
+}
+.campus-slides > div {
+  grid-area: 1 / 1;
+  transition:
+    opacity 0.3s,
+    visibility 0.3s;
+}
+.campus-slides > [data-shown='false'] {
+  visibility: hidden;
+  opacity: 0;
+}
+/* the register button: in view also when the card is too short */
+.campus-foot {
+  position: sticky;
+  bottom: -16px;
+  margin-bottom: -16px;
+  padding-bottom: 16px;
+}
+/* the arrows to the other events, on both sides of the stage screen */
+.campus-arrows {
+  position: absolute;
+  top: 0;
+  left: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+.campus-arrows button {
+  position: absolute;
+  top: calc(50% - 24px);
+  right: calc(100% + 12px);
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border: 2px solid #1d1226;
+  border-radius: 50%;
+  background: #ffd23f;
+  color: #1d1226;
+  pointer-events: auto;
+}
+.campus-arrows button:last-child {
+  right: auto;
+  left: calc(100% + 12px);
+}
+.campus-arrows button:hover {
+  background: #ffe27a;
 }
 .campus-reopen {
   position: absolute;
@@ -508,6 +559,18 @@
     align-self: flex-start;
     width: 340px;
     max-height: 44dvh;
+  }
+  .campus-foot {
+    background: #080d1e;
+  }
+  /* the card is on the left of the stage, so both arrows are on the right */
+  .campus-arrows button {
+    top: calc(50% - 30px);
+    right: auto;
+    left: calc(100% + 12px);
+  }
+  .campus-arrows button:last-child {
+    left: calc(100% + 68px);
   }
   .campus-intro-text {
     padding: 12px 18px 8px;
