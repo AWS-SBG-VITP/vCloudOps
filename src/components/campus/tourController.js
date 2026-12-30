@@ -16,6 +16,7 @@ const FONTS = [
 const PHOTOS = [1, 2, 3].map((n) => `/campus/outing-${n}.jpg`)
 const PICTURE = [660, 440]
 const DIP = 0.28 // seconds the picture takes to go dark, and to open again
+const SWAP = 0.58 // seconds into the take off at which its film takes over, just before the engines light
 const AFTER_STARS = 34 // tour time at which the star show is over
 const spots = Object.fromEntries(paths.map((spot) => [spot.id, spot]))
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x))
@@ -52,6 +53,7 @@ export function createTour({ host, pins, events, reduced, onProgress, onReady, o
   let flight = null
   let reported = ''
   let launching = null // the take off that is on screen
+  let film = null // of the take off, loaded after the landing
   let paused = false // another page covers the campus
   let guide = null // while the intro is open, scrolls and swipes go there first
 
@@ -244,6 +246,42 @@ export function createTour({ host, pins, events, reduced, onProgress, onReady, o
   }
 
   // ---------- take off: the club rocket launches and the camera goes up with it ----------
+  // Real clouds, air and motion blur are too heavy to draw live, so this part is a film, like the landing.
+  // The live campus shows its first moment, and all of it when the film is not there in time.
+  const shape = () => (height() > width() ? 'phone' : 'laptop')
+
+  function loadFilm() {
+    if (reduced || navigator.connection?.saveData) return
+    film = document.createElement('video')
+    film.muted = film.playsInline = true
+    film.preload = 'auto'
+    film.dataset.shape = shape()
+    film.src = `/campus/takeoff-${shape()}.mp4`
+    host.append(film)
+  }
+
+  // Runs the film next to the live view. From SWAP on, the clock is the film's; a film that stops for a second is dropped.
+  function roll(job, seconds) {
+    const { film } = job
+    const drop = () => {
+      job.film = null
+      film.pause()
+      film.style.opacity = 0
+    }
+    if (!job.rolling) {
+      job.rolling = true
+      job.seen = -1
+      film.play().catch(drop)
+    }
+    if (job.t < SWAP) return
+    const at = film.currentTime
+    job.waited = at > job.seen ? 0 : job.waited + seconds
+    job.seen = at
+    if (job.waited > 1) return drop()
+    job.t = Math.max(SWAP, at)
+    film.style.opacity = clamp((at - SWAP) / 0.12, 0, 1)
+  }
+
   // Returns false when there is nothing to show, so the visitor leaves at once. A second call skips to the end.
   function launch(done) {
     if (!running || reduced) return false
@@ -256,7 +294,14 @@ export function createTour({ host, pins, events, reduced, onProgress, onReady, o
     // from the lawn the camera turns to the rocket, from anywhere else the picture dips to dark and opens there
     const onLawn = stop === 0 && there
     there = false
-    launching = { t: onLawn ? 0 : -DIP, from: view, onLawn, stars: onLawn ? T : AFTER_STARS, done }
+    launching = {
+      t: -DIP,
+      from: view,
+      onLawn,
+      stars: onLawn ? T : AFTER_STARS,
+      film: film?.dataset.shape === shape() ? film : null, // the window was turned: the live one fits better
+      done,
+    }
     flightSound.unlock()
     report()
     return true
@@ -273,18 +318,21 @@ export function createTour({ host, pins, events, reduced, onProgress, onReady, o
 
   function fly(ms) {
     const job = launching
-    const t = (job.t += ms / 1000)
-    host.style.opacity = t < 0 ? -t / DIP : clamp(job.onLawn ? 1 : t / DIP, 0, 1) * clamp((LAUNCH_SECONDS - t) / 0.5, 0, 1)
+    job.t += ms / 1000
+    if (job.film && job.t >= 0) roll(job, ms / 1000)
+    const { t } = job
+    host.style.opacity = clamp(job.onLawn ? 1 : Math.abs(t) / DIP, 0, 1) * clamp((LAUNCH_SECONDS - t) / 0.5, 0, 1)
     flightSound.takeoff(t)
-    if (t < 0) return
+    if (t < 0 && !job.onLawn) return
     view = live.launch(t, width(), height())
-    if (job.onLawn && t < 1) {
-      const k = 1 - t * t * (3 - 2 * t)
+    if (job.onLawn && t < SWAP) {
+      const turned = (t + DIP) / (SWAP + DIP)
+      const k = 1 - turned * turned * (3 - 2 * turned)
       const turn = Math.atan2(Math.sin(job.from.yaw - view.yaw), Math.cos(job.from.yaw - view.yaw))
       for (const axis of ['x', 'y', 'z', 'pitch', 'fov']) view[axis] += (job.from[axis] - view[axis]) * k
       view.yaw += turn * k
     }
-    job.stars = Math.min(AFTER_STARS, job.stars + (ms / 1000) * 3)
+    job.stars = Math.min(AFTER_STARS, job.stars + (ms / 1000) * 16) // the photos scatter before the film takes over
     if (t >= LAUNCH_SECONDS) endLaunch()
   }
 
@@ -322,6 +370,7 @@ export function createTour({ host, pins, events, reduced, onProgress, onReady, o
     else tick(dt)
     if (!running) return // the take off just ended
     clock += dt / 1000
+    if (launching?.film?.style.opacity === '1') return // the film covers the campus
     pace(ms)
     if (!live) return
     const stars = launching ? launching.stars : flight ? AFTER_STARS : T
@@ -336,6 +385,7 @@ export function createTour({ host, pins, events, reduced, onProgress, onReady, o
     running = true
     if (reduced) T = STOPS[0].card
     frames = 0
+    loadFilm()
     last = performance.now()
     frameId = requestAnimationFrame(frame)
   }
@@ -428,6 +478,11 @@ export function createTour({ host, pins, events, reduced, onProgress, onReady, o
     cancelAnimationFrame(frameId)
     observer.disconnect()
     canvas.remove()
+    if (film) {
+      film.remove()
+      film.removeAttribute('src')
+      film.load() // stops the download
+    }
     // gives the graphics memory back at once
     if (opened) canvas.getContext('webgl2')?.getExtension('WEBGL_lose_context')?.loseContext()
   }

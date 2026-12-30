@@ -25,6 +25,7 @@
 }
 .campus-view,
 .campus-view canvas,
+.campus-view video,
 .campus-landing,
 .campus-landing video {
   position: absolute;
@@ -80,8 +81,14 @@
     opacity 0.6s,
     visibility 0.6s;
 }
+.campus-view video,
 .campus-landing video {
   object-fit: cover;
+}
+/* the take off film waits over the live campus */
+.campus-view video {
+  opacity: 0;
+  pointer-events: none;
 }
 .campus[data-stage='tour'] .campus-landing {
   opacity: 0;
