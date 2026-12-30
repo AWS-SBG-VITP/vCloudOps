@@ -648,7 +648,7 @@ const FRAG = {
   static: `
 varying vec3 vM;
 float box(vec2 c,vec2 a,vec2 b,vec2 f){vec2 s=smoothstep(a-f,a+f,c)*(1.-smoothstep(b-f,b+f,c));return s.x*s.y;}
-float h2(vec2 p){return fract(sin(dot(p,vec2(12.9,78.2)))*43758.5);}
+float h2(vec2 p){vec3 q=fract(p.xyx*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
 void main(){ gW=1.; gR=vM.x; gM=vM.y; vec3 c=vC; float ink=0.,gl=0.; int T=int(vF+.5); vec3 n=normalize(vN);
  if(T>0){ vec2 sz=T==1?vec2(3.2,3.5):T==2?vec2(3.6,3.5):T==4?vec2(3.,3.1):T==6?vec2(3.6,3.5):vec2(2.2,1.75); vec2 q=vUv/sz,id=floor(q),u=fract(q),f=fwidth(q)*.75; float far=1.-smoothstep(.10,.34,max(f.x,f.y)); float r=h2(id+floor(vC.r*99.));
   vec2 a=T==1?vec2(.05,.30):T==2?(r>.5?vec2(.28,.0):vec2(.16,.34)):T==4?vec2(.28,.32):T==6?vec2(.10,.07):vec2(.03,.04), b=T==1?vec2(.95,.76):T==2?(r>.5?vec2(.58,.64):vec2(.84,.70)):T==4?vec2(.72,.72):T==6?vec2(.90,.49):vec2(.97,.96);
