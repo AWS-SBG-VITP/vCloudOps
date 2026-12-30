@@ -690,5 +690,6 @@ export async function makeLive(
     size,
     way,
     settle,
+    slide: rooms.old.slide, // which event is on the screen of the Old Seminar Hall
   }
 }

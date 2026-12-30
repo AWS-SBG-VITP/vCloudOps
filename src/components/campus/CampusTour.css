@@ -196,6 +196,26 @@
   position: sticky;
   bottom: 0;
 }
+/* the register button and the arrows to the other events: in view also when the card is too short */
+.campus-switch {
+  position: sticky;
+  bottom: -16px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: -16px;
+  padding-bottom: 16px;
+  background: #080d1e;
+}
+.campus-switch > :first-child {
+  flex: 1;
+}
+.campus-switch .campus-main {
+  padding: 0 8px;
+}
+.campus-switch .campus-play {
+  flex: none;
+}
 .campus-reopen {
   position: absolute;
   left: var(--gap);

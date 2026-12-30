@@ -521,14 +521,21 @@ export function createTour({ host, pins, events, reduced, onProgress, onReady, o
     }
     // a small picture of the place of each event that has no photo, for the all events page
     const { upcoming, past } = events.list
-    const places = new Set([...upcoming, ...past].filter((ev) => !ev.photos).map((ev) => ev.place))
     const [w, h] = PICTURE
     live.size(w, h, 1)
-    const pictures = STOPS.map(({ rest }, i) => {
-      if (!places.has(i)) return null
-      live.draw({ ...live.tour(rest, w, h, 0), T: 1, dt: 1, tour: rest, w, h })
-      return canvas.toDataURL('image/webp', 0.86)
-    })
+    const taken = {}
+    const pictures = {}
+    for (const { id, place } of [...upcoming, ...past].filter((ev) => !ev.photos)) {
+      const index = Math.max(0, events.arena.findIndex((ev) => ev.id === id))
+      const spot = `${place}-${index}`
+      if (!taken[spot]) {
+        const { rest } = STOPS[place]
+        live.slide(index)
+        live.draw({ ...live.tour(rest, w, h, 0), T: 1, dt: 1, tour: rest, w, h })
+        taken[spot] = canvas.toDataURL('image/webp', 0.86)
+      }
+      pictures[id] = taken[spot]
+    }
     resize()
     live.draw({ ...cameraAt(T), T: 1, dt: 0.01, tour: T, w: width(), h: height() })
     await live.settle()
@@ -542,5 +549,8 @@ export function createTour({ host, pins, events, reduced, onProgress, onReady, o
     fail('This browser could not open the 3D campus, so here is the event list.')
   })
 
-  return { enter, goTo, step, skipFlight, toggleAuto, setGuide, setPaused, launch, attachInput, destroy }
+  // the arrows in the Old Seminar Hall: puts one of its events on the screen
+  const slide = (index) => live?.slide(index)
+
+  return { enter, slide, goTo, step, skipFlight, toggleAuto, setGuide, setPaused, launch, attachInput, destroy }
 }

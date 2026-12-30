@@ -157,8 +157,8 @@ export const signs = {
     return canvas
   },
 
-  // screen in the Old Seminar Hall (Sharad Arena)
-  arena({ next: event }) {
+  // screen in the Old Seminar Hall (Sharad Arena), one for each event
+  arena(event) {
     const [canvas, x] = sheet(1600, 900)
     gradient(x, 1600, 900, [
       [0, '#5a22b8'],
@@ -177,7 +177,7 @@ export const signs = {
   },
 
   // LED wall outside the arena
-  led({ next: event }) {
+  led({ arena: [event] }) {
     const [canvas, x] = sheet(1280, 834)
     gradient(x, 1280, 834, [
       [0, '#2a1266'],

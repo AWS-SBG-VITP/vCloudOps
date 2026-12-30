@@ -62,6 +62,7 @@ export async function makeRoom(kind, kit, U, events, rest) {
       ),
     P = { iA: [], iB: [], iC: [], iS: [], iT: [], iK: [] },
     photos = [],
+    slides = [],
     chairs = []
   const low = kind === 'hall' ? -0.96 : 0,
     side = (z, col, f, y0 = low, y1 = h, x0 = 0, x1 = L, i = 0) =>
@@ -283,7 +284,9 @@ export async function makeRoom(kind, kit, U, events, rest) {
       )
       bx(L - 0.06, 0, 1.05, 0.1, 6.3, 3.4, K.ink)
       await rest()
-      panel(signs.arena(events), [L - 0.14, 2.95], [L - 0.14, -2.95], 1.12, 4.4, 0, 0.95, o)
+      // one screen for each event in the same spot; slide() picks the one to see
+      for (const event of events.arena.length ? events.arena : [null])
+        slides.push(panel(signs.arena(event), [L - 0.14, 2.95], [L - 0.14, -2.95], 1.12, 4.4, 0, 0.95, o))
       for (const s of [-1, 1]) {
         wall(
           [
@@ -483,9 +486,12 @@ export async function makeRoom(kind, kit, U, events, rest) {
     back.visible = false
     scene.add(back)
   }
+  const slide = (index) => slides.forEach((p, i) => (p.visible = i === index))
+  slide(0)
   return {
     scene,
     back,
+    slide,
     o,
     door: { class: [2.1, 2.55], hall: [2.3, 2.7], old: [2.5, 2.6] }[kind],
     D,
