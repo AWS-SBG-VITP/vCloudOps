@@ -1,0 +1,397 @@
+{
+  "checks": [
+    {
+      "pass": true,
+      "message": "reference landing: rocket gateway elements present"
+    },
+    {
+      "pass": true,
+      "message": "reference landing: terrain assets loaded"
+    },
+    {
+      "pass": true,
+      "message": "reference airlock: rocket gateway elements present"
+    },
+    {
+      "pass": true,
+      "message": "reference airlock: terrain assets loaded"
+    },
+    {
+      "pass": true,
+      "message": "reference approach: rocket gateway elements present"
+    },
+    {
+      "pass": true,
+      "message": "reference approach: terrain assets loaded"
+    },
+    {
+      "pass": true,
+      "message": "reference handoff: rocket gateway elements present"
+    },
+    {
+      "pass": true,
+      "message": "reference handoff: terrain assets loaded"
+    },
+    {
+      "pass": true,
+      "message": "reference: landing begins outside the cabin"
+    },
+    {
+      "pass": true,
+      "message": "reference: airlock door animates during approach"
+    },
+    {
+      "pass": true,
+      "message": "reference: cabin handoff appears after the airlock"
+    },
+    {
+      "pass": true,
+      "message": "reference: exterior hands off to cabin at gateway end"
+    },
+    {
+      "pass": true,
+      "message": "reference core: no horizontal overflow"
+    },
+    {
+      "pass": true,
+      "message": "reference core: expected member count"
+    },
+    {
+      "pass": true,
+      "message": "reference core: all portrait images loaded"
+    },
+    {
+      "pass": true,
+      "message": "reference core: completed composition visible"
+    },
+    {
+      "pass": true,
+      "message": "reference cloud: no horizontal overflow"
+    },
+    {
+      "pass": true,
+      "message": "reference cloud: expected member count"
+    },
+    {
+      "pass": true,
+      "message": "reference cloud: all portrait images loaded"
+    },
+    {
+      "pass": true,
+      "message": "reference cloud: completed composition visible"
+    },
+    {
+      "pass": true,
+      "message": "reference app: no horizontal overflow"
+    },
+    {
+      "pass": true,
+      "message": "reference app: expected member count"
+    },
+    {
+      "pass": true,
+      "message": "reference app: all portrait images loaded"
+    },
+    {
+      "pass": true,
+      "message": "reference app: completed composition visible"
+    },
+    {
+      "pass": true,
+      "message": "reference: President leads Core reveal"
+    },
+    {
+      "pass": true,
+      "message": "reference: Core reveal remains staggered"
+    },
+    {
+      "pass": true,
+      "message": "reference: reverse scroll remains within viewport"
+    },
+    {
+      "pass": true,
+      "message": "desktop landing: rocket gateway elements present"
+    },
+    {
+      "pass": true,
+      "message": "desktop landing: terrain assets loaded"
+    },
+    {
+      "pass": true,
+      "message": "desktop airlock: rocket gateway elements present"
+    },
+    {
+      "pass": true,
+      "message": "desktop airlock: terrain assets loaded"
+    },
+    {
+      "pass": true,
+      "message": "desktop approach: rocket gateway elements present"
+    },
+    {
+      "pass": true,
+      "message": "desktop approach: terrain assets loaded"
+    },
+    {
+      "pass": true,
+      "message": "desktop handoff: rocket gateway elements present"
+    },
+    {
+      "pass": true,
+      "message": "desktop handoff: terrain assets loaded"
+    },
+    {
+      "pass": true,
+      "message": "desktop: landing begins outside the cabin"
+    },
+    {
+      "pass": true,
+      "message": "desktop: airlock door animates during approach"
+    },
+    {
+      "pass": true,
+      "message": "desktop: cabin handoff appears after the airlock"
+    },
+    {
+      "pass": true,
+      "message": "desktop: exterior hands off to cabin at gateway end"
+    },
+    {
+      "pass": true,
+      "message": "desktop core: no horizontal overflow"
+    },
+    {
+      "pass": true,
+      "message": "desktop core: expected member count"
+    },
+    {
+      "pass": true,
+      "message": "desktop core: all portrait images loaded"
+    },
+    {
+      "pass": true,
+      "message": "desktop core: completed composition visible"
+    },
+    {
+      "pass": true,
+      "message": "desktop cloud: no horizontal overflow"
+    },
+    {
+      "pass": true,
+      "message": "desktop cloud: expected member count"
+    },
+    {
+      "pass": true,
+      "message": "desktop cloud: all portrait images loaded"
+    },
+    {
+      "pass": true,
+      "message": "desktop cloud: completed composition visible"
+    },
+    {
+      "pass": true,
+      "message": "desktop app: no horizontal overflow"
+    },
+    {
+      "pass": true,
+      "message": "desktop app: expected member count"
+    },
+    {
+      "pass": true,
+      "message": "desktop app: all portrait images loaded"
+    },
+    {
+      "pass": true,
+      "message": "desktop app: completed composition visible"
+    },
+    {
+      "pass": true,
+      "message": "desktop: President leads Core reveal"
+    },
+    {
+      "pass": true,
+      "message": "desktop: Core reveal remains staggered"
+    },
+    {
+      "pass": true,
+      "message": "desktop: reverse scroll remains within viewport"
+    },
+    {
+      "pass": true,
+      "message": "tablet core: no horizontal overflow"
+    },
+    {
+      "pass": true,
+      "message": "tablet core: expected member count"
+    },
+    {
+      "pass": true,
+      "message": "tablet core: all portrait images loaded"
+    },
+    {
+      "pass": true,
+      "message": "tablet core: completed composition visible"
+    },
+    {
+      "pass": true,
+      "message": "tablet cloud: no horizontal overflow"
+    },
+    {
+      "pass": true,
+      "message": "tablet cloud: expected member count"
+    },
+    {
+      "pass": true,
+      "message": "tablet cloud: all portrait images loaded"
+    },
+    {
+      "pass": true,
+      "message": "tablet cloud: completed composition visible"
+    },
+    {
+      "pass": true,
+      "message": "tablet app: no horizontal overflow"
+    },
+    {
+      "pass": true,
+      "message": "tablet app: expected member count"
+    },
+    {
+      "pass": true,
+      "message": "tablet app: all portrait images loaded"
+    },
+    {
+      "pass": true,
+      "message": "tablet app: completed composition visible"
+    },
+    {
+      "pass": true,
+      "message": "tablet: President leads Core reveal"
+    },
+    {
+      "pass": true,
+      "message": "tablet: Core reveal remains staggered"
+    },
+    {
+      "pass": true,
+      "message": "tablet: reverse scroll remains within viewport"
+    },
+    {
+      "pass": true,
+      "message": "mobile landing: rocket gateway elements present"
+    },
+    {
+      "pass": true,
+      "message": "mobile landing: terrain assets loaded"
+    },
+    {
+      "pass": true,
+      "message": "mobile airlock: rocket gateway elements present"
+    },
+    {
+      "pass": true,
+      "message": "mobile airlock: terrain assets loaded"
+    },
+    {
+      "pass": true,
+      "message": "mobile approach: rocket gateway elements present"
+    },
+    {
+      "pass": true,
+      "message": "mobile approach: terrain assets loaded"
+    },
+    {
+      "pass": true,
+      "message": "mobile handoff: rocket gateway elements present"
+    },
+    {
+      "pass": true,
+      "message": "mobile handoff: terrain assets loaded"
+    },
+    {
+      "pass": true,
+      "message": "mobile: landing begins outside the cabin"
+    },
+    {
+      "pass": true,
+      "message": "mobile: airlock door animates during approach"
+    },
+    {
+      "pass": true,
+      "message": "mobile: cabin handoff appears after the airlock"
+    },
+    {
+      "pass": true,
+      "message": "mobile: exterior hands off to cabin at gateway end"
+    },
+    {
+      "pass": true,
+      "message": "mobile core: no horizontal overflow"
+    },
+    {
+      "pass": true,
+      "message": "mobile core: expected member count"
+    },
+    {
+      "pass": true,
+      "message": "mobile core: all portrait images loaded"
+    },
+    {
+      "pass": true,
+      "message": "mobile core: completed composition visible"
+    },
+    {
+      "pass": true,
+      "message": "mobile cloud: no horizontal overflow"
+    },
+    {
+      "pass": true,
+      "message": "mobile cloud: expected member count"
+    },
+    {
+      "pass": true,
+      "message": "mobile cloud: all portrait images loaded"
+    },
+    {
+      "pass": true,
+      "message": "mobile cloud: completed composition visible"
+    },
+    {
+      "pass": true,
+      "message": "mobile app: no horizontal overflow"
+    },
+    {
+      "pass": true,
+      "message": "mobile app: expected member count"
+    },
+    {
+      "pass": true,
+      "message": "mobile app: all portrait images loaded"
+    },
+    {
+      "pass": true,
+      "message": "mobile app: completed composition visible"
+    },
+    {
+      "pass": true,
+      "message": "mobile: President leads Core reveal"
+    },
+    {
+      "pass": true,
+      "message": "mobile: Core reveal remains staggered"
+    },
+    {
+      "pass": true,
+      "message": "mobile: reverse scroll remains within viewport"
+    },
+    {
+      "pass": true,
+      "message": "Reduced motion shows all Core members"
+    },
+    {
+      "pass": true,
+      "message": "No browser runtime errors (0)"
+    }
+  ],
+  "runtimeErrors": []
+}

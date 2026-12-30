@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" fill="none" preserveAspectRatio="none">
+  <g data-graphic="orbit" stroke="#909498" stroke-opacity=".22" stroke-width="1.2">
+    <path data-draw d="M-120 720C120 255 420 40 760 52c390 14 710 320 960 810"/>
+    <path data-draw d="M-50 820C180 380 456 165 743 171c310 6 550 236 760 590"/>
+    <path data-draw d="M220 900c70-300 276-500 528-516 251-16 436 160 617 430"/>
+  </g>
+  <g data-graphic="mars" transform="translate(208 243) rotate(-12)">
+    <circle r="41" fill="#A74332" fill-opacity=".1" stroke="#A74332" stroke-width="1.5"/>
+    <path d="M-38-8c21-15 49-14 75-2M-33 15c21-12 46-13 67-5" stroke="#A74332" stroke-width="1.5"/>
+    <circle cx="-10" cy="-15" r="3" fill="#A74332"/>
+    <path d="M-55 0h12m86 0h12M0-55v12M0 43v12" stroke="#A74332" stroke-width="1.2"/>
+  </g>
+  <g data-graphic="compass" transform="translate(1450 178)" stroke="#909498" stroke-opacity=".58">
+    <circle r="39" stroke-width="1"/>
+    <circle r="25" stroke-dasharray="2 6"/>
+    <path d="M0-52v14m0 76v14M-52 0h14m76 0h14"/>
+    <path d="m0-16 7 16-7 16-7-16 7-16Z" fill="#A74332" stroke="#A74332"/>
+    <path d="M0-62v-9m0 142v-9" stroke="#A74332"/>
+  </g>
+  <g data-graphic="film" transform="translate(1372 694) rotate(-7)" stroke="#909498" stroke-opacity=".6">
+    <rect width="134" height="76" rx="2"/>
+    <path d="M13 17h108M13 59h108" stroke="#A74332" stroke-opacity=".7"/>
+    <g fill="#131415" stroke="#909498">
+      <rect x="12" y="7" width="11" height="6"/><rect x="40" y="7" width="11" height="6"/><rect x="68" y="7" width="11" height="6"/><rect x="96" y="7" width="11" height="6"/>
+      <rect x="12" y="63" width="11" height="6"/><rect x="40" y="63" width="11" height="6"/><rect x="68" y="63" width="11" height="6"/><rect x="96" y="63" width="11" height="6"/>
+    </g>
+  </g>
+  <g data-graphic="arrow" transform="translate(208 706) rotate(-18)" stroke="#A74332" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path data-draw d="M0 0c38-18 71-17 107-5m-16-12 18 12-19 9"/>
+  </g>
+  <g data-graphic="ticks" stroke="#A74332" stroke-linecap="round" stroke-width="2" stroke-opacity=".78">
+    <path d="m1055 194 13 8m-18 5 9 5M382 398l15 4M1189 577l-12 9"/>
+    <circle cx="1068" cy="202" r="3" fill="#A74332"/>
+    <circle cx="397" cy="402" r="3" fill="#A74332"/>
+  </g>
+  <g data-graphic="registration" stroke="#909498" stroke-opacity=".35">
+    <path d="M58 824h108m-108-8v16m108-16v16M1510 824h48m-48-8v16m48-16v16"/>
+  </g>
+</svg>

@@ -2,13 +2,11 @@ import { useLayoutEffect, useRef, useState } from 'react'
 import { useReducedMotion } from '../../hooks/useReducedMotion'
 import { startRocketEntrance } from './rocketMotion'
 import { landerArt, rocketImages } from './rocketArt'
-import { crewChapters } from './crewChapters'
+import CrewExperience from './CrewExperience'
 import basinRidge from './assets/basin-ridge.webp'
 import basinFoothills from './assets/basin-foothills.webp'
 import basinGround from './assets/basin-ground.webp'
 import './mars.css'
-
-const [core] = crewChapters
 
 function Rocket({ onAssetError }) {
   const { hull, opening, door, railing, lamp, contactShadows } = landerArt
@@ -45,16 +43,6 @@ function Rocket({ onAssetError }) {
         </div>
       </div>
     </div>
-  )
-}
-
-function CoreEntry({ cinematic }) {
-  return (
-    <section className="mars-core" id={core.id} aria-labelledby="mars-core-title">
-      <h2 id={cinematic ? 'mars-core-title' : 'details'} tabIndex={-1}>
-        {cinematic ? core.title : <span id="mars-core-title">{core.title}</span>}
-      </h2>
-    </section>
   )
 }
 
@@ -106,8 +94,8 @@ export default function MarsCrew({ vista, footer, ready }) {
             <div id="details" className="mars-approach-anchor" tabIndex={-1} aria-label="Rocket approach" />
           )}
         </div>
-        <CoreEntry cinematic={cinematic} />
       </div>
+      <CrewExperience animate={cinematic && ready} />
       <div className="mars-footer">{footer}</div>
     </div>
   )

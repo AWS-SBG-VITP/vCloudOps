@@ -238,38 +238,6 @@ html:has(.flight[data-phase='LANDED'] .mars-crew[data-cinematic='true']) {
   opacity: var(--mars-cabin-grade, 0);
 }
 
-.mars-core {
-  position: relative;
-  min-block-size: 100svh;
-  display: grid;
-  place-items: center;
-  padding: max(72px, var(--top)) var(--side) 48px;
-}
-
-.mars-crew[data-cinematic='true'] .mars-core {
-  margin-block-start: -61svh;
-}
-
-.mars-core h2 {
-  margin: 0;
-  color: var(--mars-cream);
-  text-shadow: 0 3px 24px #0b0b0a, 0 2px 7px #131415;
-  font-size: clamp(3rem, 10vw, 8.5rem);
-  font-weight: 680;
-  letter-spacing: -0.06em;
-  line-height: 1;
-}
-
-.mars-crew[data-cinematic='false'] .mars-core {
-  background: radial-gradient(ellipse at 50% 0%, #3a2924, var(--mars-carbon) 66%);
-}
-
-.mars-crew .mars-core #details {
-  min-block-size: 0;
-  background: none;
-  scroll-margin: 0;
-}
-
 .mars-footer {
   position: relative;
   background: var(--mars-carbon);

@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 860" fill="none" preserveAspectRatio="none">
+  <g data-graphic="device-prototype" stroke="#EEE8DC" stroke-width="1.5" stroke-opacity=".38">
+    <rect x="626" y="225" width="188" height="430" rx="25" stroke-dasharray="8 10"/>
+    <rect x="414" y="280" width="166" height="375" rx="22" stroke-dasharray="7 9"/>
+    <rect x="860" y="280" width="166" height="375" rx="22" stroke-dasharray="7 9"/>
+    <path d="M694 253h52m-268 51h40m358 0h40" stroke-dasharray="4 6"/>
+  </g>
+  <g data-graphic="code-brackets" stroke="#131415" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <path data-draw d="m235 356-31 24 31 24m970-48 31 24-31 24M263 467l40-84m874 84-40-84"/>
+    <path d="M303 565h74m688 0h74" stroke-dasharray="4 8"/>
+  </g>
+  <g data-graphic="pixel-cursor" transform="translate(330 264) rotate(-12)" fill="#EEE8DC" stroke="#131415" stroke-width="2" stroke-linejoin="round">
+    <path d="M0 0v53l13-12 12 26 10-5-12-25 18-2L0 0Z"/>
+    <path d="M52 2h7m-7 14h7m-7 14h7M66 2h7m-7 14h7m-7 14h7" stroke="#A74332" stroke-width="3"/>
+  </g>
+  <g data-graphic="app-icons" stroke="#EEE8DC" stroke-width="1.7" stroke-opacity=".72">
+    <rect x="203" y="624" width="95" height="84" rx="14" fill="#34383C"/>
+    <path d="M226 668c0-13 10-23 23-23 7 0 14 3 18 8l-9 9-9-7-23 24v-11Zm41-25h13v13" stroke="#A74332" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="1142" y="624" width="95" height="84" rx="14" fill="#EEE8DC" stroke="#34383C"/>
+    <path d="M1165 646h49v39h-49z" stroke="#34383C"/>
+    <path d="M1173 655h33m-33 9h24m-24 9h29" stroke="#A74332" stroke-width="2" stroke-linecap="round"/>
+  </g>
+  <g data-graphic="interface-components" stroke="#EEE8DC" stroke-width="1.6" stroke-dasharray="5 6" stroke-opacity=".6">
+    <rect x="353" y="510" width="142" height="70" rx="8"/>
+    <path d="M372 530h104m-104 16h66m-66 16h83"/>
+    <rect x="945" y="510" width="142" height="70" rx="8"/>
+    <circle cx="970" cy="535" r="9"/><path d="M989 528h78m-78 15h59m-59 15h73"/>
+  </g>
+  <g data-graphic="pixel-marks" stroke="#A74332" stroke-width="2" stroke-linecap="round">
+    <path d="M1302 274h22m-11-11v22M1337 313h16m-8-8v16M177 521h16m-8-8v16"/>
+    <circle cx="1324" cy="274" r="3" fill="#A74332"/><circle cx="193" cy="521" r="3" fill="#A74332"/>
+  </g>
+  <g data-graphic="register" stroke="#EEE8DC" stroke-opacity=".42">
+    <path d="M80 765h131M80 755v20m131-20v20M1229 765h131m-131-10v20m131-20v20"/>
+  </g>
+</svg>

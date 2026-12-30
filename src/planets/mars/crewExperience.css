@@ -1,0 +1,190 @@
+.mars-crew-experience {
+  --crew-carbon: #131415;
+  --crew-cream: #eee8dc;
+  --crew-red: #a74332;
+  --crew-gunmetal: #34383c;
+  --crew-metal: #909498;
+  color: var(--crew-cream);
+  font-family: var(--display, 'Plus Jakarta Sans', sans-serif);
+}
+
+.crew-chapter {
+  --chapter-bg: var(--crew-carbon);
+  --chapter-ink: var(--crew-cream);
+  --chapter-accent: var(--crew-red);
+  position: relative;
+  min-height: 100svh;
+  color: var(--chapter-ink);
+  background: var(--chapter-bg);
+  isolation: isolate;
+  overflow: clip;
+}
+.mars-crew-experience.is-animated .crew-chapter { min-height: var(--chapter-scroll, 170svh); }
+.crew-chapter--core { --chapter-scroll: 170svh; }
+.crew-chapter--cloud { --chapter-bg: var(--crew-cream); --chapter-ink: var(--crew-carbon); --chapter-scroll: 160svh; }
+.crew-chapter--app { --chapter-bg: var(--crew-red); --chapter-ink: var(--crew-cream); --chapter-scroll: 175svh; }
+
+.crew-chapter__stage { position: relative; min-height: 100svh; overflow: clip; isolation: isolate; }
+.mars-crew-experience.is-animated .crew-chapter__stage { position: sticky; inset-block-start: 0; height: 100svh; min-height: 620px; }
+.crew-chapter__stage::before {
+  position: absolute; z-index: 10; inset: -1px 0 auto; height: 15px; content: '';
+  background: var(--chapter-bg);
+  clip-path: polygon(0 35%,2% 78%,4% 39%,6% 65%,8% 27%,10% 71%,12% 36%,14% 83%,16% 35%,18% 61%,20% 29%,22% 74%,24% 41%,26% 84%,28% 32%,30% 64%,32% 25%,34% 76%,36% 40%,38% 69%,40% 30%,42% 82%,44% 42%,46% 72%,48% 26%,50% 66%,52% 36%,54% 83%,56% 35%,58% 64%,60% 24%,62% 71%,64% 38%,66% 78%,68% 30%,70% 65%,72% 25%,74% 74%,76% 41%,78% 82%,80% 34%,82% 68%,84% 24%,86% 73%,88% 36%,90% 79%,92% 31%,94% 66%,96% 27%,98% 75%,100% 34%,100% 100%,0 100%);
+}
+.crew-chapter--cloud .crew-chapter__stage::before,.crew-chapter--app .crew-chapter__stage::before { border-top: 1px solid currentColor; }
+.crew-chapter__stage::after {
+  position: absolute; z-index: -1; inset: 0; pointer-events: none; content: '';
+  opacity: .14; background-image: radial-gradient(var(--chapter-ink) .45px,transparent .65px); background-size: 5px 5px;
+  mask-image: linear-gradient(145deg,#000,transparent 48%,transparent 72%,#000);
+}
+.crew-chapter--cloud .crew-chapter__stage::after { opacity: .075; }
+.crew-chapter--app .crew-chapter__stage::after { opacity: .11; }
+
+.crew-art { position: absolute; z-index: 0; inset: 0; pointer-events: none; }
+.crew-art svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.crew-art--core { opacity: .64; }
+.crew-art--cloud { opacity: .72; }
+.crew-art--app { opacity: .62; }
+
+.crew-layout { position: relative; z-index: 1; width: min(100% - 9vw, 1500px); height: 100%; margin-inline: auto; }
+.crew-intro { position: absolute; z-index: 3; inset: clamp(56px,8vh,88px) auto auto 0; max-width: 760px; }
+.crew-eyebrow,.crew-registration,.crew-side-note {
+  margin: 0; font-family: var(--mono,ui-monospace,monospace); font-size: 10px; font-weight: 600;
+  letter-spacing: .19em; line-height: 1.5; text-transform: uppercase;
+}
+.crew-eyebrow { color: var(--chapter-accent); }
+.crew-eyebrow span { color: var(--chapter-ink); opacity: .62; }
+.crew-intro h2 {
+  margin: 10px 0 0; color: var(--chapter-ink); font-size: clamp(5rem,10vw,10.5rem);
+  font-weight: 760; letter-spacing: -.09em; line-height: .82; white-space: nowrap;
+}
+.crew-chapter--cloud .crew-intro h2 { font-size: clamp(5rem,10vw,10.8rem); }
+.crew-chapter--app .crew-intro { top: 13vh; max-width: 400px; }
+.crew-chapter--app .crew-intro h2 { display: flex; flex-direction: column; font-size: clamp(4rem,5.2vw,5rem); line-height: .83; white-space: normal; }
+.crew-chapter--app .crew-intro h2 span:last-child { transform: scaleX(.83); transform-origin: left center; }
+.crew-deck { max-width: 390px; margin: 17px 0 0 3px; color: var(--chapter-ink); font-size: 14px; letter-spacing: -.015em; line-height: 1.55; opacity: .76; }
+.crew-side-note { position: absolute; z-index: 2; inset: 10vh 0 auto auto; color: var(--chapter-ink); text-align: right; opacity: .62; }
+.crew-registration { position: absolute; z-index: 4; right: 0; bottom: 24px; color: var(--chapter-ink); opacity: .62; }
+.crew-chapter--core .crew-side-note { top: 35vh; left: 0; right: auto; }
+.crew-chapter--core .crew-registration,.crew-chapter--cloud .crew-registration { display: none; }
+
+.crew-person { position: relative; display: flex; flex-direction: column; align-items: stretch; min-width: 0; margin: 0; }
+.crew-photo-backplate { position: absolute; z-index: -1; inset: 8px -8px -8px 8px; border: 1px solid color-mix(in srgb,var(--chapter-ink) 27%,transparent); background: color-mix(in srgb,var(--crew-gunmetal) 58%,transparent); }
+.crew-photo {
+  position: relative; display: flex; flex: 1 1 auto; min-height: 0; width: 100%; overflow: hidden;
+  aspect-ratio: 4 / 5; border: 1px solid color-mix(in srgb,var(--chapter-ink) 46%,transparent); background: var(--crew-gunmetal);
+  box-shadow: 0 12px 28px #0002;
+}
+.crew-photo img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: var(--portrait-face,50% 35%); transform: scale(var(--portrait-scale,1)); transform-origin: 50% 50%; }
+.crew-photo--cutout { overflow: visible; border: 0; background: transparent; box-shadow: none; }
+.crew-cutout-mat { position: absolute; inset: 8% 4% 0; border: 1px solid #eee8dc69; background: #34383c78; }
+.crew-photo .crew-cutout { position: relative; z-index: 1; height: auto; object-fit: contain; object-position: 50% 100%; filter: drop-shadow(0 8px 14px #19100e38); }
+.crew-nameplate {
+  position: relative; z-index: 4; display: flex; flex-direction: column; min-height: 55px; gap: 3px; margin: 0;
+  padding: 9px 10px 10px; color: var(--crew-cream); background: var(--crew-carbon); border-left: 2px solid var(--crew-red); text-align: left;
+}
+.crew-nameplate strong { font-size: clamp(15px,1.05vw,20px); font-weight: 650; letter-spacing: -.025em; line-height: 1.2; }
+.crew-nameplate span { color: var(--crew-metal); font: 12px/1.3 var(--mono,ui-monospace,monospace); letter-spacing: .06em; text-transform: uppercase; }
+
+/* Six people form one editorial portrait arrangement, with a larger leadership pair. */
+.crew-core-composition { position: absolute; inset: auto 0 4.5vh; display: grid; grid-template-columns: .85fr .85fr 1.45fr 1.25fr .85fr .85fr; align-items: end; gap: clamp(10px,1.4vw,24px); }
+.crew-core-person { width: 100%; max-width: 216px; }
+.crew-core-person--president { z-index: 4; max-width: 330px; }
+.crew-core-person--vice { z-index: 3; max-width: 270px; }
+.crew-core-person--sarthak,.crew-core-person--ruturaj,.crew-core-person--mayank,.crew-core-person--aryan { max-width: 190px; }
+.crew-core-person--ruturaj,.crew-core-person--aryan { transform: translateY(3vh); }
+.crew-core-person--president .crew-photo { aspect-ratio: 4 / 5.1; }
+.crew-core-person--vice .crew-photo { aspect-ratio: 4 / 5; }
+.crew-core-person .crew-nameplate { min-height: 58px; }
+
+/* Infrastructure lines terminate at equal side portraits and the larger central head. */
+.crew-cloud-composition { position: absolute; inset: auto 4% 5vh; display: grid; grid-template-columns: 1fr 1.15fr 1fr; align-items: end; gap: 6vw; }
+.crew-cloud-person { width: min(100%,310px); justify-self: center; }
+.crew-cloud-person--mrugesh { width: min(100%,360px); z-index: 3; }
+.crew-cloud-person--prayag,.crew-cloud-person--pruthvi { z-index: 2; }
+.crew-chapter--cloud .crew-photo-backplate { background: #a9a49a55; border-color: #34383c44; }
+.crew-chapter--cloud .crew-nameplate { color: var(--crew-carbon); background: var(--crew-cream); border-color: var(--crew-red); }
+.crew-chapter--cloud .crew-nameplate span { color: #5c5e5c; }
+.crew-chapter--cloud .crew-photo { background: #d6d0c4; }
+
+/* The app chapter balances a compact editorial title and three assembled phones. */
+.crew-app-composition { position: absolute; inset: auto 1% 4vh 38%; display: flex; align-items: end; justify-content: center; gap: clamp(22px,4vw,70px); }
+.crew-phone { position: relative; z-index: 2; flex: 0 1 240px; width: min(17vw,240px); aspect-ratio: 9 / 16; margin: 0; }
+.crew-phone--sanskar { z-index: 3; flex-basis: 286px; width: min(20vw,286px); transform: translateY(-1vh); }
+.crew-phone__frame { position: relative; width: 100%; height: 100%; padding: 8px; border: 1px solid #eee8dcbd; border-radius: 28px; background: linear-gradient(135deg,#34383c,#131415 40%,#34383c 73%,#131415); box-shadow: 12px 16px 0 #13141525,inset 0 0 0 1px #ffffff0c; }
+.crew-phone__frame::after { position: absolute; inset: 4px; pointer-events: none; border: 1px dashed #eee8dc68; border-radius: 23px; content: ''; }
+.crew-phone__speaker { position: absolute; z-index: 3; top: 10px; left: 50%; width: 34px; height: 5px; border-radius: 4px; background: var(--crew-metal); transform: translateX(-50%); }
+.crew-phone__screen { position: relative; display: flex; flex-direction: column; align-items: center; width: 100%; height: 100%; overflow: hidden; padding: 25px 8px 9px; border-radius: 20px; background: #242526; }
+.crew-phone__screen .crew-photo { flex: 1 1 auto; width: 100%; min-height: 0; aspect-ratio: auto; border: 0; background: #373435; }
+.crew-phone__screen .crew-photo img { object-fit: cover; object-position: var(--portrait-face,50% 30%); }
+.crew-phone__screen .crew-photo--cutout { overflow: hidden; }
+.crew-phone__screen .crew-photo--cutout img { width: 125%; max-width: none; object-fit: cover; object-position: 50% 25%; }
+.crew-phone__status { position: absolute; z-index: 2; top: 12px; left: 13px; color: var(--crew-metal); font: 7px var(--mono,ui-monospace,monospace); letter-spacing: .1em; }
+.crew-phone .crew-nameplate { flex: 0 0 auto; width: 100%; min-height: 49px; padding: 7px 8px; }
+.crew-phone .crew-nameplate strong { font-size: 12px; }
+.crew-phone .crew-nameplate span { font-size: 9px; }
+.crew-phone--sara .crew-nameplate,.crew-phone--arnav .crew-nameplate { border-color: var(--crew-metal); }
+
+@media (max-width: 1050px) and (min-width: 701px) {
+  .crew-layout { width: calc(100% - 7vw); }
+  .crew-core-composition { gap: 10px; grid-template-columns: .92fr .92fr 1.28fr 1fr .92fr .92fr; }
+  .crew-nameplate { padding-inline: 8px; }
+  .crew-nameplate strong { font-size: 12px; }
+  .crew-nameplate span { font-size: 9px; }
+  .crew-app-composition { left: 29%; gap: 2vw; }
+  .crew-phone { width: 19vw; }
+  .crew-phone--sanskar { width: 23vw; }
+}
+
+@media (max-width: 700px) {
+  .mars-crew-experience.is-animated .crew-chapter { min-height: 0; }
+  .mars-crew-experience.is-animated .crew-chapter__stage { position: relative; inset: auto; height: auto; min-height: 0; padding: 105px 0 58px; }
+  .crew-layout { width: calc(100% - 36px); height: auto; }
+  .crew-intro,.crew-chapter--app .crew-intro { position: relative; inset: auto; max-width: none; margin: 0 0 35px; }
+  .crew-eyebrow { font-size: 9px; }
+  .crew-intro h2,.crew-chapter--cloud .crew-intro h2 { margin-top: 8px; font-size: clamp(4.3rem,20vw,6.7rem); letter-spacing: -.085em; }
+  .crew-chapter--app .crew-intro h2 { font-size: clamp(3.8rem,15vw,5.2rem); }
+  .crew-deck { max-width: 330px; margin-top: 13px; font-size: 13px; }
+  .crew-side-note,.crew-registration { display: none; }
+  .crew-art { inset: 0; opacity: .45; }
+  .crew-art svg { width: 155%; height: 100%; margin-left: -27%; }
+  .crew-core-composition,.crew-cloud-composition,.crew-app-composition { position: relative; inset: auto; display: grid; align-items: start; gap: 27px 17px; margin-top: 20px; }
+  .crew-core-composition { grid-template-columns: repeat(4,minmax(0,1fr)); }
+  .crew-core-person,.crew-core-person--sarthak,.crew-core-person--ruturaj,.crew-core-person--mayank,.crew-core-person--aryan { width: 100%; max-width: none; transform: none; }
+  .crew-core-person--president { grid-column: 2 / span 2; grid-row: 1; width: 100%; }
+  .crew-core-person--vice { grid-column: 1 / span 2; grid-row: 1; width: 92%; align-self: end; margin-bottom: 48px; }
+  .crew-core-person--sarthak { grid-column: 1 / span 2; grid-row: 2; }
+  .crew-core-person--ruturaj { grid-column: 3 / span 2; grid-row: 2; }
+  .crew-core-person--mayank { grid-column: 1 / span 2; grid-row: 3; }
+  .crew-core-person--aryan { grid-column: 3 / span 2; grid-row: 3; }
+  .crew-core-person .crew-nameplate { min-height: 55px; }
+  .crew-core-person .crew-nameplate strong,.crew-core-person--president .crew-nameplate strong,.crew-core-person--vice .crew-nameplate strong { font-size: 14px; }
+  .crew-core-person .crew-nameplate span { font-size: 10px; }
+  .crew-cloud-composition { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 24px 15px; }
+  .crew-cloud-person,.crew-cloud-person--mrugesh { width: 100%; max-width: none; }
+  .crew-cloud-person--mrugesh { grid-column: 1 / span 2; grid-row: 1; width: 58%; }
+  .crew-cloud-person--prayag { grid-column: 1; grid-row: 2; }
+  .crew-cloud-person--pruthvi { grid-column: 2; grid-row: 2; }
+  .crew-app-composition { grid-template-columns: 1fr; justify-items: center; gap: 30px; }
+  .crew-phone,.crew-phone--sanskar { width: min(76vw,310px); flex: none; transform: none; }
+  .crew-phone--sanskar { grid-row: 1; }
+  .crew-phone--sara { grid-row: 2; }
+  .crew-phone--arnav { grid-row: 3; }
+  .crew-phone__frame { padding: 7px; border-radius: 25px; }
+  .crew-phone__screen { padding: 23px 7px 8px; border-radius: 18px; }
+  .crew-phone .crew-nameplate { min-height: 53px; padding: 8px 9px; }
+  .crew-phone .crew-nameplate strong { font-size: 14px; }
+  .crew-phone .crew-nameplate span { font-size: 10px; }
+}
+
+@media (max-width: 390px) {
+  .crew-layout { width: calc(100% - 30px); }
+  .crew-intro h2,.crew-chapter--cloud .crew-intro h2 { font-size: 19vw; }
+  .crew-chapter--app .crew-intro h2 { font-size: 15vw; }
+  .crew-core-composition { gap: 22px 11px; }
+  .crew-core-person .crew-nameplate { padding-inline: 6px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .crew-chapter__stage,.crew-person,.crew-phone,.crew-art,.crew-intro h2,.crew-nameplate { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}

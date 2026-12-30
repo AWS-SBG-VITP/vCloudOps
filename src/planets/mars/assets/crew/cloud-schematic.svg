@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 860" fill="none" preserveAspectRatio="none">
+  <g data-graphic="connections" stroke="#A74332" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path data-network-path="head" data-draw d="M720 259v84"/>
+    <path data-network-path="left" data-draw d="M720 259v82H256v98"/>
+    <path data-network-path="right" data-draw d="M720 259v82h464v98"/>
+    <path data-draw d="M256 439v36m928-36v36" stroke-dasharray="3 7" stroke-opacity=".62"/>
+  </g>
+  <g data-graphic="cloud" transform="translate(720 198)">
+    <path d="M-91 60h176c46 0 71-25 71-58 0-33-25-57-59-59-12-51-52-84-105-84-45 0-83 24-102 62-38-7-72 18-72 56 0 48 34 83 91 83Z" fill="#EEE8DC" stroke="#34383C" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M-49-17h94M-32 4h62" stroke="#A74332" stroke-width="2" stroke-linecap="round"/>
+    <path d="M-20 26h40" stroke="#909498" stroke-width="2" stroke-linecap="round"/>
+    <circle cx="0" cy="-76" r="4" fill="#A74332"/>
+  </g>
+  <g data-graphic="left-server" transform="translate(193 485)" stroke="#34383C" stroke-width="2">
+    <rect width="126" height="92" rx="8" fill="#EEE8DC"/>
+    <path d="M15 25h96M15 47h96M15 69h96" stroke="#909498"/>
+    <circle cx="28" cy="25" r="3.5" fill="#A74332"/><circle cx="28" cy="47" r="3.5" fill="#A74332"/><circle cx="28" cy="69" r="3.5" fill="#A74332"/>
+    <path d="M46 25h52m-52 22h52m-52 22h52" stroke="#909498" stroke-width="1.4"/>
+  </g>
+  <g data-graphic="right-database" transform="translate(1123 480)" stroke="#34383C" stroke-width="2">
+    <ellipse cx="61" cy="14" rx="52" ry="14" fill="#EEE8DC"/>
+    <path d="M9 14v70c0 9 23 17 52 17s52-8 52-17V14" fill="#EEE8DC"/>
+    <path d="M9 14c0 9 23 17 52 17s52-8 52-17M9 37c0 9 23 17 52 17s52-8 52-17M9 61c0 9 23 17 52 17s52-8 52-17"/>
+    <path d="M24 94h72" stroke="#A74332"/>
+  </g>
+  <g data-graphic="nodes" fill="#A74332">
+    <circle data-signal="head" cx="720" cy="343" r="6"/>
+    <circle data-signal="left" cx="256" cy="439" r="6"/>
+    <circle data-signal="right" cx="1184" cy="439" r="6"/>
+  </g>
+  <g data-graphic="dish" transform="translate(1282 222) rotate(12)" stroke="#909498" stroke-width="1.5">
+    <path d="M-31 3c11-26 36-34 58-21-3 27-24 44-53 40" stroke="#A74332" fill="#A74332" fill-opacity=".1"/>
+    <path d="m-5 13 12 34m-24 0H30M4 44v9m-28 0h55"/>
+    <path d="M-12-22 5-6" stroke="#34383C"/>
+  </g>
+  <g data-graphic="data-marks" stroke="#A74332" stroke-width="1.4" stroke-linecap="round" stroke-opacity=".65">
+    <path d="M360 522h53m-27-14 14 14-14 14M1027 522h53m-26-14-14 14 14 14"/>
+  </g>
+  <g data-graphic="register" stroke="#909498" stroke-opacity=".46">
+    <path d="M62 764h132M62 754v20m132-20v20M1245 764h130M1245 754v20m130-20v20"/>
+  </g>
+</svg>
