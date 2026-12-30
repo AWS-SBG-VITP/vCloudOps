@@ -4,6 +4,8 @@
   Portfolio: https://felipehdesign.com/
 */
 
+export const COMMUNITY_URL = 'https://chat.whatsapp.com/DCksdZE5cH2ChTyDUolMAy' // the WhatsApp community of the club
+
 export const CLUB_EVENTS = [
   {
     id: 'codewars-2027',
@@ -51,8 +53,8 @@ export const CLUB_EVENTS = [
     topics: ['Lambda', 'S3', 'CloudFront', 'Bedrock'],
     isRecurringOrTba: true,
     dateIST: null,
-    registrationUrl: 'https://discord.gg/yMZhKMhc2n',
-    registrationLabel: 'Join on Discord',
+    registrationUrl: COMMUNITY_URL,
+    registrationLabel: 'Join on WhatsApp',
     description:
       'Live hands-on cloud builds from scratch on AWS — serverless APIs with Lambda, S3 + CloudFront hosting, and Bedrock AI workflows.',
   },
