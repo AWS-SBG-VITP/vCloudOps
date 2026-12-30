@@ -1,0 +1,107 @@
+.event-popup {
+  width: min(780px, 100vw - 24px);
+  max-width: none;
+  max-height: calc(100dvh - 24px);
+  margin: auto;
+  padding: 0;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  border: 1px solid #7dd3fc59;
+  border-radius: 18px;
+  background: #060b1a;
+  color: #f8fafc;
+  box-shadow: 0 24px 70px #000c;
+}
+.flight .event-popup:focus {
+  outline: none;
+}
+.event-popup::backdrop {
+  background: #020308b3;
+}
+.event-popup-box {
+  display: grid;
+  gap: 12px;
+  padding: 0 16px 16px;
+}
+.event-popup header {
+  position: sticky;
+  top: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-right: -8px;
+  padding: 8px 0 4px;
+  background: #060b1a;
+}
+.event-popup h2 {
+  font: 700 22px/1.2 var(--font-display);
+}
+.event-popup header button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+}
+.event-popup header button:hover {
+  background: #ffffff1f;
+}
+.event-popup article {
+  --tone: #ffb347;
+  display: flex;
+  flex-direction: column;
+  padding: 16px;
+  border: 1px solid color-mix(in srgb, var(--tone) 35%, transparent);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--tone) 7%, transparent);
+  font: 400 15px/1.5 var(--font-main);
+}
+.event-popup article:nth-of-type(even) {
+  --tone: #7dd3fc;
+}
+.event-popup h3 {
+  font: 700 28px/1.1 var(--font-display);
+  color: var(--tone);
+}
+.event-popup-kind {
+  margin: 4px 0 8px;
+  font-weight: 700;
+}
+.event-popup-closes {
+  margin: 10px 0;
+  font-weight: 700;
+}
+.event-popup a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 46px;
+  margin-top: auto;
+  border-radius: 10px;
+  background: var(--tone);
+  color: #060b1a;
+  font-weight: 700;
+}
+.event-popup a:hover {
+  filter: brightness(1.12);
+}
+@media (min-width: 640px) {
+  .event-popup-box {
+    grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+  }
+  .event-popup header {
+    grid-column: 1 / -1;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .event-popup[open] {
+    animation: event-popup-in 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+}
+@keyframes event-popup-in {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+}

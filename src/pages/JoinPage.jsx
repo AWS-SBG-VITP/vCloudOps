@@ -11,9 +11,10 @@ import {
   Palette,
   Megaphone,
   ArrowUpRight,
-  DiscordLogo,
+  WhatsappLogo,
 } from '@phosphor-icons/react'
 import { handlePanelPointerMove } from '../components/SectorHud'
+import { COMMUNITY_URL } from '../data/events'
 
 const DOMAINS = [
   { id: 'app-dev', name: 'App Development', icon: DeviceMobile, category: 'technical', description: 'Native iOS and Android apps with real-time cloud sync.' },
@@ -56,17 +57,17 @@ export default function JoinPage() {
             Applications Opening Soon
           </h2>
           <p className="text-base sm:text-lg text-slate-200 leading-relaxed mb-8">
-            We haven&apos;t kicked off our recruitment drive just yet, but doors open shortly. Join our Discord community to catch announcements and weekly builder workshops.
+            We haven&apos;t kicked off our recruitment drive just yet, but doors open shortly. Join our WhatsApp community to catch announcements and weekly builder workshops.
           </p>
           <div className="flex flex-col sm:flex-row items-center gap-3 w-full sm:w-auto">
             <a
-              href="https://discord.gg/yMZhKMhc2n"
+              href={COMMUNITY_URL}
               target="_blank"
               rel="noopener noreferrer"
               className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-[#FF9900] hover:bg-[#FFB020] text-slate-950 font-bold text-sm transition-colors"
             >
-              <DiscordLogo weight="fill" className="w-4 h-4" />
-              <span>Join Discord</span>
+              <WhatsappLogo weight="fill" className="w-4 h-4" />
+              <span>Join on WhatsApp</span>
             </a>
             <button
               type="button"

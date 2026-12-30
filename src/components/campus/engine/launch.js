@@ -1,4 +1,5 @@
-// Take off: the club rocket leaves the lawn and the camera climbs with it, through night clouds into space.
+// Take off, drawn live: the club rocket leaves the lawn and the camera climbs with it, through night clouds into space.
+// The site plays a film of it instead when that is loaded; both start with the same view and ignite at the same moment.
 // Everything follows from the launch time L in seconds, so the shot looks the same on every device.
 import * as THREE from 'three'
 
@@ -92,7 +93,8 @@ void main(){ vec3 c; if(g>.5){ float d=length(u-.5)*2.; c=vec3(1.,.50,.17)*pow(m
 
 export function makeLaunch(U, rocket) {
   const pad = rocket.position.clone()
-  const shared = { L: { value: 0 }, H: { value: 0 }, fire: rocket.material.uniforms.fire }
+  const { uJet, uJetI } = rocket.material.uniforms
+  const shared = { L: { value: 0 }, H: { value: 0 }, fire: uJetI }
   const effects = [makePuffs(U, pad, shared), makeFire(U, pad, shared)]
   for (const mesh of effects) {
     mesh.frustumCulled = false
@@ -107,7 +109,7 @@ export function makeLaunch(U, rocket) {
     shared.L.value = L
     shared.H.value = H
     shared.fire.value = fire * (0.94 + 0.06 * Math.sin(L * 61))
-    rocket.position.y = pad.y + H
+    rocket.position.y = uJet.value.y = pad.y + H
     for (const mesh of effects) mesh.visible = true
     lamp.set(pad.x, H + 1.5, pad.z, 0.01 + 34 * fire)
 

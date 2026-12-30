@@ -25,6 +25,7 @@
 }
 .campus-view,
 .campus-view canvas,
+.campus-view video,
 .campus-landing,
 .campus-landing video {
   position: absolute;
@@ -80,15 +81,23 @@
     opacity 0.6s,
     visibility 0.6s;
 }
+.campus-view video,
 .campus-landing video {
   object-fit: cover;
+}
+/* the take off film waits over the live campus */
+.campus-view video {
+  opacity: 0;
+  pointer-events: none;
 }
 .campus[data-stage='tour'] .campus-landing {
   opacity: 0;
   visibility: hidden;
 }
-.campus-skip {
+.campus-flight {
   position: absolute;
+  display: flex;
+  gap: 8px;
   right: var(--gap);
   bottom: calc(var(--gap) + env(safe-area-inset-bottom));
 }
@@ -181,6 +190,11 @@
 }
 .campus-row ~ .campus-main {
   margin: 4px 8px 4px 0;
+}
+/* after picking an event the button is in view, also when the card is too short for the list */
+.campus-row ~ .campus-main:not(:disabled) {
+  position: sticky;
+  bottom: 0;
 }
 .campus-reopen {
   position: absolute;
@@ -445,6 +459,11 @@
   }
   .campus-walk {
     align-self: center;
+  }
+  /* the film has its credit at the bottom left */
+  .campus-flight {
+    flex-direction: column;
+    align-items: flex-end;
   }
   .campus-card {
     width: auto;

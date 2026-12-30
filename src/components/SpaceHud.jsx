@@ -3,10 +3,11 @@ import {
   GithubLogo,
   LinkedinLogo,
   InstagramLogo,
-  DiscordLogo,
+  WhatsappLogo,
   Cloud,
   X,
 } from '@phosphor-icons/react'
+import { COMMUNITY_URL } from '../data/events'
 import { worlds } from '../data/worlds'
 import { ambientAudio } from '../utils/ambientAudio'
 import ProximityCircle from './ProximityCircle'
@@ -18,7 +19,7 @@ const SOCIALS = [
   { icon: GithubLogo, label: 'GitHub', href: 'https://github.com/AWS-SBG-VITP' },
   { icon: LinkedinLogo, label: 'LinkedIn', href: 'https://www.linkedin.com/company/awssbgvit' },
   { icon: InstagramLogo, label: 'Instagram', href: 'https://www.instagram.com/awssbgvit' },
-  { icon: DiscordLogo, label: 'Discord', href: 'https://discord.gg/yMZhKMhc2n' },
+  { icon: WhatsappLogo, label: 'WhatsApp', href: COMMUNITY_URL },
   {
     icon: Cloud,
     label: 'AWS Builder Center',

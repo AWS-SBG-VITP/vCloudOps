@@ -28,7 +28,7 @@ export default function EventCalendarButton({ event }) {
         Add to Calendar
       </button>
       <p role="status" className="text-sm text-slate-300">
-        {downloadStarted && 'Download started. Open the .ics file in your calendar to save the workshop.'}
+        {downloadStarted && 'Download started. Open the .ics file in your calendar to save the event.'}
       </p>
     </div>
   )

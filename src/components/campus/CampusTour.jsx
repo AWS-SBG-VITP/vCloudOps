@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import {
   ChalkboardTeacher,
   MapTrifold,
@@ -9,12 +9,15 @@ import {
   Play,
   Presentation,
   Question,
+  SpeakerHigh,
+  SpeakerSlash,
   X,
 } from '@phosphor-icons/react'
 import '@fontsource/bangers/latin-400.css'
 import '@fontsource/rubik-wet-paint/latin-400.css'
 import '@fontsource/sedgwick-ave-display/latin-400.css'
 import { useReducedMotion } from '../../hooks/useReducedMotion'
+import { flightSound } from '../../utils/flightSound'
 import EventCalendarButton from '../EventCalendarButton'
 import { campusEvents } from './campusEvents'
 import AllEvents from './AllEvents'
@@ -84,9 +87,11 @@ function NextCard({ event, onRegister }) {
       <small>UPCOMING / {event.dateLabel === 'TBA' ? 'DATE TBA' : event.dateLabel}</small>
       <h2>{event.headline}</h2>
       <p>{event.description}</p>
-      <button className="campus-btn campus-main" onClick={onRegister}>
-        Register at the canteen
-      </button>
+      {!event.closed && (
+        <button className="campus-btn campus-main" onClick={onRegister}>
+          Register at the canteen
+        </button>
+      )}
     </>
   )
 }
@@ -122,7 +127,11 @@ function RegisterCard({ events }) {
           {picked ? 'Opening soon' : 'Pick an event'}
         </button>
       )}
-      {picked?.calendarStart && <EventCalendarButton event={picked} />}
+      {picked?.calendarStart && (
+        <div className="event-actions">
+          <EventCalendarButton event={picked} />
+        </div>
+      )}
     </>
   )
 }
@@ -155,6 +164,20 @@ function Card({ stop, events, onRegister }) {
 
 const cardName = (stop, { classroom, hall, next }) =>
   ['Look up', classroom?.headline, hall?.headline, next?.headline, 'Register', 'VIT Pune'][stop] ?? 'Details'
+
+function SoundButton() {
+  const on = useSyncExternalStore(flightSound.subscribe, flightSound.audible)
+  const Icon = on ? SpeakerHigh : SpeakerSlash
+  return (
+    <button
+      className="campus-btn campus-play"
+      aria-label={on ? 'Turn the sound off' : 'Turn the sound on'}
+      onClick={flightSound.toggle}
+    >
+      <Icon weight="fill" size={20} />
+    </button>
+  )
+}
 
 function Tag({ place }) {
   return (
@@ -235,6 +258,21 @@ export default function CampusTour({ landing, list, onList, onArrived, onFail, s
     })
   }, [reduced])
 
+  // the sound of the landing follows the film
+  useEffect(() => {
+    if (landed) return
+    const clip = video.current
+    if (navigator.userActivation?.hasBeenActive) flightSound.unlock()
+    let frame = requestAnimationFrame(function follow() {
+      flightSound.landing(clip.currentTime)
+      frame = requestAnimationFrame(follow)
+    })
+    return () => {
+      cancelAnimationFrame(frame)
+      flightSound.stop(clip.ended ? 4 : 0.8)
+    }
+  }, [landed])
+
   useEffect(() => {
     if (started) tour.current.enter()
   }, [started])
@@ -311,9 +349,12 @@ export default function CampusTour({ landing, list, onList, onArrived, onFail, s
       />
 
       {launching && (
-        <button autoFocus className="campus-btn campus-skip" onClick={() => tour.current.launch()}>
-          Skip takeoff »
-        </button>
+        <div className="campus-flight">
+          <SoundButton />
+          <button autoFocus className="campus-btn campus-skip" onClick={() => tour.current.launch()}>
+            Skip takeoff »
+          </button>
+        </div>
       )}
       {started && !launching && (
         <>
@@ -411,9 +452,12 @@ export default function CampusTour({ landing, list, onList, onArrived, onFail, s
             onError={() => setLanded(true)}
           />
           {!landed && !landing && (
-            <button className="campus-btn campus-skip" onClick={() => setLanded(true)}>
-              Skip landing »
-            </button>
+            <div className="campus-flight">
+              <SoundButton />
+              <button className="campus-btn campus-skip" onClick={() => setLanded(true)}>
+                Skip landing »
+              </button>
+            </div>
           )}
         </div>
       )}

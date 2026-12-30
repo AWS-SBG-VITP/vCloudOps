@@ -1,7 +1,7 @@
 import { useLocation, useNavigate } from 'react-router-dom'
 import {
   GithubLogo,
-  DiscordLogo,
+  WhatsappLogo,
   LinkedinLogo,
   InstagramLogo,
   EnvelopeSimple,
@@ -9,6 +9,7 @@ import {
   ArrowUpRight,
   Cloud,
 } from '@phosphor-icons/react'
+import { COMMUNITY_URL } from '../data/events'
 import { scrollToTarget, scrollToTop } from '../utils/smoothScroll'
 import { handlePanelPointerMove } from './SectorHud'
 import MagneticButton from './MagneticButton'
@@ -24,7 +25,7 @@ const SOCIAL_LINKS = [
   { icon: GithubLogo, label: 'GitHub', href: 'https://github.com/AWS-SBG-VITP' },
   { icon: LinkedinLogo, label: 'LinkedIn', href: 'https://www.linkedin.com/company/awssbgvit' },
   { icon: InstagramLogo, label: 'Instagram', href: 'https://www.instagram.com/awssbgvit' },
-  { icon: DiscordLogo, label: 'Discord', href: 'https://discord.gg/yMZhKMhc2n' },
+  { icon: WhatsappLogo, label: 'WhatsApp', href: COMMUNITY_URL },
   {
     icon: Cloud,
     label: 'AWS Builder Center',

@@ -1,6 +1,7 @@
 import { useMemo } from 'react'
 import { ArrowRight, ArrowUpRight, MapPin } from '@phosphor-icons/react'
 import '@fontsource/bangers/latin-400.css'
+import { closingTime } from '../data/events'
 import { getCalendarTimes } from '../utils/eventCalendar'
 import { campusEvents } from './campus/campusEvents'
 import { STOPS } from './campus/stops'
@@ -31,7 +32,9 @@ function Ticket({ event, past, picture, onVisit }) {
       <div className="event-info">
         {!past && (
           <small className="event-status" data-open={Boolean(open)}>
-            {open ? 'Registration open' : 'Registration opens soon'}
+            {open
+              ? 'Registration open' + (event.registrationCloses ? ` until ${closingTime(event)}` : '')
+              : `Registration ${event.closed ? 'closed' : 'opens soon'}`}
           </small>
         )}
         <h4>{event.headline}</h4>

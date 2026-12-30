@@ -6,8 +6,10 @@ import { usePageMeta } from '../hooks/usePageMeta'
 import { useReducedMotion } from '../hooks/useReducedMotion'
 import SpaceBackground from '../components/SpaceBackground'
 import SpaceHud from '../components/SpaceHud'
+import EventPopup from '../components/EventPopup'
 import StoryChapters from '../components/StoryChapters'
 import Surface from '../components/Surface'
+import { flightSound } from '../utils/flightSound'
 import { createFlight, shortestTrip, WORLD_SPACING } from '../utils/spaceCamera'
 import { worlds, destination, opensWithTour } from '../data/worlds'
 import './Orbit.css'
@@ -218,6 +220,7 @@ export default function Home() {
     const idx = ((slot % worlds.length) + worlds.length) % worlds.length
     const nearest = worlds[idx]
     flight.departing = true
+    if (opensWithTour(nearest) && !reduced) flightSound.unlock()
     navigate('/' + nearest.id, { state: { fromOrbit: true } })
   }
   const leave = () => {
@@ -263,7 +266,7 @@ export default function Home() {
       if (
         e.ctrlKey ||
         menu ||
-        e.target.closest?.('.mobile-cockpit, .desktop-cockpit') ||
+        e.target.closest?.('.mobile-cockpit, .desktop-cockpit, dialog') ||
         flight.phase === 'LANDED' ||
         flight.phase === 'LANDING' ||
         flight.phase === 'TAKEOFF'
@@ -278,7 +281,7 @@ export default function Home() {
     const start = (e) => {
       touchY =
         !menu &&
-        !e.target.closest?.('.mobile-cockpit, .desktop-cockpit') &&
+        !e.target.closest?.('.mobile-cockpit, .desktop-cockpit, dialog') &&
         (flight.phase === 'HUB' || flight.phase === 'TRAVEL') &&
         e.touches.length === 1
           ? e.touches[0].clientY
@@ -342,6 +345,7 @@ export default function Home() {
         <SpaceHud {...{ world, flight: flightRef, go, land, phase, menu, setMenu }} />
         <StoryChapters {...{ world, setHover, target, land }} />
       </div>
+      {phase === 'HUB' && !menu && <EventPopup />}
       {!inSpace && <Surface
         key={world.id}
         world={world}
