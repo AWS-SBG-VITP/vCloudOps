@@ -165,7 +165,7 @@ function Tag({ place }) {
 }
 
 /** The 3D campus. onFail gets the reason when it cannot run, so the page can show the plain event list. */
-export default function CampusTour({ onFail }) {
+export default function CampusTour({ onFail, setLaunch }) {
   const reduced = useReducedMotion()
   const events = useMemo(() => campusEvents(), [])
   const root = useRef(null)
@@ -177,13 +177,13 @@ export default function CampusTour({ onFail }) {
   const [progress, setProgress] = useState(0.05)
   const [ready, setReady] = useState(false)
   const [landed, setLanded] = useState(reduced)
-  const [state, setState] = useState({ stop: 0, there: false, moving: false, auto: false })
+  const [state, setState] = useState({ stop: 0, there: false, moving: false, auto: false, launching: false })
   const [closedAt, setClosedAt] = useState(-1) // stop whose card the visitor closed
   const [intro, setIntro] = useState(-1) // open step of the first-visit guide, -1 when closed
   const firstVisit = useRef(!introSeen())
   const [touch] = useState(() => window.matchMedia('(pointer: coarse)').matches)
   const [shape] = useState(() => (window.innerHeight > window.innerWidth ? 'phone' : 'laptop'))
-  const { stop, there, moving, auto } = state
+  const { stop, there, moving, auto, launching } = state
   const started = ready && landed
   const onFailRef = useRef(onFail)
   useEffect(() => {
@@ -211,11 +211,13 @@ export default function CampusTour({ onFail }) {
     })
     made.attachInput(root.current)
     tour.current = made
+    setLaunch(made.launch)
     return () => {
+      setLaunch(null)
       made.destroy()
       setReady(false)
     }
-  }, [events, reduced])
+  }, [events, reduced, setLaunch])
 
   // the landing clip plays while the campus loads behind it
   useEffect(() => {
@@ -280,6 +282,7 @@ export default function CampusTour({ onFail }) {
       data-stage={started ? 'tour' : landed ? 'waiting' : 'landing'}
       data-stop={STOPS[stop].id}
       data-there={there}
+      data-launching={launching}
     >
       <div
         ref={host}
@@ -288,7 +291,12 @@ export default function CampusTour({ onFail }) {
         aria-label="Live 3D view of the VIT Pune campus at night"
       />
 
-      {started && (
+      {launching && (
+        <button autoFocus className="campus-btn campus-skip" onClick={() => tour.current.launch()}>
+          Skip takeoff »
+        </button>
+      )}
+      {started && !launching && (
         <>
           <p className="sr-only" role="status">
             {STOPS[stop].name}

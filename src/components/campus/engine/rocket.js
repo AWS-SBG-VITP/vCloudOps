@@ -211,10 +211,10 @@ export async function makeRocket(U, rest) {
   const map = await paintJob(rest)
   const material = new THREE.ShaderMaterial({
     side: THREE.DoubleSide,
-    uniforms: { map: { value: map }, uSun: U.uSun },
-    vertexShader: `attribute vec3 tint; attribute vec2 gloss; varying vec3 n,w,vT; varying vec2 u,vG;
-void main(){ u=uv; vT=tint; vG=gloss; vec4 q=modelMatrix*vec4(position,1.); w=q.xyz; n=mat3(modelMatrix)*normal; gl_Position=projectionMatrix*viewMatrix*q; }`,
-    fragmentShader: `varying vec3 n,w,vT; varying vec2 u,vG; uniform sampler2D map; uniform vec3 uSun;
+    uniforms: { map: { value: map }, uSun: U.uSun, fire: { value: 0 } }, // fire: how bright the engines burn
+    vertexShader: `attribute vec3 tint; attribute vec2 gloss; varying vec3 n,w,vT; varying vec2 u,vG; varying float up;
+void main(){ u=uv; up=max(position.y,0.)+1.4*max(0.,length(position.xz)-1.1); vT=tint; vG=gloss; vec4 q=modelMatrix*vec4(position,1.); w=q.xyz; n=mat3(modelMatrix)*normal; gl_Position=projectionMatrix*viewMatrix*q; }`,
+    fragmentShader: `varying vec3 n,w,vT; varying vec2 u,vG; varying float up; uniform sampler2D map; uniform vec3 uSun; uniform float fire;
 const vec3 MOON=vec3(.10,.09,.24),UP=vec3(.12,.08,.32),SIDE=vec3(.22,.11,.30),DOWN=vec3(.13,.08,.16);
 vec3 env(vec3 d){ return mix(mix(SIDE,UP,smoothstep(0.,.75,d.y)),DOWN,smoothstep(.06,-.22,d.y)); }
 void main(){ vec3 N=normalize(n),V=normalize(cameraPosition-w),p=texture2D(map,u).rgb; if(dot(N,V)<0.) N=-N;
@@ -223,6 +223,7 @@ void main(){ vec3 N=normalize(n),V=normalize(cameraPosition-w),p=texture2D(map,u
  vec3 F0=mix(vec3(.045),b,mt),F=F0+(1.-F0)*pow(1.-max(dot(V,H),0.),5.);
  vec3 c=b*(1.-mt)*(nl*MOON+mix(DOWN,UP,N.y*.5+.5)*.75+SIDE*.25)+min(a*a/(3.14*q*q),30.)*F*nl*MOON*.25/(nv+.2);
  c+=(F0+(1.-F0)*pow(1.-nv,5.)*(1.-rg*.6))*env(reflect(-V,N))*(1.-rg*.55);
+ c+=(b+.05)*vec3(2.6,1.05,.32)*fire*exp(-up*.42)*(.65-.35*N.y);
  c=c*(2.51*c+.03)/(c*(2.43*c+.59)+.14); c=pow(clamp(c,0.,1.),vec3(1./2.2));
  gl_FragColor=vec4(mix(c,vec3(.15,.045,.21),smoothstep(.34,.12,nv)*.55),1.); }`,
   })

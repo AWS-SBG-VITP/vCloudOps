@@ -26,6 +26,10 @@ export default function Home() {
   const root = useRef(null)
   const previous = useRef(location.key)
   const timelineRef = useRef(null)
+  const launch = useRef(null) // a 3D tour can show its own take off first
+  const setLaunch = useCallback((show) => {
+    launch.current = show
+  }, [])
   const { world: next, surface } = route
   usePageMeta(
     !surface
@@ -50,6 +54,7 @@ export default function Home() {
     const change = (value) => {
       flight.phase = value
       flight.departing = false
+      if (value !== 'TAKEOFF') delete el.dataset.launched
       setPhase(value)
       flight.wake()
     }
@@ -90,15 +95,17 @@ export default function Home() {
       else if (!trip)
         requestAnimationFrame(() => target.current?.parentElement.focus({ preventScroll: true }))
     }
-    el.style.setProperty('--atmosphere', flight.zoom)
-    el.style.setProperty('--touchdown', flight.zoom)
+    const showGround = () => {
+      const blend = (start, duration) => Math.min(1, Math.max(0, (flight.zoom - start) / duration))
+      el.style.setProperty('--atmosphere', next.station ? blend(0.69, 0.18) : blend(0.58, 0.26))
+      el.style.setProperty('--touchdown', next.station ? blend(0.92, 0.08) : blend(0.84, 0.16))
+    }
+    showGround()
     const timeline = gsap.timeline({
       onComplete: finish,
       onUpdate: () => {
         flight.wake()
-        const blend = (start, duration) => Math.min(1, Math.max(0, (flight.zoom - start) / duration))
-        el.style.setProperty('--atmosphere', next.station ? blend(0.69, 0.18) : blend(0.58, 0.26))
-        el.style.setProperty('--touchdown', next.station ? blend(0.92, 0.08) : blend(0.84, 0.16))
+        showGround()
         el.style.setProperty('--story', Math.min(1, flight.story))
       },
     })
@@ -199,11 +206,20 @@ export default function Home() {
     flight.departing = true
     navigate('/' + nearest.id, { state: { fromOrbit: true } })
   }
-  const takeoff = () => {
-    if (flightRef.current.phase !== 'LANDED' || flightRef.current.departing) return
+  const leave = () => {
     flightRef.current.departing = true
     if (location.state?.fromOrbit) navigate(-1)
     else navigate('/#' + world.id)
+  }
+  const takeoff = () => {
+    const flight = flightRef.current
+    if (flight.phase !== 'LANDED' || flight.departing) return
+    const launched = launch.current?.(() => {
+      flight.zoom = 0.58 // already in space: the planet is close and its ground is out of sight
+      root.current.dataset.launched = ''
+      leave()
+    })
+    if (!launched) leave()
   }
 
   useEffect(() => {
@@ -318,6 +334,7 @@ export default function Home() {
         takeoff={takeoff}
         ready={phase === 'LANDED'}
         setCovered={setCovered}
+        setLaunch={setLaunch}
       />}
     </div>
   )

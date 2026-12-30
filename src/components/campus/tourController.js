@@ -1,6 +1,7 @@
 // Runs the campus tour: the clock, the camera, scroll and touch, and how sharp the picture is.
 // React only shows what this reports through onChange.
 import { makeLive } from './engine/live'
+import { LAUNCH_SECONDS } from './engine/launch'
 import paths from './paths.json'
 import { LAST, PINS, STOPS } from './stops'
 
@@ -12,6 +13,7 @@ const FONTS = [
   '700 40px "JetBrains Mono"',
 ]
 const PHOTOS = [1, 2, 3].map((n) => `/campus/outing-${n}.jpg`)
+const DIP = 0.28 // seconds the picture takes to go dark, and to open again
 const AFTER_STARS = 34 // tour time at which the star show is over
 const spots = Object.fromEntries(paths.map((spot) => [spot.id, spot]))
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x))
@@ -47,6 +49,7 @@ export function createTour({ host, pins, events, reduced, onProgress, onReady, o
   let inside = ''
   let flight = null
   let reported = ''
+  let launching = null // the take off that is on screen
   let guide = null // while the intro is open, scrolls and swipes go there first
 
   const width = () => host.clientWidth || window.innerWidth
@@ -55,7 +58,7 @@ export function createTour({ host, pins, events, reduced, onProgress, onReady, o
   const moving = () => Boolean(flight) || T < STOPS[stop].arrive || T > STOPS[stop].rest + 0.01
 
   function report() {
-    const state = { stop, there, moving: moving(), auto }
+    const state = { stop, there, moving: moving(), auto, launching: Boolean(launching) }
     const key = JSON.stringify(state)
     if (key === reported) return
     reported = key
@@ -165,7 +168,7 @@ export function createTour({ host, pins, events, reduced, onProgress, onReady, o
   }
 
   function goTo(index, fromMenu = false) {
-    if (!running) return
+    if (!running || launching) return
     index = clamp(index, 0, LAST)
     flight?.finish()
     if (index === stop && there) return
@@ -187,7 +190,7 @@ export function createTour({ host, pins, events, reduced, onProgress, onReady, o
 
   // One scroll or swipe is one stop. While moving, it speeds up or turns around.
   function step(direction) {
-    if (!running || guide?.(direction)) return
+    if (!running || launching || guide?.(direction)) return
     auto = false
     if (flight) {
       flight.speed = 2
@@ -232,6 +235,48 @@ export function createTour({ host, pins, events, reduced, onProgress, onReady, o
     skipFlight()
   }
 
+  // ---------- take off: the club rocket launches and the camera goes up with it ----------
+  // Returns false when there is nothing to show, so the visitor leaves at once. A second call skips to the end.
+  function launch(done) {
+    if (!running || reduced) return false
+    if (launching) {
+      endLaunch()
+      return true
+    }
+    flight?.finish()
+    auto = false
+    // from the lawn the camera turns to the rocket, from anywhere else the picture dips to dark and opens there
+    const onLawn = stop === 0 && there
+    there = false
+    launching = { t: onLawn ? 0 : -DIP, from: view, onLawn, stars: onLawn ? T : AFTER_STARS, done }
+    report()
+    return true
+  }
+
+  function endLaunch() {
+    const { done } = launching
+    running = false
+    cancelAnimationFrame(frameId)
+    host.style.opacity = 0
+    done()
+  }
+
+  function fly(ms) {
+    const job = launching
+    const t = (job.t += ms / 1000)
+    host.style.opacity = t < 0 ? -t / DIP : clamp(job.onLawn ? 1 : t / DIP, 0, 1) * clamp((LAUNCH_SECONDS - t) / 0.5, 0, 1)
+    if (t < 0) return
+    view = live.launch(t, width(), height())
+    if (job.onLawn && t < 1) {
+      const k = 1 - t * t * (3 - 2 * t)
+      const turn = Math.atan2(Math.sin(job.from.yaw - view.yaw), Math.cos(job.from.yaw - view.yaw))
+      for (const axis of ['x', 'y', 'z', 'pitch', 'fov']) view[axis] += (job.from[axis] - view[axis]) * k
+      view.yaw += turn * k
+    }
+    job.stars = Math.min(AFTER_STARS, job.stars + (ms / 1000) * 3)
+    if (t >= LAUNCH_SECONDS) endLaunch()
+  }
+
   // ---------- name tags over the whole campus ----------
   function placePins() {
     if (stop !== LAST || !there) return
@@ -260,12 +305,15 @@ export function createTour({ host, pins, events, reduced, onProgress, onReady, o
     const ms = now - last
     last = now
     const dt = Math.min(70, ms)
-    if (flight) flight.go(dt)
+    if (launching) fly(dt)
+    else if (flight) flight.go(dt)
     else tick(dt)
+    if (!running) return // the take off just ended
     clock += dt / 1000
     pace(ms)
     if (!live) return
-    const time = { T: clock, dt: dt / 1000, tour: flight ? AFTER_STARS : T, fly: Boolean(flight) }
+    const stars = launching ? launching.stars : flight ? AFTER_STARS : T
+    const time = { T: clock, dt: dt / 1000, tour: stars, fly: Boolean(flight) }
     inside = live.draw({ ...view, ...time, w: width(), h: height() })
     placePins()
     report()
@@ -415,5 +463,5 @@ export function createTour({ host, pins, events, reduced, onProgress, onReady, o
     fail('This browser could not open the 3D campus, so here is the event list.')
   })
 
-  return { enter, goTo, step, skipFlight, toggleAuto, setGuide, attachInput, destroy }
+  return { enter, goTo, step, skipFlight, toggleAuto, setGuide, launch, attachInput, destroy }
 }

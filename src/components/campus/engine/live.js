@@ -3,6 +3,7 @@ import * as THREE from 'three'
 import { createWorld, makeRest } from './world.js'
 import { LOGO } from './signs.js'
 import { makeRocket } from './rocket.js'
+import { makeLaunch } from './launch.js'
 import { makeRoom } from './rooms.js'
 import { DOOR, makeTrack } from './route.js'
 const cl = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)),
@@ -231,7 +232,9 @@ export async function makeLive(
     rooms[r].back.visible = true
   }
   await rest()
-  world.scene.add(await makeRocket(U, rest))
+  const rocket = await makeRocket(U, rest),
+    launch = makeLaunch(U, rocket)
+  world.scene.add(rocket, ...launch.effects)
   say(0.75)
   // each door: an opening that lets the other side be drawn through it, and two leaves that swing, on both sides of the wall
   const hole = () =>
@@ -677,6 +680,7 @@ export async function makeLive(
   return {
     draw,
     tour,
+    launch: launch.at,
     size,
     way,
     settle,

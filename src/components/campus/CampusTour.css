@@ -88,6 +88,10 @@
   right: var(--gap);
   bottom: calc(var(--gap) + env(safe-area-inset-bottom));
 }
+/* only the rocket is on screen during a take off */
+.surface:has(.campus[data-launching='true']) > header {
+  visibility: hidden;
+}
 .campus-busy {
   position: absolute;
   left: 50%;

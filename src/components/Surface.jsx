@@ -1,7 +1,7 @@
 import { Suspense, useEffect, useRef, useState } from 'react'
 import { Socials } from './SpaceHud'
 
-export default function Surface({ world, takeoff, ready, setCovered }) {
+export default function Surface({ world, takeoff, ready, setCovered, setLaunch }) {
   const { Content, Tour, loadTour } = world
   // Worlds with a 3D tour show only the tour. The normal page is its backup: data saver, or 3D that cannot run.
   const [tour, setTour] = useState(() => Boolean(Tour) && !navigator.connection?.saveData)
@@ -75,7 +75,7 @@ export default function Surface({ world, takeoff, ready, setCovered }) {
       </section>
       {showTour && (
         <Suspense fallback={null}>
-          <Tour onFail={showBackup} />
+          <Tour onFail={showBackup} setLaunch={setLaunch} />
         </Suspense>
       )}
       {!tour && (
