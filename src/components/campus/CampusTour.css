@@ -182,6 +182,11 @@
 .campus-row ~ .campus-main {
   margin: 4px 8px 4px 0;
 }
+/* after picking an event the button is in view, also when the card is too short for the list */
+.campus-row ~ .campus-main:not(:disabled) {
+  position: sticky;
+  bottom: 0;
+}
 .campus-reopen {
   position: absolute;
   left: var(--gap);

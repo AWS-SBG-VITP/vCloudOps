@@ -84,9 +84,11 @@ function NextCard({ event, onRegister }) {
       <small>UPCOMING / {event.dateLabel === 'TBA' ? 'DATE TBA' : event.dateLabel}</small>
       <h2>{event.headline}</h2>
       <p>{event.description}</p>
-      <button className="campus-btn campus-main" onClick={onRegister}>
-        Register at the canteen
-      </button>
+      {!event.closed && (
+        <button className="campus-btn campus-main" onClick={onRegister}>
+          Register at the canteen
+        </button>
+      )}
     </>
   )
 }
@@ -122,7 +124,11 @@ function RegisterCard({ events }) {
           {picked ? 'Opening soon' : 'Pick an event'}
         </button>
       )}
-      {picked?.calendarStart && <EventCalendarButton event={picked} />}
+      {picked?.calendarStart && (
+        <div className="event-actions">
+          <EventCalendarButton event={picked} />
+        </div>
+      )}
     </>
   )
 }

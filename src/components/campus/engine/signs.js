@@ -34,6 +34,12 @@ function twoLines(text) {
   return best
 }
 
+// The big words of the next event on two lines; a name of one word gets its tagline below it.
+function nextTitle(event) {
+  const [a, b] = twoLines((event?.headline ?? 'Something new').toUpperCase())
+  return [a, b || (event?.tagline ?? '').toUpperCase()]
+}
+
 function chip(x, left, top, size) {
   x.save()
   x.translate(left, top)
@@ -161,7 +167,7 @@ export const signs = {
     ])
     chip(x, 1390, 70, 130)
     write(x, 'UPCOMING', 90, 150, 54, MONO, '#ffe14d', 1200, 700)
-    const [a, b] = twoLines((event?.headline ?? 'Something new').toUpperCase())
+    const [a, b] = nextTitle(event)
     write(x, a, 84, 390, 226, COMIC, '#fff', 1430)
     write(x, b, 84, 600, 226, COMIC, '#fff', 1430)
     if (!event) return canvas
@@ -181,10 +187,10 @@ export const signs = {
     chip(x, 80, 90, 250)
     write(x, 'AWS SBG', 370, 200, 104, PLAIN, '#fff', Infinity, 700)
     write(x, '× VIT PUNE', 370, 318, 104, PLAIN, '#ffd23f', Infinity, 700)
-    const [a, b] = twoLines((event?.headline ?? 'Something new').toUpperCase())
+    const [a, b] = nextTitle(event)
     write(x, a, 80, 530, 118, COMIC, '#fff', 1120)
     write(x, b, 80, 655, 118, COMIC, '#fff', 1120)
-    write(x, 'Register: fruit canteen', 80, 760, 52, MONO, '#ffd23f', 1120, 700)
+    if (!event?.closed) write(x, 'Register: fruit canteen', 80, 760, 52, MONO, '#ffd23f', 1120, 700)
     return canvas
   },
 

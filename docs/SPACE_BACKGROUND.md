@@ -37,7 +37,7 @@ Pointer movement shifts the camera slightly after docking. Labels, section conte
 1. Add a record in `src/data/worlds.js` with a unique id, planet name, heading lines, intro, surface title, accent, spin speed and lazy React component. Use the rings flag for an inclined ring plane. Set station, approach and approachSeconds to enable an orbital visit, name its location and configure the button and timing. Order determines travel sequence and numbering.
 2. Add a local equirectangular WebP at `public/textures/<lowercase planet>.webp` and a transparent ridge at `public/horizons/<id>.webp`. Keep the top clear for the shared sky. The sphere and ring extents derive from the measured .globe element in StoryChapters. Change grid sizing in Orbit.css, never by offsetting the shader independently.
 3. Add the surface path to the host rewrites. Verify the dot row fits the narrowest viewport. Keep section content in normal document flow. Surface already supplies the main landmark, H1, Take Off control, footer and sky.
-4. Update existing events in `src/data/events.js`. Preserve the IST date fields and registration URLs. Roster changes belong in TeamSection and must pass `npm run roster:check`. Gallery captions and image paths live in GallerySection.
+4. Update existing events in `src/data/events.js`. Preserve the IST date fields and registration URLs. Set `registrationCloses` to put an event in the home page pop-up until then. Roster changes belong in TeamSection and must pass `npm run roster:check`. Gallery captions and image paths live in GallerySection.
 
 ## Artwork
 

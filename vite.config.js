@@ -33,6 +33,8 @@ const prerenderedBody = {
       <section id="events">
         <h2>Level Up Your Cloud Craft</h2>
         <ul>
+          <li><strong>CodeWars: Team Coding Contest</strong> (24 Jan 2027, Online; finals 7 Feb 2027, VIT Pune) — Coding problems for teams of 1 to 3 from any college. <a href="https://unstop.com/o/6a13woZ">Register on Unstop</a></li>
+          <li><strong>Rogue Protocol: Team AI and ML Contest</strong> (27 Jan 2027, Online; finals 7 Feb 2027, VIT Pune) — Machine learning for teams of 2 to 4, beginners welcome. <a href="https://unstop.com/o/T4OUJwW">Register on Unstop</a></li>
           <li><strong>RAG &amp; Roll: Intro to AWS and CNCF</strong> (5 Dec 2026, New Seminar Hall, VIT Pune) — Build your own AI chatbot on AWS and get started with Cloud Native &amp; CNCF.</li>
           <li><strong>Commit to Git: Hands-On Git &amp; GitHub Workshop</strong> (12 Oct 2026, Classroom, VIT Pune) — Repository management, branching, and real-world pull requests.</li>
           <li><strong>Weekly AWS Builder Workshops</strong> (Every Sunday, Online Live) — Serverless APIs with AWS Lambda, Amazon S3, CloudFront, and Amazon Bedrock.</li>

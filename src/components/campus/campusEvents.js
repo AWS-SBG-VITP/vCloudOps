@@ -1,12 +1,18 @@
-import { CLUB_EVENTS, partitionEventsByIST } from '../../data/events'
+import { CLUB_EVENTS, partitionEventsByIST, takesSignups } from '../../data/events'
+
+const isClosed = (event, now) => Boolean(event.registrationCloses) && !takesSignups(event, now)
 
 // "RAG & Roll: Intro to AWS and CNCF" becomes big words and small words for the signs and cards.
 // An event can set shortTitle in data/events.js when the part before the colon is not the name people know.
-function withHeadline(event) {
+// After its first round an event shows its finals, and after registrationCloses it has no link to sign up any more.
+function withHeadline(event, now) {
   if (!event) return null
   const [first, ...rest] = event.title.split(': ')
+  const closed = isClosed(event, now)
   return {
     ...event,
+    ...(Date.parse(event.calendarEnd) < now && event.finals),
+    ...(closed && { closed, registrationUrl: null }),
     headline: event.shortTitle ?? first,
     tagline: event.shortTitle ? '' : rest.join(': '),
   }
@@ -21,18 +27,18 @@ export function campusEvents(events = CLUB_EVENTS, now = new Date()) {
   const dated = upcoming
     .filter((ev) => ev.dateIST)
     .sort((a, b) => Date.parse(a.dateIST) - Date.parse(b.dateIST))
-  const next = dated[0] ?? upcoming.find((ev) => ev.dateLabel === 'TBA') ?? upcoming[0]
+  const next = dated.find((ev) => !isClosed(ev, now)) ?? dated[0] ?? upcoming.find((ev) => ev.dateLabel === 'TBA') ?? upcoming[0]
   // the stop of the tour where an event is shown (see stops.js); everything you can sign up for is at the canteen
   const stops = new Map([[next?.id, 3], [hall?.id, 2], [classroom?.id, 1]])
-  const listed = (events, stop) => events.map((ev) => ({ ...withHeadline(ev), place: stops.get(ev.id) ?? stop }))
+  const listed = (events, stop) => events.map((ev) => ({ ...withHeadline(ev, now), place: stops.get(ev.id) ?? stop }))
   return {
     list: {
       upcoming: listed([...dated, ...upcoming.filter((ev) => !dated.includes(ev))], 4),
       past: listed(past),
     },
-    classroom: withHeadline(classroom),
-    hall: withHeadline(hall),
-    next: withHeadline(next),
-    signups: upcoming.map(withHeadline),
+    classroom: withHeadline(classroom, now),
+    hall: withHeadline(hall, now),
+    next: withHeadline(next, now),
+    signups: upcoming.filter((ev) => !isClosed(ev, now)).map((ev) => withHeadline(ev, now)),
   }
 }
