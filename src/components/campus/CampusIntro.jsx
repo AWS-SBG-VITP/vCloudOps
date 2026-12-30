@@ -43,7 +43,7 @@ function Events({ events }) {
           </li>
         ))}
       </ul>
-      <p>Pick a place in this menu to go straight there.</p>
+      <p>Pick a place in this menu to go straight there, or open All events at the top.</p>
     </>
   )
 }

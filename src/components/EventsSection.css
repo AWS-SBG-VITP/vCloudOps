@@ -1,361 +1,262 @@
-.events-split-section {
-  position: relative;
-  z-index: 20;
-  width: 100%;
-  overflow-x: clip;
-  overflow-y: visible;
+/* All events, as tickets. Used over the 3D campus and as the page without it. */
+.events {
+  --page: #0d0724;
+  --ticket: #1a1138;
+  --line: rgba(201, 182, 255, 0.24);
+  --soft: #cbd5e1;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 24px 16px 48px;
   color: #f8fafc;
+  font: 500 15px/1.55 var(--font-main);
+}
+.events h2,
+.events h4 {
+  font-family: Bangers, var(--font-display);
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  line-height: 1.05;
+}
+.events h2 {
+  font-size: clamp(44px, 7vw, 72px);
+}
+.events > p {
+  color: var(--soft);
+  font-size: 16px;
+}
+.events h3 {
+  margin: 32px 0 14px;
+  font: 700 20px/1.3 var(--font-display);
 }
 
-/* Isolated ambient glows so native position: sticky is never clipped */
-.events-backdrop {
+/* phone: date and picture on top, tear line, then the details */
+.event-ticket {
+  --cut: 136px;
+  position: relative;
+  display: grid;
+  grid: 'date picture' var(--cut) 'info info' auto / 112px 1fr;
+  margin-bottom: 16px;
+  overflow: clip; /* not hidden: focus on a button would scroll the ticket a little */
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--ticket);
+}
+.event-date {
+  grid-area: date;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 8px;
+  background: #ffd23f;
+  color: #1d1226;
+  font: 700 13px/1.3 var(--font-main);
+  text-align: center;
+}
+.event-date b {
+  font: 400 50px/1 Bangers, var(--font-display);
+  text-transform: uppercase;
+}
+.event-ticket[data-past='true'] .event-date {
+  background: #372a66;
+  color: #ece6ff;
+}
+/* the tear line, with a hole at both ends */
+.event-info {
+  grid-area: info;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 0;
+  padding: 16px 18px 20px;
+  border-top: 2px dashed var(--page);
+}
+.event-ticket::before,
+.event-ticket::after {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  top: calc(var(--cut) - 10px);
+  left: -11px;
+  width: 20px;
+  height: 20px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--page);
+}
+.event-ticket::after {
+  right: -11px;
+  left: auto;
+}
+.event-status {
+  font: 700 13px/1.4 var(--font-main);
+  color: #ffc04d;
+}
+.event-status[data-open='true'] {
+  color: #6ee7b7;
+}
+.events h4 {
+  font-size: 32px;
+}
+.event-tagline {
+  margin-top: -4px;
+  font-weight: 700;
+}
+.event-info p:not(.event-tagline, .event-venue) {
+  max-width: 62ch;
+  color: var(--soft);
+}
+.event-venue {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  color: #c9b6ff;
+  font-weight: 700;
+}
+.event-venue svg {
+  flex: none;
+}
+.event-topics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.event-topics li {
+  padding: 3px 10px;
+  border-radius: 6px;
+  background: rgba(201, 182, 255, 0.12);
+  font-size: 13px;
+}
+.event-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 6px;
+}
+.event-actions a,
+.event-actions button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 46px;
+  padding: 0 20px;
+  border: 1px solid transparent;
+  border-radius: 99px;
+  background: #ff9900;
+  color: #0a0f1f;
+  font-weight: 700;
+  transition: background 0.15s;
+}
+.event-actions a:hover {
+  background: #ffb020;
+}
+.event-actions button {
+  border-color: var(--line);
+  background: none;
+  color: inherit;
+}
+.event-actions button:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+/* a photo of the event, or its place on the campus */
+.event-picture {
+  position: relative;
+  grid-area: picture;
+  min-height: 0;
+  overflow: hidden;
+}
+.event-picture img {
   position: absolute;
   inset: 0;
-  overflow: hidden;
-  pointer-events: none;
-  z-index: -1;
-}
-
-.events-backdrop__orb {
-  position: absolute;
-  border-radius: 9999px;
-  filter: blur(140px);
-}
-
-.events-backdrop__orb--primary {
-  top: 14%;
-  left: 6%;
-  width: min(620px, 85vw);
-  height: 380px;
-  background: rgba(56, 189, 248, 0.1);
-}
-
-.events-backdrop__orb--secondary {
-  bottom: 18%;
-  right: 8%;
-  width: min(560px, 80vw);
-  height: 340px;
-  background: rgba(99, 102, 241, 0.1);
-}
-
-/* ── Desktop Sticky Split Layout (Lenis.dev editorial scroll pattern) ── */
-.events-desktop-layout {
-  width: min(100% - 3rem, 1280px);
-  margin: 0 auto;
-  display: grid;
-  grid-template-columns: minmax(0, 0.88fr) minmax(0, 1.12fr);
-  gap: clamp(2.5rem, 5vw, 5.5rem);
-  align-items: start;
-}
-
-.events-sticky-col {
-  position: sticky;
-  top: 0;
-  height: 100dvh;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding-top: clamp(4.75rem, 8vh, 6.25rem);
-  padding-bottom: clamp(1rem, 2vh, 2rem);
-}
-
-.events-sticky-header {
-  text-align: center;
-  margin-bottom: clamp(0.75rem, 2vh, 1.5rem);
-  max-width: 28rem;
-}
-
-.events-sticky-header h2 {
-  margin: 0;
-  font-family: 'Space Grotesk', var(--font-main);
-  font-weight: 800;
-  font-size: clamp(1.75rem, 2.8vw, 2.6rem);
-  line-height: 1.05;
-  letter-spacing: -0.03em;
-  text-transform: uppercase;
-}
-
-.events-ufo-stage-wrap {
-  width: 100%;
-  max-width: 440px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-}
-
-/* Projection tuning for the left sticky UFO beam cone */
-.ufo-beam-stage.is-desktop-sticky {
-  max-width: 430px;
-  height: clamp(325px, 46vh, 415px);
-  min-height: 315px;
-  max-height: 430px;
-  margin-top: -18px;
-}
-
-.beam-desktop-event-label {
-  max-width: 210px;
-  margin: 0.4rem 0 0.25rem;
-  font-family: 'Space Grotesk', var(--font-main);
-  font-size: clamp(1.05rem, 1.5vw, 1.32rem);
-  font-weight: 800;
-  line-height: 1.15;
-  letter-spacing: -0.02em;
-  text-align: center;
-  text-wrap: balance;
-}
-
-.beam-desktop-event-meta {
-  max-width: 225px;
-  margin: 0;
-  font: 600 0.72rem/1.35 var(--font-mono);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  text-align: center;
-}
-
-.beam-desktop-counter {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  margin-top: 0.85rem;
-  font: 700 0.72rem/1 var(--font-mono);
-  letter-spacing: 0.18em;
-  font-variant-numeric: tabular-nums;
-}
-
-/* ── Right Column: Editorial Event Stream ── */
-.events-stream-col {
-  position: relative;
-}
-
-.events-stream {
-  display: flex;
-  flex-direction: column;
-  padding-top: 20vh;
-  padding-bottom: 22vh;
-  will-change: transform;
-}
-
-.event-chapter {
-  position: relative;
-  min-height: 60vh;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  padding: 3rem 0;
-  will-change: transform, opacity;
-  transform-origin: left center;
-}
-
-.event-chapter__meta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.55rem 0.75rem;
-  margin-bottom: 1.05rem;
-  font: 600 0.72rem/1.2 var(--font-mono);
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: rgba(203, 213, 225, 0.82);
-}
-
-.event-chapter__index {
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-}
-
-.event-chapter__dot {
-  width: 4px;
-  height: 4px;
-  border-radius: 9999px;
-  opacity: 0.65;
-}
-
-.event-chapter__title {
-  margin: 0 0 1rem;
-  font-family: 'Space Grotesk', var(--font-main);
-  font-weight: 800;
-  font-size: clamp(1.85rem, 3.2vw, 2.85rem);
-  line-height: 1.03;
-  letter-spacing: -0.015em;
-  text-transform: uppercase;
-  text-wrap: balance;
-}
-
-.event-chapter__lead {
-  margin: 0 0 1rem;
-  max-width: 36rem;
-  color: rgba(241, 245, 249, 0.94);
-  font-size: clamp(1.02rem, 1.3vw, 1.18rem);
-  font-weight: 600;
-  line-height: 1.5;
-}
-
-.event-chapter__desc {
-  margin: 0;
-  max-width: 38rem;
-  color: rgba(203, 213, 225, 0.84);
-  font-size: clamp(0.92rem, 1.05vw, 1rem);
-  line-height: 1.72;
-}
-
-.event-chapter__actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.75rem;
-  margin-top: 1.6rem;
-}
-
-.event-chapter__btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0.62rem 1.2rem;
-  border-radius: 9999px;
-  border: 1px solid var(--event-accent, #38bdf8);
-  background: radial-gradient(
-    ellipse at center,
-    rgba(var(--event-rgb, 56, 189, 248), 0.22) 0%,
-    rgba(6, 12, 26, 0.88) 85%
-  );
-  color: #ffffff;
-  font: 700 0.72rem/1 var(--font-mono);
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  text-decoration: none;
-  box-shadow: 0 0 18px rgba(var(--event-rgb, 56, 189, 248), 0.25);
-  transition: transform 0.22s ease, box-shadow 0.25s ease, background-color 0.25s ease;
-}
-
-.event-chapter__btn:hover,
-.event-chapter__btn:focus-visible {
-  transform: translateY(-2px);
-  box-shadow: 0 0 26px rgba(var(--event-rgb, 56, 189, 248), 0.45);
-}
-
-.event-chapter__btn:focus-visible {
-  outline: 2px solid #ffffff;
-  outline-offset: 3px;
-}
-
-.event-chapter__btn--ghost {
-  border-color: rgba(255, 255, 255, 0.2);
-  background: rgba(15, 23, 42, 0.52);
-  color: #e2e8f0;
-  box-shadow: none;
-}
-
-.event-chapter__btn--ghost:hover,
-.event-chapter__btn--ghost:focus-visible {
-  border-color: var(--event-accent, #38bdf8);
-  color: #ffffff;
-  box-shadow: 0 0 16px rgba(var(--event-rgb, 56, 189, 248), 0.2);
-}
-
-.event-chapter__photo-wrap {
-  width: min(100%, 440px);
-  display: flex;
-  flex-direction: column;
-  gap: 0.9rem;
-}
-
-.event-chapter__photo-frame {
-  position: relative;
-  width: 100%;
-  aspect-ratio: 3 / 4;
-  max-height: 68vh;
-  overflow: hidden;
-  border-radius: 22px;
-  border: 1px solid rgba(var(--event-rgb, 56, 189, 248), 0.36);
-  background: rgba(5, 11, 24, 0.72);
-  box-shadow:
-    0 24px 60px rgba(0, 0, 0, 0.55),
-    0 0 38px rgba(var(--event-rgb, 56, 189, 248), 0.16),
-    inset 0 1px rgba(255, 255, 255, 0.16);
-}
-
-.event-chapter__photo {
-  display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: 50% 22%;
+  object-position: 50% 24%;
+  transition: transform 0.3s ease-out;
 }
-
-.event-chapter__photo-caption {
-  margin-bottom: 0;
+.event-picture:hover img {
+  transform: scale(1.04);
 }
-
-.event-chapter__rule {
-  position: relative;
-  width: min(100%, 38rem);
-  height: 1px;
-  margin-top: 2.25rem;
-  background: rgba(148, 197, 255, 0.14);
-  overflow: hidden;
+.event-picture:active img {
+  transform: none;
 }
-
-.event-chapter__rule-fill {
+.event-picture:focus-visible {
+  outline-offset: -4px;
+}
+.event-picture span {
   position: absolute;
-  inset: 0;
-  transform: scaleX(var(--event-progress, 1));
-  transform-origin: left center;
-  will-change: transform;
-}
-
-/* ── Mobile / Tablet (< 1024px) Stacked UFO Showcase ── */
-.events-mobile-wrap {
-  width: 100%;
-  min-height: 100dvh;
+  inset: auto 0 0;
   display: flex;
-  flex-direction: column;
   align-items: center;
-  justify-content: center;
-  padding: 5.5rem 0 3.5rem;
-  gap: 0.5rem;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 26px 14px 10px;
+  background: linear-gradient(transparent, rgba(10, 5, 30, 0.86) 55%);
+  font: 700 14px/1.3 var(--font-main);
+  text-align: left;
+}
+.event-picture svg {
+  flex: none;
 }
 
-.events-mobile-header {
-  text-align: center;
-  padding: 0 1rem;
-  margin-bottom: 0.35rem;
+/* side by side: always on wide screens, and on phones when a ticket has no picture */
+.event-ticket:not(:has(.event-picture)) {
+  grid: 'date info' auto / 92px 1fr;
 }
-
-.events-mobile-header h2 {
-  margin: 0 0 0.4rem;
-  font-weight: 800;
-  letter-spacing: -0.025em;
-  line-height: 1.2;
-  font-size: clamp(1.5rem, 4.5vw, 2.3rem);
-}
-
-.events-mobile-header p {
-  margin: 0 auto;
-  max-width: 34rem;
-  color: rgba(226, 232, 240, 0.88);
-  font-size: 0.82rem;
-  line-height: 1.55;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .event-chapter,
-  .events-stream {
-    transform: none !important;
-    opacity: 1 !important;
+@media (min-width: 760px) {
+  .events {
+    padding: 32px 32px 64px;
   }
-
-  .event-chapter__rule-fill {
-    transform: scaleX(1) !important;
+  .event-ticket {
+    --cut: 148px;
+    grid: 'date info picture' auto / var(--cut) 1fr clamp(230px, 30%, 330px);
+    margin-bottom: 18px;
   }
-
-  .ufo-craft-anchor,
-  .ufo-beacon,
-  .beam-laser-sweeper,
-  .beam-content-switch,
-  .ufo-beam-stage.beam-reveal-action {
-    animation: none !important;
+  .event-ticket:not(:has(.event-picture)) {
+    grid: 'date info' auto / var(--cut) 1fr;
+  }
+  .event-date b {
+    font-size: 64px;
+  }
+  .event-date {
+    font-size: 14px;
+  }
+  .event-info {
+    padding: 22px 26px 24px;
+  }
+}
+.event-ticket:not(:has(.event-picture)) .event-info {
+  border-top: 0;
+  border-left: 2px dashed var(--page);
+}
+.event-ticket:not(:has(.event-picture))::before,
+.event-ticket:not(:has(.event-picture))::after {
+  top: -11px;
+  right: auto;
+  left: 82px;
+}
+.event-ticket:not(:has(.event-picture))::after {
+  top: auto;
+  bottom: -11px;
+}
+@media (min-width: 760px) {
+  .event-ticket .event-info {
+    border-top: 0;
+    border-left: 2px dashed var(--page);
+  }
+  .event-ticket::before,
+  .event-ticket::after,
+  .event-ticket:not(:has(.event-picture))::before,
+  .event-ticket:not(:has(.event-picture))::after {
+    top: -11px;
+    right: auto;
+    left: calc(var(--cut) - 10px);
+  }
+  .event-ticket::after,
+  .event-ticket:not(:has(.event-picture))::after {
+    top: auto;
+    bottom: -11px;
   }
 }

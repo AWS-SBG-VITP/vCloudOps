@@ -6,7 +6,7 @@
 | --- | --- | --- | --- |
 | `/#home` | `/home` | Saturn | Engineering pillars in AboutTeaser |
 | `/#about` | `/about` | Moon | Mission in AboutTeaser |
-| `/#events` | `/events` | Earth | CampusTour (3D campus), with EventsSection as the backup list |
+| `/#events` | `/events` | Earth | CampusTour (3D campus), with EventsSection as the All events page over it and as the backup |
 | `/#team` | `/team` | Mars | TeamSection with domain selectors |
 | `/#gallery` | `/gallery` | Jupiter | GallerySection with a native image dialog |
 | `/#join` | `/join`, `/apply` | Neptune | JoinPage and domain filters |

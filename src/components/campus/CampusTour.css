@@ -275,6 +275,50 @@
   white-space: nowrap;
 }
 
+/* the all events page: opened from the site header, once the tour runs */
+.all-events {
+  display: none;
+}
+.surface:has(.campus[data-stage='tour']) .all-events {
+  display: block;
+}
+.campus-events {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  border: 0;
+  background: #0d0724;
+  color: #f8fafc;
+  scroll-padding-top: 84px;
+  touch-action: pan-y;
+  user-select: text;
+  animation: campus-in 0.2s ease-out;
+}
+.campus-events header {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: block;
+  height: auto;
+  padding: calc(12px + env(safe-area-inset-top)) max(var(--inset, 16px), 50% - 528px) 12px;
+  background: inherit;
+}
+.campus-events .events {
+  padding-top: 8px;
+}
+.campus-events footer {
+  display: flex;
+  justify-content: center;
+  padding: 0 16px calc(40px + env(safe-area-inset-bottom));
+}
+
 /* first-visit guide: everything but the lit part is dimmed */
 .campus-intro {
   position: fixed;
@@ -360,6 +404,13 @@
   }
 }
 
+/* the back button lines up with the tickets (see EventsSection.css) */
+@media (min-width: 760px) {
+  .campus-events {
+    --inset: 32px;
+  }
+}
+
 /* tablets: the card and the middle of the screen would touch */
 @media (min-width: 761px) and (max-width: 1180px) and (min-height: 561px) {
   .campus-walk {
@@ -428,6 +479,12 @@
   }
 }
 @media (max-height: 560px) {
+  .campus-events header {
+    position: static;
+  }
+  .campus-events {
+    scroll-padding-top: 0;
+  }
   .campus-card {
     align-self: flex-start;
     width: 340px;

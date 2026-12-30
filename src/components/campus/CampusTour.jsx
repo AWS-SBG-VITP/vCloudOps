@@ -17,6 +17,7 @@ import '@fontsource/sedgwick-ave-display/latin-400.css'
 import { useReducedMotion } from '../../hooks/useReducedMotion'
 import EventCalendarButton from '../EventCalendarButton'
 import { campusEvents } from './campusEvents'
+import AllEvents from './AllEvents'
 import CampusIntro, { INTRO_STEPS } from './CampusIntro'
 import { LAST, PINS, STOPS } from './stops'
 import { createTour } from './tourController'
@@ -165,8 +166,9 @@ function Tag({ place }) {
 }
 
 /** The 3D campus. During a landing it stays clear until the film has a picture; onArrived tells when it covers the page.
+ * list: the all events page is open over the campus. onList opens and closes it.
  * onFail gets the reason when it cannot run, so the page can show the plain event list. */
-export default function CampusTour({ landing, onArrived, onFail, setLaunch }) {
+export default function CampusTour({ landing, list, onList, onArrived, onFail, setLaunch }) {
   const reduced = useReducedMotion()
   const events = useMemo(() => campusEvents(), [])
   const root = useRef(null)
@@ -176,7 +178,8 @@ export default function CampusTour({ landing, onArrived, onFail, setLaunch }) {
   const pins = useRef([])
   const tour = useRef(null)
   const [progress, setProgress] = useState(0.05)
-  const [ready, setReady] = useState(false)
+  const [pictures, setPictures] = useState(null) // of the stops, for the all events page, once the campus is ready
+  const ready = Boolean(pictures)
   const [landed, setLanded] = useState(reduced)
   const [film, setFilm] = useState(false) // the landing film has its first picture
   const [state, setState] = useState({ stop: 0, there: false, moving: false, auto: false, launching: false })
@@ -201,7 +204,8 @@ export default function CampusTour({ landing, onArrived, onFail, setLaunch }) {
       events,
       reduced,
       onProgress: setProgress,
-      onReady: () => setReady(true),
+      onReady: setPictures,
+      onEnd: () => onList(true),
       onChange: (next) => {
         setState(next)
         if (!next.there) setClosedAt(-1)
@@ -219,9 +223,9 @@ export default function CampusTour({ landing, onArrived, onFail, setLaunch }) {
     return () => {
       setLaunch(null)
       made.destroy()
-      setReady(false)
+      setPictures(null)
     }
-  }, [landing, events, reduced, setLaunch])
+  }, [landing, events, reduced, onList, setLaunch])
 
   // the landing clip plays while the campus loads behind it
   useEffect(() => {
@@ -234,6 +238,10 @@ export default function CampusTour({ landing, onArrived, onFail, setLaunch }) {
   useEffect(() => {
     if (started) tour.current.enter()
   }, [started])
+
+  useEffect(() => {
+    tour.current?.setPaused(list)
+  }, [list])
 
   // a scroll turns the pages of the guide; the last one closes it and starts the walk
   useEffect(() => {
@@ -262,7 +270,7 @@ export default function CampusTour({ landing, onArrived, onFail, setLaunch }) {
   })
 
   const showCard = started && there && closedAt !== stop
-  let nextLabel = 'Start again ›'
+  let nextLabel = 'All events ›'
   if (moving) nextLabel = 'Skip flight »'
   else if (stop === 0) nextLabel = touch ? 'Swipe up to walk' : 'Scroll to walk'
   else if (stop < LAST)
@@ -275,7 +283,12 @@ export default function CampusTour({ landing, onArrived, onFail, setLaunch }) {
   const onNext = () => {
     if (moving) tour.current.skipFlight()
     else if (stop < LAST) tour.current.goTo(stop + 1)
-    else tour.current.goTo(0, true)
+    else onList(true)
+  }
+  const onVisit = (index) => {
+    onList(false)
+    setClosedAt(-1)
+    tour.current.goTo(index, true)
   }
 
   return (
@@ -378,6 +391,7 @@ export default function CampusTour({ landing, onArrived, onFail, setLaunch }) {
               })}
             </nav>
           </div>
+          {list && <AllEvents pictures={pictures} onVisit={onVisit} onClose={() => onList(false)} />}
           {intro >= 0 && (
             <CampusIntro step={intro} touch={touch} events={events} onStep={setIntro} onClose={() => setIntro(-1)} />
           )}

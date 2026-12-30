@@ -22,7 +22,14 @@ export function campusEvents(events = CLUB_EVENTS, now = new Date()) {
     .filter((ev) => ev.dateIST)
     .sort((a, b) => Date.parse(a.dateIST) - Date.parse(b.dateIST))
   const next = dated[0] ?? upcoming.find((ev) => ev.dateLabel === 'TBA') ?? upcoming[0]
+  // the stop of the tour where an event is shown (see stops.js); everything you can sign up for is at the canteen
+  const stops = new Map([[next?.id, 3], [hall?.id, 2], [classroom?.id, 1]])
+  const listed = (events, stop) => events.map((ev) => ({ ...withHeadline(ev), place: stops.get(ev.id) ?? stop }))
   return {
+    list: {
+      upcoming: listed([...dated, ...upcoming.filter((ev) => !dated.includes(ev))], 4),
+      past: listed(past),
+    },
     classroom: withHeadline(classroom),
     hall: withHeadline(hall),
     next: withHeadline(next),

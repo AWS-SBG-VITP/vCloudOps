@@ -13,6 +13,7 @@ const FONTS = [
   '700 40px "JetBrains Mono"',
 ]
 const PHOTOS = [1, 2, 3].map((n) => `/campus/outing-${n}.jpg`)
+const PICTURE = [660, 440]
 const DIP = 0.28 // seconds the picture takes to go dark, and to open again
 const AFTER_STARS = 34 // tour time at which the star show is over
 const spots = Object.fromEntries(paths.map((spot) => [spot.id, spot]))
@@ -25,7 +26,7 @@ async function loadPhoto(src) {
   return image
 }
 
-export function createTour({ host, pins, events, reduced, onProgress, onReady, onChange, onFail }) {
+export function createTour({ host, pins, events, reduced, onProgress, onReady, onChange, onEnd, onFail }) {
   const abort = new AbortController()
   const { signal } = abort
   const canvas = document.createElement('canvas')
@@ -50,6 +51,7 @@ export function createTour({ host, pins, events, reduced, onProgress, onReady, o
   let flight = null
   let reported = ''
   let launching = null // the take off that is on screen
+  let paused = false // another page covers the campus
   let guide = null // while the intro is open, scrolls and swipes go there first
 
   const width = () => host.clientWidth || window.innerWidth
@@ -190,7 +192,7 @@ export function createTour({ host, pins, events, reduced, onProgress, onReady, o
 
   // One scroll or swipe is one stop. While moving, it speeds up or turns around.
   function step(direction) {
-    if (!running || launching || guide?.(direction)) return
+    if (!running || paused || launching || guide?.(direction)) return
     auto = false
     if (flight) {
       flight.speed = 2
@@ -198,7 +200,8 @@ export function createTour({ host, pins, events, reduced, onProgress, onReady, o
     }
     if (!moving()) {
       const index = stop + direction
-      if (index >= 0 && index <= LAST) goTo(index)
+      if (index > LAST) onEnd()
+      else if (index >= 0) goTo(index)
       return
     }
     const forward = T < STOPS[stop].arrive
@@ -233,6 +236,10 @@ export function createTour({ host, pins, events, reduced, onProgress, onReady, o
     if (!next) return
     auto = false
     skipFlight()
+  }
+
+  function setPaused(next) {
+    paused = next
   }
 
   // ---------- take off: the club rocket launches and the camera goes up with it ----------
@@ -304,6 +311,7 @@ export function createTour({ host, pins, events, reduced, onProgress, onReady, o
     frameId = requestAnimationFrame(frame)
     const ms = now - last
     last = now
+    if (paused) return
     const dt = Math.min(70, ms)
     if (launching) fly(dt)
     else if (flight) flight.go(dt)
@@ -346,7 +354,7 @@ export function createTour({ host, pins, events, reduced, onProgress, onReady, o
       root,
       'wheel',
       (e) => {
-        if (e.ctrlKey || scrolls(e.target)) return
+        if (paused || e.ctrlKey || scrolls(e.target)) return
         e.preventDefault()
         const now = performance.now()
         if (now - wheelAt > 170) {
@@ -366,7 +374,7 @@ export function createTour({ host, pins, events, reduced, onProgress, onReady, o
       { passive: false },
     )
     on(root, 'pointerdown', (e) => {
-      if (!e.isPrimary || scrolls(e.target)) return
+      if (paused || !e.isPrimary || scrolls(e.target)) return
       const touch = e.pointerType === 'touch'
       const onView = host.contains(e.target)
       if (!touch && !onView) return
@@ -397,7 +405,7 @@ export function createTour({ host, pins, events, reduced, onProgress, onReady, o
     on(window, 'pointerup', drop)
     on(window, 'pointercancel', drop)
     on(window, 'keydown', (e) => {
-      if (e.ctrlKey || e.metaKey || e.altKey || !running) return
+      if (paused || e.ctrlKey || e.metaKey || e.altKey || !running) return
       if (e.key === ' ' && e.target.closest?.('button, a')) return
       const forward = ['ArrowDown', 'ArrowRight', 'PageDown', ' '].includes(e.key)
       const back = ['ArrowUp', 'ArrowLeft', 'PageUp'].includes(e.key)
@@ -450,12 +458,22 @@ export function createTour({ host, pins, events, reduced, onProgress, onReady, o
       live.draw({ ...cameraAt(arrive), T: 1, dt: 0.01, tour: arrive, w: width(), h: height() })
       await live.settle()
     }
+    // a small picture of the place of each event that has no photo, for the all events page
+    const { upcoming, past } = events.list
+    const places = new Set([...upcoming, ...past].filter((ev) => !ev.photo).map((ev) => ev.place))
+    const [w, h] = PICTURE
+    live.size(w, h, 1)
+    const pictures = STOPS.map(({ rest }, i) => {
+      if (!places.has(i)) return null
+      live.draw({ ...live.tour(rest, w, h, 0), T: 1, dt: 1, tour: rest, w, h })
+      return canvas.toDataURL('image/webp', 0.86)
+    })
     resize()
     live.draw({ ...cameraAt(T), T: 1, dt: 0.01, tour: T, w: width(), h: height() })
     await live.settle()
     view = cameraAt(T)
     onProgress(1)
-    onReady()
+    onReady(pictures)
   }
   load().catch((error) => {
     if (signal.aborted) return
@@ -463,5 +481,5 @@ export function createTour({ host, pins, events, reduced, onProgress, onReady, o
     fail('This browser could not open the 3D campus, so here is the event list.')
   })
 
-  return { enter, goTo, step, skipFlight, toggleAuto, setGuide, launch, attachInput, destroy }
+  return { enter, goTo, step, skipFlight, toggleAuto, setGuide, setPaused, launch, attachInput, destroy }
 }

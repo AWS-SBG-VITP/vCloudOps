@@ -8,6 +8,7 @@ export default function Surface({ world, takeoff, phase, onArrived, setCovered, 
   // The normal page is its backup: data saver, or 3D that cannot run.
   const [tour, setTour] = useState(() => opensWithTour(world))
   const [Tour, setTourView] = useState(null) // the tour itself, once its code has arrived
+  const [list, setList] = useState(false) // the all events page is open over the tour
   const [note, setNote] = useState('')
   const details = useRef(null)
   const jump = useRef(false)
@@ -26,6 +27,7 @@ export default function Surface({ world, takeoff, phase, onArrived, setCovered, 
   const showBackup = useCallback((why) => {
     jump.current = true
     setNote(why)
+    setList(false)
     setTour(false)
   }, [])
   // not React.lazy: that would hold the tour back for 0.3 s, and the film must start at the click
@@ -56,6 +58,11 @@ export default function Surface({ world, takeoff, phase, onArrived, setCovered, 
           {loadTour && !tour && (
             <button className="takeoff" onClick={() => setTour(true)}>
               3D campus
+            </button>
+          )}
+          {tour && (
+            <button className="takeoff all-events" onClick={() => setList(true)}>
+              All events
             </button>
           )}
           <button className="takeoff" onClick={takeoff}>
@@ -90,7 +97,14 @@ export default function Surface({ world, takeoff, phase, onArrived, setCovered, 
         </section>
       )}
       {showTour && Tour && (
-        <Tour landing={!ready} onArrived={onArrived} onFail={showBackup} setLaunch={setLaunch} />
+        <Tour
+          landing={!ready}
+          list={list}
+          onList={setList}
+          onArrived={onArrived}
+          onFail={showBackup}
+          setLaunch={setLaunch}
+        />
       )}
       {tour && ready && !Tour && (
         <p className="surface-note surface-wait" role="status">
