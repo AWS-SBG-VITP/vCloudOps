@@ -1,6 +1,6 @@
 [
   {"id": "ground", "room": "", "links": ["west1", "path1", "lawn"], "x": -33.7, "y": 1.5, "z": -63.8, "yaw": 2.208, "pitch": 0.632},
-  {"id": "lawn", "room": "", "links": ["ground", "hallout", "oldout", "arcade"], "x": -13, "y": 1.6, "z": -55, "yaw": 2.985, "pitch": 0.175},
+  {"id": "lawn", "room": "", "links": ["ground", "hallout", "oldout", "arcade"], "x": -18, "y": 1.6, "z": -64.5, "yaw": 2.44, "pitch": 0.32},
   {"id": "road0", "room": "", "links": ["road1"], "x": -77, "y": 1.7, "z": -10, "yaw": 0.516, "pitch": 0.067},
   {"id": "road1", "room": "", "links": ["road0", "road2"], "x": -61, "y": 1.7, "z": -39.5, "yaw": 1.427, "pitch": 0.105},
   {"id": "road2", "room": "", "links": ["road1", "road3", "west1", "field"], "x": -42, "y": 1.7, "z": -39.8, "yaw": 1.564, "pitch": 0.152},
