@@ -1277,19 +1277,19 @@ export function createSpaceZones(gl, quadGeo) {
     tint: i % 3 === 0 ? [0.56, 0.57, 0.60] : i % 2 === 0 ? [0.45, 0.46, 0.49] : [0.34, 0.35, 0.38],
   }))
 
-  // Mars orbital rocks (near slot 2: Mars at z=4800) — balanced curated mix:
+  // Mars orbital rocks (near slot 3: Mars at z=7200) — balanced curated mix:
   //   3 radiating Shatter Cones (impact geology), 2 iron-nickel meteorites,
   //   only 2 dark basalt boulders (just 1 with subtle irregular magma fissure).
   const marsRocks = [
-    { x: -250, y: 120, z: 4520, scale: 17, spinX: 0.08, spinY: 0.11, phase: 0.7, variant: 5, heat: 0, tint: [0.56, 0.40, 0.31] }, // Hero Shatter Cone (ochre sandstone)
-    { x: -85, y: -150, z: 4720, scale: 15, spinX: 0.07, spinY: 0.09, phase: 2.3, variant: 6, heat: 0, tint: [0.48, 0.43, 0.39] }, // Shatter Cone (warm grey-tan)
-    { x: 295, y: 145, z: 4380, scale: 12, spinX: 0.10, spinY: 0.14, phase: 4.1, variant: 7, heat: 0, tint: [0.34, 0.36, 0.40] }, // Iron-nickel meteorite
-    { x: -340, y: -45, z: 5040, scale: 11, spinX: 0.09, spinY: 0.12, phase: 1.5, variant: 5, heat: 0, tint: [0.52, 0.34, 0.25] }, // Shatter Cone (rusty)
-    { x: 180, y: -175, z: 5180, scale: 12, spinX: 0.07, spinY: 0.10, phase: 5.0, variant: 1, heat: 0.95, tint: [0.18, 0.14, 0.13] }, // Single subtle volcanic basalt rock
-    { x: 320, y: -25, z: 4680, scale: 9, spinX: 0.08, spinY: 0.12, phase: 3.2, variant: 7, heat: 0, tint: [0.34, 0.36, 0.40] }, // Smaller iron meteorite
+    { x: 250, y: 120, z: 6920, scale: 17, spinX: 0.08, spinY: 0.11, phase: 0.7, variant: 5, heat: 0, tint: [0.56, 0.40, 0.31] }, // Hero Shatter Cone (ochre sandstone)
+    { x: 85, y: -150, z: 7120, scale: 15, spinX: 0.07, spinY: 0.09, phase: 2.3, variant: 6, heat: 0, tint: [0.48, 0.43, 0.39] }, // Shatter Cone (warm grey-tan)
+    { x: -295, y: 145, z: 6780, scale: 12, spinX: 0.10, spinY: 0.14, phase: 4.1, variant: 7, heat: 0, tint: [0.34, 0.36, 0.40] }, // Iron-nickel meteorite
+    { x: 340, y: -45, z: 7440, scale: 11, spinX: 0.09, spinY: 0.12, phase: 1.5, variant: 5, heat: 0, tint: [0.52, 0.34, 0.25] }, // Shatter Cone (rusty)
+    { x: -180, y: -175, z: 7580, scale: 12, spinX: 0.07, spinY: 0.10, phase: 5.0, variant: 1, heat: 0.95, tint: [0.18, 0.14, 0.13] }, // Single subtle volcanic basalt rock
+    { x: -320, y: -25, z: 7080, scale: 9, spinX: 0.08, spinY: 0.12, phase: 3.2, variant: 7, heat: 0, tint: [0.34, 0.36, 0.40] }, // Smaller iron meteorite
   ]
 
-  // Main Asteroid Belt rocks (approaching Jupiter from Earth, z=7800 -> 9600)
+  // Main Asteroid Belt rocks (approaching Jupiter from Mars, z=7800 -> 9600)
   const beltRocks = Array.from({ length: 24 }, (_, i) => ({
     x: (seeded(101 + i * 11) - 0.5) * 1240,
     y: (seeded(102 + i * 11) - 0.5) * 480,
@@ -1378,8 +1378,8 @@ export function createSpaceZones(gl, quadGeo) {
     }
     propProg.uniforms.uHeat.value = 0
 
-    // 2. Hubble Space Telescope in Low Earth Orbit (slot 3 = z 7200) — compact, realistic scale
-    const hubbleDz = wrappedDelta(7200 + 280, camZ)
+    // 2. Hubble Space Telescope in Low Earth Orbit (slot 2 = z 4800) — compact, realistic scale
+    const hubbleDz = wrappedDelta(4800 + 280, camZ)
     if (hubbleDz > 120 && hubbleDz < 2300) {
       const fade = smooth(hubbleDz, 120, 300) * (1 - smooth(hubbleDz, 1700, 2300)) * diveFade
       if (fade > 0.01) {
@@ -1387,7 +1387,7 @@ export function createSpaceZones(gl, quadGeo) {
         placeInView(
           hubbleMesh,
           (pathObj.x - pathCam.x) * 0.35 * flow + 8 - camAim.x * 0.55 + Math.sin(time * 0.25) * 6,
-          (pathObj.y - pathCam.y) * 0.35 * flow + 72 - camAim.y * 0.35 + Math.cos(time * 0.22) * 5,
+          (pathObj.y - pathCam.y) * 0.35 * flow + (camera.aspect < 0.8 ? -135 : 72) - camAim.y * 0.35 + Math.cos(time * 0.22) * 5,
           hubbleDz,
         )
         hubbleMesh.rotation.set(0.28 + Math.sin(time * 0.14) * 0.08, -0.58 + time * 0.06, -0.22)
@@ -1397,15 +1397,15 @@ export function createSpaceZones(gl, quadGeo) {
       }
     }
 
-    // 2b. Compact Relay Satellite Module orbiting Mars (slot 2 = z 4800, MRO-style orbit)
-    const relayDz = wrappedDelta(4800 + 240, camZ)
+    // 2b. Compact Relay Satellite Module orbiting Mars (slot 3 = z 7200, MRO-style orbit)
+    const relayDz = wrappedDelta(7200 + 240, camZ)
     if (relayDz > 120 && relayDz < 2100) {
       const fade = smooth(relayDz, 120, 300) * (1 - smooth(relayDz, 1550, 2100)) * diveFade
       if (fade > 0.01) {
         sampleCameraPath(skyZ + relayDz, pathObj)
         placeInView(
           relaySatMesh,
-          (pathObj.x - pathCam.x) * 0.35 * flow + 178 - camAim.x * 0.45 + Math.sin(time * 0.22) * 8,
+          (pathObj.x - pathCam.x) * 0.35 * flow - 178 - camAim.x * 0.45 + Math.sin(time * 0.22) * 8,
           (pathObj.y - pathCam.y) * 0.35 * flow + 86 - camAim.y * 0.32 + Math.cos(time * 0.19) * 6,
           relayDz,
         )

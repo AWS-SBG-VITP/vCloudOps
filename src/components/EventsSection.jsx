@@ -1,141 +1,100 @@
 import { useMemo } from 'react'
-import { CalendarBlank, MapPin, ArrowUpRight, Broadcast } from '@phosphor-icons/react'
-import { CLUB_EVENTS, partitionEventsByIST } from '../data/events'
-import { handlePanelPointerMove } from './SectorHud'
+import { ArrowRight, ArrowUpRight, MapPin } from '@phosphor-icons/react'
+import '@fontsource/bangers/latin-400.css'
+import { getCalendarTimes } from '../utils/eventCalendar'
+import { campusEvents } from './campus/campusEvents'
+import { STOPS } from './campus/stops'
 import EventCalendarButton from './EventCalendarButton'
-import MagneticButton from './MagneticButton'
+import './EventsSection.css'
 
-function EventCard({ event, isPast }) {
+const clock = new Intl.DateTimeFormat('en-IN', { hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Kolkata' })
+
+// The big and the small words on the date part of a ticket.
+function ticketDate(label) {
+  const weekly = /^every (\w{3})/i.exec(label)
+  if (weekly) return [weekly[1], 'Every week']
+  if (label === 'TBA') return ['TBA', 'No date yet']
+  const [day, ...month] = label.split(' ')
+  return [day, month.join(' ')]
+}
+
+function Ticket({ event, past, picture, onVisit }) {
+  const [day, month] = ticketDate(event.dateLabel)
+  const times = !past && getCalendarTimes(event)
+  const open = !past && event.registrationUrl
+  const image = event.photos?.[0] ?? picture
   return (
-    <article
-      onMouseMove={handlePanelPointerMove}
-      className={`console-panel rounded-3xl p-5 sm:p-7 flex flex-col justify-between gap-5 ${
-        isPast ? 'opacity-80' : ''
-      }`}
-    >
-      <div>
-        <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
-          <span
-            className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full font-mono text-[11px] uppercase tracking-wider border ${
-              isPast
-                ? 'bg-slate-800/70 border-slate-600/40 text-slate-300'
-                : 'bg-cyan-500/10 border-cyan-400/30 text-cyan-300'
-            }`}
-          >
-            <Broadcast weight="bold" className="w-3.5 h-3.5" />
-            {isPast ? 'Past' : 'Upcoming'}
-          </span>
-
-          <span className="inline-flex items-center gap-1.5 font-mono text-xs text-slate-300">
-            <CalendarBlank weight="duotone" className="w-4 h-4 text-[#FF9900]" />
-            {event.dateLabel}
-          </span>
-        </div>
-
-        <h3 className="font-display text-xl sm:text-2xl font-bold text-white mb-2">
-          {event.title}
-        </h3>
-
-        <p className="inline-flex items-center gap-1.5 font-mono text-xs text-sky-300/90 mb-3">
-          <MapPin weight="duotone" className="w-4 h-4 shrink-0" />
-          <span>{event.venueOrMode}</span>
+    <article className="event-ticket" data-past={past}>
+      <p className="event-date">
+        <b>{day}</b> {month}
+      </p>
+      <div className="event-info">
+        {!past && (
+          <small className="event-status" data-open={Boolean(open)}>
+            {open ? 'Registration open' : 'Registration opens soon'}
+          </small>
+        )}
+        <h4>{event.headline}</h4>
+        {event.tagline && <p className="event-tagline">{event.tagline}</p>}
+        <p className="event-venue">
+          <MapPin weight="fill" size={17} aria-hidden="true" />
+          {/to be announced/i.test(event.venueOrMode) ? 'Venue to be announced' : event.venueOrMode}
+          {times && `, ${clock.formatRange(times.start, times.end)} IST`}
         </p>
-
-        <p className="text-sm text-slate-300 leading-relaxed mb-4">
-          {event.description}
-        </p>
-
-        <div className="flex flex-wrap gap-2">
+        <p>{event.description}</p>
+        <ul className="event-topics" aria-label="Topics">
           {event.topics.map((topic) => (
-            <span
-              key={topic}
-              className="px-2.5 py-1 rounded-full bg-white/5 border border-white/10 font-mono text-[11px] text-slate-200"
-            >
-              {topic}
-            </span>
+            <li key={topic}>{topic}</li>
           ))}
-        </div>
+        </ul>
+        {(open || times) && (
+          <div className="event-actions">
+            {open && (
+              <a href={event.registrationUrl} target="_blank" rel="noopener noreferrer">
+                {event.registrationLabel || 'Register'}
+                <ArrowUpRight weight="bold" size={17} aria-hidden="true" />
+              </a>
+            )}
+            {times && <EventCalendarButton event={event} />}
+          </div>
+        )}
       </div>
-
-      {(event.registrationUrl || (!isPast && event.calendarStart)) && (
-        <div className="flex flex-wrap items-center gap-3 pt-3 border-t border-white/10">
-          {event.registrationUrl && (
-            <MagneticButton
-              as="a"
-              href={event.registrationUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#FF9900] hover:bg-[#FFB020] text-slate-950 font-bold text-xs sm:text-sm transition-colors"
-            >
-              <span>{event.registrationLabel || 'Register'}</span>
-              <ArrowUpRight weight="bold" className="w-4 h-4" />
-            </MagneticButton>
-          )}
-          {!isPast && <EventCalendarButton event={event} />}
+      {image && onVisit && event.place && (
+        <button className="event-picture" onClick={() => onVisit(event.place)}>
+          <img src={image} alt="" />
+          <span>
+            3D tour: {STOPS[event.place].name}
+            <ArrowRight weight="bold" size={16} aria-hidden="true" />
+          </span>
+        </button>
+      )}
+      {image && !(onVisit && event.place) && (
+        <div className="event-picture">
+          <img src={image} alt={`A moment from ${event.headline}`} loading="lazy" />
         </div>
       )}
     </article>
   )
 }
 
-export default function EventsSection() {
-  const { upcoming, past } = useMemo(() => partitionEventsByIST(CLUB_EVENTS), [])
-
+/**
+ * All events as tickets. Over the 3D campus it gets pictures of the stops and onVisit, which flies to one.
+ * On its own it is the backup page for visitors without the 3D campus.
+ */
+export default function EventsSection({ pictures = [], onVisit }) {
+  const { upcoming, past } = useMemo(() => campusEvents().list, [])
+  const tickets = (events, isPast) =>
+    events.map((event) => (
+      <Ticket key={event.id} event={event} past={isPast} picture={pictures[event.place]} onVisit={onVisit} />
+    ))
   return (
-    <section
-      id="events"
-      className="relative px-4 sm:px-6 md:px-8 py-24 z-10"
-      aria-label="Events and Workshops"
-    >
-      <div className="max-w-5xl mx-auto">
-        <div className="text-center mb-12">
-          <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-cyan-300 mb-3">
-            SECTOR 03 / MISSION LOG
-          </p>
-          <h2
-            className="font-display font-bold tracking-tight text-white mb-3"
-            style={{ fontSize: 'clamp(1.75rem, 4vw, 3rem)' }}
-          >
-            Events &amp; Workshops
-          </h2>
-          <p className="text-sm sm:text-base text-slate-300 max-w-2xl mx-auto">
-            Sorted automatically in India Standard Time (IST).
-          </p>
-        </div>
-
-        {/* Trajectory Timeline */}
-        <div className="relative pl-6 sm:pl-8 border-l border-sky-400/25 space-y-12">
-          <div>
-            <div className="flex items-center gap-3 mb-5 -ml-[31px] sm:-ml-[39px]">
-              <span className="w-3.5 h-3.5 rounded-full bg-cyan-400 ring-4 ring-[#050B18]" />
-              <h3 className="font-mono text-xs uppercase tracking-[0.2em] text-cyan-300 font-semibold">
-                Upcoming ({upcoming.length})
-              </h3>
-            </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-              {upcoming.map((ev) => (
-                <EventCard key={ev.id} event={ev} isPast={false} />
-              ))}
-            </div>
-          </div>
-
-          {past.length > 0 && (
-            <div>
-              <div className="flex items-center gap-3 mb-5 -ml-[31px] sm:-ml-[39px]">
-                <span className="w-3.5 h-3.5 rounded-full bg-slate-500 ring-4 ring-[#050B18]" />
-                <h3 className="font-mono text-xs uppercase tracking-[0.2em] text-slate-400 font-semibold">
-                  Past ({past.length})
-                </h3>
-              </div>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                {past.map((ev) => (
-                  <EventCard key={ev.id} event={ev} isPast />
-                ))}
-              </div>
-            </div>
-          )}
-        </div>
-      </div>
+    <section id="events" className="events" aria-labelledby="events-title">
+      <h2 id="events-title">All events</h2>
+      <p>Join what is coming up, or look back at what we have done.</p>
+      <h3>Coming up</h3>
+      {upcoming.length ? tickets(upcoming, false) : <p>Nothing planned yet. Check back soon.</p>}
+      {past.length > 0 && <h3>Past events</h3>}
+      {tickets(past, true)}
     </section>
   )
 }

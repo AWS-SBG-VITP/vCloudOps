@@ -6,8 +6,8 @@
 | --- | --- | --- | --- |
 | `/#home` | `/home` | Saturn | Engineering pillars in AboutTeaser |
 | `/#about` | `/about` | Moon | Mission in AboutTeaser |
-| `/#events` | `/events` | Mars | EventsSection and EventCalendarButton |
-| `/#team` | `/team` | Earth | TeamSection with domain selectors |
+| `/#events` | `/events` | Earth | CampusTour (3D campus), with EventsSection as the All events page over it and as the backup |
+| `/#team` | `/team` | Mars | TeamSection with domain selectors |
 | `/#gallery` | `/gallery` | Jupiter | GallerySection with a native image dialog |
 | `/#join` | `/join`, `/apply` | Neptune | JoinPage and domain filters |
 
@@ -20,8 +20,9 @@ React Router stays mounted in App. Home reads the location and holds the selecte
 - **HUB** keeps the selected planet fixed. The starfield drifts and the two galaxies follow independent paths as their spiral arms rotate. Clicks outside controls create a ripple.
 - **TRAVEL** moves along the shortest route through a cyclic list. The planet and story switch while transparent.
 - **LANDING** locks input. The heading fades during the first 250 ms. The shader then centers and enlarges the sphere, fading into the horizon and title over the rest of the 2.45 s timeline for rocky worlds. Station arrivals fly past the planet and approach a docking port instead. Saturn takes 4.2 s and includes a bank over its rings and a seeded particle pass. Jupiter and Neptune take 3.1 s.
+  A world with `loadTour` has no title page: the tour mounts at the click, fades in over the planet once its film has a picture, and `onArrived` ends the zoom.
 - **LANDED** restores document scrolling. The sky targets 12 FPS. Rocky worlds release the planet texture on landing. Station views retain one live planet behind the 3D observation window. During normal motion the texture is released once the vista scrolls fully out of view.
-- **TAKEOFF** returns to the selected orbit in 1.55 s after a surface visit or 2.1 s when undocking. An in-app landing retains its originating history entry. A direct surface visit has no in-app orbit to pop, so Take Off, Undock and Escape navigate to the matching hash. Browser Back on a direct visit follows the browser's existing history.
+- **TAKEOFF** returns to the selected orbit in 1.55 s after a surface visit or 2.1 s when undocking. A `Tour` may show its own take off first: it registers a function through `setLaunch`, which returns false when it has nothing to show and otherwise calls back when its shot is over. An in-app landing retains its originating history entry. A direct surface visit has no in-app orbit to pop, so Take Off, Undock and Escape navigate to the matching hash. Browser Back on a direct visit follows the browser's existing history.
 
 Reduced motion uses a short state change with static frames. A missing or lost WebGL context uses CSS stars and a shaded texture inside the same planet button. The menu and gallery preview use native modal dialogs. Escape closes an open dialog first.
 

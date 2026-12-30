@@ -33,8 +33,8 @@ const prerenderedBody = {
       <section id="events">
         <h2>Level Up Your Cloud Craft</h2>
         <ul>
-          <li><strong>RAG &amp; Roll: Intro to AWS and CNCF</strong> (5 Dec 2026, VIT Pune) — Build your own AI chatbot on AWS and get started with Cloud Native &amp; CNCF.</li>
-          <li><strong>Commit to Git: Hands-On Git &amp; GitHub Workshop</strong> (12 Oct 2026, New Seminar Hall, VIT Pune) — Repository management, branching, and real-world pull requests.</li>
+          <li><strong>RAG &amp; Roll: Intro to AWS and CNCF</strong> (5 Dec 2026, New Seminar Hall, VIT Pune) — Build your own AI chatbot on AWS and get started with Cloud Native &amp; CNCF.</li>
+          <li><strong>Commit to Git: Hands-On Git &amp; GitHub Workshop</strong> (12 Oct 2026, Classroom, VIT Pune) — Repository management, branching, and real-world pull requests.</li>
           <li><strong>Weekly AWS Builder Workshops</strong> (Every Sunday, Online Live) — Serverless APIs with AWS Lambda, Amazon S3, CloudFront, and Amazon Bedrock.</li>
           <li><strong>26 Roadmap: AI &amp; Agentic AI Hackathon</strong> (TBA) — Autonomous Agentic AI, RAG, and Machine Learning on AWS.</li>
         </ul>
@@ -125,6 +125,9 @@ export default defineConfig({
           if (id.includes('node_modules')) {
             if (id.includes('@phosphor-icons')) {
               return 'vendor-icons'
+            }
+            if (/[\\/]node_modules[\\/]three[\\/]/.test(id)) {
+              return 'vendor-three'
             }
             if (id.includes('ogl')) {
               return 'vendor-webgl'

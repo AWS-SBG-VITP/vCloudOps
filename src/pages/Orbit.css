@@ -472,6 +472,13 @@ dialog :focus-visible {
 .flight:is([data-phase='LANDING'], [data-phase='TAKEOFF']) :is(.arrival, .surface header, .vista button) {
   opacity: var(--touchdown, 0);
 }
+/* a 3D tour fades in by itself, over the planet */
+.flight[data-phase='LANDING'] .surface[data-tour] {
+  opacity: 1;
+}
+.surface[data-tour] header {
+  transition: opacity 0.3s;
+}
 .flight:is([data-phase='LANDING'], [data-phase='TAKEOFF']) .ridge {
   transform: translateY(calc((1 - var(--atmosphere, 0)) * 70% + (1 - var(--touchdown, 0)) * 10%));
 }
@@ -583,6 +590,21 @@ dialog :focus-visible {
   border-radius: 50%;
   transform: rotate(-19deg);
 }
+/* the campus rocket ends its climb in the dark, and space opens from there */
+.flight[data-launched][data-phase='TAKEOFF']::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  background: #0b0620;
+  pointer-events: none;
+  animation: open-space 0.6s ease-out both;
+}
+@keyframes open-space {
+  to {
+    opacity: 0;
+  }
+}
 .surface {
   position: relative;
   background: transparent;
@@ -601,6 +623,24 @@ dialog :focus-visible {
   color: var(--accent);
   text-transform: uppercase;
   font: 12px var(--mono);
+}
+.surface-actions {
+  display: flex;
+  gap: 8px;
+}
+/* only a slow connection gets to see this */
+.surface-wait {
+  animation: surface-wait 0.3s 1s both;
+}
+@keyframes surface-wait {
+  from {
+    opacity: 0;
+  }
+}
+.surface-note {
+  padding: calc(var(--top) + 24px) var(--side) 0;
+  text-align: center;
+  color: #ffd290;
 }
 .takeoff,
 .vista button {

@@ -9,7 +9,7 @@ import SpaceHud from '../components/SpaceHud'
 import StoryChapters from '../components/StoryChapters'
 import Surface from '../components/Surface'
 import { createFlight, shortestTrip, WORLD_SPACING } from '../utils/spaceCamera'
-import { worlds, destination } from '../data/worlds'
+import { worlds, destination, opensWithTour } from '../data/worlds'
 import './Orbit.css'
 
 export default function Home() {
@@ -20,11 +20,23 @@ export default function Home() {
   const [phase, setPhase] = useState(route.surface ? 'LANDED' : 'HUB')
   const [world, setWorld] = useState(route.world)
   const [menu, setMenu] = useState(false)
+  const [covered, setCovered] = useState(false) // a 3D tour hides the sky
   const reduced = useReducedMotion()
   const target = useRef(null)
   const root = useRef(null)
   const previous = useRef(location.key)
   const timelineRef = useRef(null)
+  const launch = useRef(null) // a 3D tour can show its own take off first
+  const setLaunch = useCallback((show) => {
+    launch.current = show
+  }, [])
+  // the landing film of a 3D tour covers the planet: the zoom behind it can stop
+  const onArrived = useCallback(() => {
+    // on the next frame, as gsap would: the page must be out of inert before finish() moves the focus
+    requestAnimationFrame(() => {
+      if (flightRef.current.phase === 'LANDING') timelineRef.current?.progress(1)
+    })
+  }, [])
   const { world: next, surface } = route
   usePageMeta(
     !surface
@@ -36,10 +48,10 @@ export default function Home() {
 
   useLayoutEffect(() => {
     const flight = flightRef.current
-    flight.paused = menu
+    flight.paused = menu || covered
     flight.reduced = reduced
     flight.wake()
-  }, [menu, reduced])
+  }, [menu, covered, reduced])
 
   useLayoutEffect(() => {
     const flight = flightRef.current
@@ -49,6 +61,7 @@ export default function Home() {
     const change = (value) => {
       flight.phase = value
       flight.departing = false
+      if (value !== 'TAKEOFF') delete el.dataset.launched
       setPhase(value)
       flight.wake()
     }
@@ -85,19 +98,21 @@ export default function Home() {
       el.style.setProperty('--drift', 0)
       el.dataset.drift = 'orbit'
       if (surface)
-        requestAnimationFrame(() => el.querySelector('.arrival h1')?.focus({ preventScroll: true }))
+        requestAnimationFrame(() => el.querySelector('.surface h1')?.focus({ preventScroll: true }))
       else if (!trip)
         requestAnimationFrame(() => target.current?.parentElement.focus({ preventScroll: true }))
     }
-    el.style.setProperty('--atmosphere', flight.zoom)
-    el.style.setProperty('--touchdown', flight.zoom)
+    const showGround = () => {
+      const blend = (start, duration) => Math.min(1, Math.max(0, (flight.zoom - start) / duration))
+      el.style.setProperty('--atmosphere', next.station ? blend(0.69, 0.18) : blend(0.58, 0.26))
+      el.style.setProperty('--touchdown', next.station ? blend(0.92, 0.08) : blend(0.84, 0.16))
+    }
+    showGround()
     const timeline = gsap.timeline({
       onComplete: finish,
       onUpdate: () => {
         flight.wake()
-        const blend = (start, duration) => Math.min(1, Math.max(0, (flight.zoom - start) / duration))
-        el.style.setProperty('--atmosphere', next.station ? blend(0.69, 0.18) : blend(0.58, 0.26))
-        el.style.setProperty('--touchdown', next.station ? blend(0.92, 0.08) : blend(0.84, 0.16))
+        showGround()
         el.style.setProperty('--story', Math.min(1, flight.story))
       },
     })
@@ -155,6 +170,13 @@ export default function Home() {
     }
   }, [location.key, next, surface])
 
+  // the planet in front has a 3D tour: fetch its code before the visitor lands
+  useEffect(() => {
+    if (phase !== 'HUB' || !opensWithTour(world)) return
+    const timer = setTimeout(() => world.loadTour().catch(() => {}), 600)
+    return () => clearTimeout(timer)
+  }, [phase, world])
+
   const lastSyncedSlot = useRef(route.world.index)
   const onWorldChange = useCallback((nearestSlot, prox) => {
     const flight = flightRef.current
@@ -198,11 +220,20 @@ export default function Home() {
     flight.departing = true
     navigate('/' + nearest.id, { state: { fromOrbit: true } })
   }
-  const takeoff = () => {
-    if (flightRef.current.phase !== 'LANDED' || flightRef.current.departing) return
+  const leave = () => {
     flightRef.current.departing = true
     if (location.state?.fromOrbit) navigate(-1)
     else navigate('/#' + world.id)
+  }
+  const takeoff = () => {
+    const flight = flightRef.current
+    if (flight.phase !== 'LANDED' || flight.departing) return
+    const launched = launch.current?.(() => {
+      flight.zoom = 0.58 // already in space: the planet is close and its ground is out of sight
+      root.current.dataset.launched = ''
+      leave()
+    })
+    if (!launched) leave()
   }
 
   useEffect(() => {
@@ -311,7 +342,15 @@ export default function Home() {
         <SpaceHud {...{ world, flight: flightRef, go, land, phase, menu, setMenu }} />
         <StoryChapters {...{ world, setHover, target, land }} />
       </div>
-      {!inSpace && <Surface world={world} takeoff={takeoff} ready={phase === 'LANDED'} />}
+      {!inSpace && <Surface
+        key={world.id}
+        world={world}
+        takeoff={takeoff}
+        phase={phase}
+        onArrived={onArrived}
+        setCovered={setCovered}
+        setLaunch={setLaunch}
+      />}
     </div>
   )
 }

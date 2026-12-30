@@ -21,6 +21,7 @@ export const CLUB_EVENTS = [
   {
     id: 'ai-agentic-hackathon-26',
     title: '26 Roadmap: AI & Agentic AI Hackathon',
+    shortTitle: 'AI & Agentic AI Hackathon', // optional: the name used on the 3D campus signs
     dateLabel: 'TBA',
     venueOrMode: 'To Be Announced',
     topics: ['Agentic AI', 'RAG', 'ML on AWS'],
@@ -34,14 +35,16 @@ export const CLUB_EVENTS = [
   {
     id: 'rag-and-roll-2026',
     title: 'RAG & Roll: Intro to AWS and CNCF',
+    // optional: the first one is on the event's ticket, all of them take turns on the photo screen in the New Seminar Hall
+    photos: ['/images/events/rag-and-roll.webp'],
     dateLabel: '5 Dec 2026',
-    venueOrMode: 'VIT Pune',
+    venueOrMode: 'New Seminar Hall, VIT Pune', // the 3D campus shows a past event in the room named here
     topics: ['AI chatbot on AWS', 'Cloud Native basics'],
     isRecurringOrTba: false,
     dateIST: '2026-12-05T23:59:59+05:30',
     calendarStart: '2026-12-05T10:00:00+05:30',
     calendarEnd: '2026-12-05T16:00:00+05:30',
-    venue: 'VIT Pune',
+    venue: 'New Seminar Hall, VIT Pune',
     registrationUrl: null,
     registrationLabel: null,
     description:
@@ -51,13 +54,13 @@ export const CLUB_EVENTS = [
     id: 'commit-to-git',
     title: 'Commit to Git: Git & GitHub Workshop',
     dateLabel: '12 Oct 2026',
-    venueOrMode: 'New Seminar Hall, VIT Pune',
+    venueOrMode: 'Classroom, VIT Pune',
     topics: ['Repositories', 'Branching', 'Pull requests'],
     isRecurringOrTba: false,
     dateIST: '2026-10-12T23:59:59+05:30',
     calendarStart: '2026-10-12T10:00:00+05:30',
     calendarEnd: '2026-10-12T16:00:00+05:30',
-    venue: 'New Seminar Hall, VIT Pune',
+    venue: 'Classroom, VIT Pune',
     registrationUrl: null,
     registrationLabel: null,
     description:

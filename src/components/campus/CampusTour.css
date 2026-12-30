@@ -1,0 +1,516 @@
+/* The 3D campus covers the landing view; the site header (z-index 20) stays above it. */
+.campus {
+  --panel: rgba(8, 13, 30, 0.94);
+  --edge: rgba(148, 163, 184, 0.28);
+  --gap: 24px;
+  position: fixed;
+  inset: 0;
+  z-index: 15;
+  overflow: hidden;
+  background: #0b0620;
+  color: #f8fafc;
+  font: 500 15px/1.45 var(--font-main);
+  touch-action: none;
+  user-select: none;
+  animation: campus-in 0.35s ease both;
+}
+/* landing: the planet stays in view until the film has its first picture */
+.campus[data-hold='true'] {
+  animation-play-state: paused;
+}
+@keyframes campus-in {
+  from {
+    opacity: 0;
+  }
+}
+.campus-view,
+.campus-view canvas,
+.campus-landing,
+.campus-landing video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.campus-view {
+  cursor: grab;
+}
+.campus-view:active {
+  cursor: grabbing;
+}
+.campus-panel {
+  background: var(--panel);
+  border: 1px solid var(--edge);
+  border-radius: 16px;
+}
+.campus-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3em;
+  min-height: 46px;
+  padding: 0 18px;
+  border: 1px solid var(--edge);
+  border-radius: 99px;
+  background: var(--panel);
+  font-weight: 700;
+  white-space: nowrap;
+}
+.campus-btn:hover {
+  border-color: var(--accent);
+}
+.campus-main {
+  border-color: transparent;
+  background: #ff9900;
+  color: #0a0f1f;
+}
+.campus-main:hover {
+  background: #ffb020;
+}
+.campus-main:disabled {
+  background: rgba(255, 255, 255, 0.12);
+  color: #cbd5e1;
+  cursor: default;
+}
+
+/* landing clip: starts in dark space */
+.campus-landing {
+  background: #04060d;
+  transition:
+    opacity 0.6s,
+    visibility 0.6s;
+}
+.campus-landing video {
+  object-fit: cover;
+}
+.campus[data-stage='tour'] .campus-landing {
+  opacity: 0;
+  visibility: hidden;
+}
+.campus-skip {
+  position: absolute;
+  right: var(--gap);
+  bottom: calc(var(--gap) + env(safe-area-inset-bottom));
+}
+/* only the rocket is on screen during a take off */
+.surface:has(.campus[data-launching='true']) > header {
+  visibility: hidden;
+}
+.campus-busy {
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--gap) + env(safe-area-inset-bottom));
+  padding: 12px 20px 14px;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+.campus-busy i {
+  display: block;
+  height: 3px;
+  margin-top: 8px;
+  border-radius: 3px;
+  background: #ff9900;
+  transition: width 0.5s;
+}
+
+/* card */
+.campus-card {
+  position: absolute;
+  left: var(--gap);
+  bottom: var(--gap);
+  width: 370px;
+  max-height: 70dvh;
+  overflow: auto;
+  padding: 20px 22px;
+}
+.campus-card small {
+  display: block;
+  padding-right: 34px;
+  font: 700 11.5px/1.5 var(--font-mono);
+  color: var(--tag);
+  text-transform: uppercase;
+}
+.campus-card h2 {
+  margin: 6px 0;
+  font: 400 32px/1.1 Bangers, var(--font-display);
+  letter-spacing: 0.02em;
+}
+.campus-card p {
+  margin: 0 0 12px;
+  color: #cbd5e1;
+}
+.campus-card .campus-credit {
+  margin: 14px 0 0;
+  font: 400 11.5px/1.5 var(--font-mono);
+}
+.campus-close {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+}
+.campus-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  min-height: 48px;
+  margin-bottom: 8px;
+  padding: 6px 12px;
+  border: 1px solid var(--edge);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.05);
+  font-weight: 700;
+  text-align: left;
+}
+.campus-row[aria-pressed='true'] {
+  border-color: var(--accent);
+  background: rgba(125, 211, 252, 0.18);
+}
+.campus-row i {
+  font: 700 10.5px var(--font-mono);
+  color: #ffc04d;
+  white-space: nowrap;
+}
+.campus-row i[data-open='true'] {
+  color: #6ee7b7;
+}
+.campus-row ~ .campus-main {
+  margin: 4px 8px 4px 0;
+}
+.campus-reopen {
+  position: absolute;
+  left: var(--gap);
+  bottom: var(--gap);
+}
+
+/* play and next */
+.campus-walk {
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--gap) + 4px);
+  display: flex;
+  gap: 8px;
+  transform: translateX(-50%);
+}
+.campus-play {
+  width: 46px;
+  padding: 0;
+}
+
+/* places */
+.campus-menu {
+  position: absolute;
+  top: 50%;
+  right: var(--gap);
+  display: grid;
+  gap: 2px;
+  width: 218px;
+  padding: 8px;
+  transform: translateY(-50%);
+}
+.campus-menu button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 46px;
+  padding: 0 12px;
+  border-radius: 10px;
+  font-weight: 700;
+  text-align: left;
+}
+.campus-menu button:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+.campus-menu button[aria-current='true'] {
+  background: var(--accent);
+  color: #0a0f1f;
+}
+.campus-short {
+  display: none;
+}
+
+/* what a place is for: the same three colours in the menu, on the map tags, the cards and the guide */
+.campus [data-tag] {
+  --tag: #cbd5e1;
+}
+.campus [data-tag='Past'] {
+  --tag: #c9b6ff;
+}
+.campus [data-tag='Upcoming'] {
+  --tag: #ffc04d;
+}
+.campus [data-tag='Register'] {
+  --tag: #6ee7b7;
+}
+.campus-tag {
+  display: block;
+  font: 600 12px/1.2 var(--font-main);
+  letter-spacing: 0;
+  color: var(--tag);
+}
+.campus-menu button[aria-current='true'] .campus-tag,
+.campus-pins .campus-tag {
+  color: inherit;
+}
+
+/* name tags at the last stop */
+.campus-pins button {
+  position: absolute;
+  top: 0;
+  left: 0;
+  visibility: hidden;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 2px solid #1d1226;
+  border-radius: 6px;
+  background: #ffd23f;
+  color: #1d1226;
+  font: 400 20px Bangers, var(--font-display);
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+/* the all events page: opened from the site header, once the tour runs */
+.all-events {
+  display: none;
+}
+.surface:has(.campus[data-stage='tour']) .all-events {
+  display: block;
+}
+.campus-events {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  border: 0;
+  background: #0d0724;
+  color: #f8fafc;
+  scroll-padding-top: 84px;
+  touch-action: pan-y;
+  user-select: text;
+  animation: campus-in 0.2s ease-out;
+}
+.campus-events header {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: block;
+  height: auto;
+  padding: calc(12px + env(safe-area-inset-top)) max(var(--inset, 16px), 50% - 528px) 12px;
+  background: inherit;
+}
+.campus-events .events {
+  padding-top: 8px;
+}
+.campus-events footer {
+  display: flex;
+  justify-content: center;
+  padding: 0 16px calc(40px + env(safe-area-inset-bottom));
+}
+
+/* first-visit guide: everything but the lit part is dimmed */
+.campus-intro {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  background: none;
+  color: inherit;
+  touch-action: none;
+}
+.campus-intro::backdrop {
+  background: none;
+}
+.campus-intro-light {
+  position: absolute;
+  border: 2px solid #ff9900;
+  border-radius: 18px;
+  box-shadow: 0 0 0 200vmax rgba(4, 6, 13, 0.7);
+  cursor: pointer;
+}
+.campus-intro-text {
+  position: absolute;
+  padding: 18px 20px 14px;
+  background: #0a1024;
+}
+.campus-intro-text svg {
+  color: #ff9900;
+}
+.campus-intro h2 {
+  margin: 6px 0;
+  font: 400 30px/1.1 Bangers, var(--font-display);
+  letter-spacing: 0.02em;
+}
+.campus-intro p {
+  margin: 0;
+  color: #cbd5e1;
+}
+.campus-intro li {
+  padding: 7px 0;
+  border-bottom: 1px solid var(--edge);
+  color: #cbd5e1;
+}
+.campus-intro li:last-child {
+  margin-bottom: 10px;
+}
+.campus-intro li small {
+  float: right;
+  font: 600 12px/1.8 var(--font-main);
+  color: var(--tag);
+}
+.campus-intro li b {
+  display: block;
+  color: #f8fafc;
+}
+.campus-intro footer {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 14px;
+}
+.campus-intro footer span {
+  margin-right: auto;
+  font-size: 13px;
+  color: #cbd5e1;
+}
+.campus-intro footer button:not(.campus-btn) {
+  min-width: 52px;
+  min-height: 46px;
+  font-weight: 700;
+}
+.campus-intro-move {
+  animation: campus-nudge 1.4s ease-in-out infinite;
+}
+@keyframes campus-nudge {
+  50% {
+    transform: translateY(-7px);
+  }
+}
+
+/* the back button lines up with the tickets (see EventsSection.css) */
+@media (min-width: 760px) {
+  .campus-events {
+    --inset: 32px;
+  }
+}
+
+/* tablets: the card and the middle of the screen would touch */
+@media (min-width: 761px) and (max-width: 1180px) and (min-height: 561px) {
+  .campus-walk {
+    left: auto;
+    right: var(--gap);
+    transform: none;
+  }
+  .campus-next .campus-long {
+    display: none;
+  }
+  .campus-next .campus-short {
+    display: inline;
+  }
+}
+@media (max-width: 760px), (max-height: 560px) {
+  .campus {
+    --gap: 8px;
+  }
+  .campus-dock {
+    position: absolute;
+    inset: auto var(--gap) calc(var(--gap) + env(safe-area-inset-bottom));
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    pointer-events: none;
+  }
+  .campus-dock > * {
+    position: relative;
+    inset: auto;
+    transform: none;
+    pointer-events: auto;
+  }
+  .campus-walk {
+    align-self: center;
+  }
+  .campus-card {
+    width: auto;
+    max-height: 50dvh;
+    padding: 16px 18px;
+  }
+  .campus-card h2 {
+    font-size: 28px;
+  }
+  .campus-reopen {
+    align-self: flex-start;
+  }
+  .campus-menu {
+    grid-template-columns: repeat(6, 1fr);
+    width: auto;
+    padding: 5px;
+  }
+  .campus-menu button {
+    flex-direction: column;
+    justify-content: center;
+    gap: 3px;
+    min-height: 54px;
+    padding: 0;
+    font-size: 12px;
+    text-align: center;
+  }
+  .campus-long {
+    display: none;
+  }
+  .campus-short {
+    display: inline;
+  }
+}
+@media (max-height: 560px) {
+  .campus-events header {
+    position: static;
+  }
+  .campus-events {
+    scroll-padding-top: 0;
+  }
+  .campus-card {
+    align-self: flex-start;
+    width: 340px;
+    max-height: 44dvh;
+  }
+  .campus-intro-text {
+    padding: 12px 18px 8px;
+  }
+  .campus-intro-text svg {
+    display: none;
+  }
+  .campus-intro li {
+    padding: 4px 0;
+  }
+  .campus-intro li b {
+    display: inline;
+    margin-right: 8px;
+  }
+  .campus-intro footer {
+    margin-top: 6px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .campus,
+  .campus * {
+    animation: none;
+    transition: none;
+  }
+}
