@@ -87,8 +87,10 @@
   opacity: 0;
   visibility: hidden;
 }
-.campus-skip {
+.campus-flight {
   position: absolute;
+  display: flex;
+  gap: 8px;
   right: var(--gap);
   bottom: calc(var(--gap) + env(safe-area-inset-bottom));
 }
@@ -450,6 +452,11 @@
   }
   .campus-walk {
     align-self: center;
+  }
+  /* the film has its credit at the bottom left */
+  .campus-flight {
+    flex-direction: column;
+    align-items: flex-end;
   }
   .campus-card {
     width: auto;

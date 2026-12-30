@@ -9,6 +9,7 @@ import SpaceHud from '../components/SpaceHud'
 import EventPopup from '../components/EventPopup'
 import StoryChapters from '../components/StoryChapters'
 import Surface from '../components/Surface'
+import { flightSound } from '../utils/flightSound'
 import { createFlight, shortestTrip, WORLD_SPACING } from '../utils/spaceCamera'
 import { worlds, destination, opensWithTour } from '../data/worlds'
 import './Orbit.css'
@@ -219,6 +220,7 @@ export default function Home() {
     const idx = ((slot % worlds.length) + worlds.length) % worlds.length
     const nearest = worlds[idx]
     flight.departing = true
+    if (opensWithTour(nearest) && !reduced) flightSound.unlock()
     navigate('/' + nearest.id, { state: { fromOrbit: true } })
   }
   const leave = () => {

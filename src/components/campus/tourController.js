@@ -1,5 +1,6 @@
 // Runs the campus tour: the clock, the camera, scroll and touch, and how sharp the picture is.
 // React only shows what this reports through onChange.
+import { flightSound } from '../../utils/flightSound'
 import { makeLive } from './engine/live'
 import { LAUNCH_SECONDS } from './engine/launch'
 import paths from './paths.json'
@@ -256,6 +257,7 @@ export function createTour({ host, pins, events, reduced, onProgress, onReady, o
     const onLawn = stop === 0 && there
     there = false
     launching = { t: onLawn ? 0 : -DIP, from: view, onLawn, stars: onLawn ? T : AFTER_STARS, done }
+    flightSound.unlock()
     report()
     return true
   }
@@ -265,6 +267,7 @@ export function createTour({ host, pins, events, reduced, onProgress, onReady, o
     running = false
     cancelAnimationFrame(frameId)
     host.style.opacity = 0
+    flightSound.stop(2) // its end is heard on the way back to orbit
     done()
   }
 
@@ -272,6 +275,7 @@ export function createTour({ host, pins, events, reduced, onProgress, onReady, o
     const job = launching
     const t = (job.t += ms / 1000)
     host.style.opacity = t < 0 ? -t / DIP : clamp(job.onLawn ? 1 : t / DIP, 0, 1) * clamp((LAUNCH_SECONDS - t) / 0.5, 0, 1)
+    flightSound.takeoff(t)
     if (t < 0) return
     view = live.launch(t, width(), height())
     if (job.onLawn && t < 1) {
