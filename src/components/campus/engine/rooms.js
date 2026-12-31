@@ -36,6 +36,7 @@ export async function makeRoom(kind, kit, U, events, rest) {
       old: { L: 19, hz: 6.4, h: 4.7 },
     }[kind],
     { L, hz, h } = D
+  let arenaPanel
   const v3 = (...a) => ({ value: V(...a) }),
     scr = kind === 'class' ? V(9.5, 2, 0) : V(L - 0.6, kind === 'hall' ? 1.6 : 2.5, 0)
   const u = {
@@ -283,7 +284,7 @@ export async function makeRoom(kind, kit, U, events, rest) {
       )
       bx(L - 0.06, 0, 1.05, 0.1, 6.3, 3.4, K.ink)
       await rest()
-      panel(signs.arena(events), [L - 0.14, 2.95], [L - 0.14, -2.95], 1.12, 4.4, 0, 0.95, o)
+      arenaPanel = panel(signs.arena(events), [L - 0.14, 2.95], [L - 0.14, -2.95], 1.12, 4.4, 0, 0.95, o)
       for (const s of [-1, 1]) {
         wall(
           [
@@ -489,6 +490,12 @@ export async function makeRoom(kind, kit, U, events, rest) {
     o,
     door: { class: [2.1, 2.55], hall: [2.3, 2.7], old: [2.5, 2.6] }[kind],
     D,
+    setArenaEvent(event) {
+      if (!arenaPanel) return
+      const texture = arenaPanel.material.uniforms.uMap.value
+      texture.image = signs.arena({ next: event })
+      texture.needsUpdate = true
+    },
     tick(T) {
       fans.forEach((f) => (f.rotation.y = T * 4.2))
       photos.forEach((p, i) => (p.visible = i === Math.floor(T / 5) % photos.length)) // five seconds each

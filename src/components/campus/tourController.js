@@ -542,5 +542,17 @@ export function createTour({ host, pins, events, reduced, onProgress, onReady, o
     fail('This browser could not open the 3D campus, so here is the event list.')
   })
 
-  return { enter, goTo, step, skipFlight, toggleAuto, setGuide, setPaused, launch, attachInput, destroy }
+  return {
+    enter,
+    goTo,
+    step,
+    skipFlight,
+    toggleAuto,
+    setGuide,
+    setPaused,
+    setArenaEvent: (event) => live?.setArenaEvent(event),
+    launch,
+    attachInput,
+    destroy,
+  }
 }

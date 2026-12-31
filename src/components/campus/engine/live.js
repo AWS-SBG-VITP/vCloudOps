@@ -689,6 +689,7 @@ export async function makeLive(
     },
     size,
     way,
+    setArenaEvent: (event) => rooms.old.setArenaEvent(event),
     settle,
   }
 }
