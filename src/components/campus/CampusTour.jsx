@@ -1,7 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import {
-  CaretLeft,
-  CaretRight,
   ChalkboardTeacher,
   CaretLeft,
   CaretRight,
