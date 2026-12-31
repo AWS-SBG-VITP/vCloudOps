@@ -59,20 +59,6 @@ export const CLUB_EVENTS = [
       'Live hands-on cloud builds from scratch on AWS — serverless APIs with Lambda, S3 + CloudFront hosting, and Bedrock AI workflows.',
   },
   {
-    id: 'ai-agentic-hackathon-26',
-    title: '26 Roadmap: AI & Agentic AI Hackathon',
-    shortTitle: 'AI & Agentic AI Hackathon', // optional: the name used on the 3D campus signs
-    dateLabel: 'TBA',
-    venueOrMode: 'To Be Announced',
-    topics: ['Agentic AI', 'RAG', 'ML on AWS'],
-    isRecurringOrTba: true,
-    dateIST: null,
-    registrationUrl: null,
-    registrationLabel: null,
-    description:
-      'Flagship hackathon focused on autonomous Agentic AI orchestration, Retrieval-Augmented Generation (RAG), and Machine Learning on AWS.',
-  },
-  {
     id: 'rag-and-roll-2026',
     title: 'RAG & Roll: Intro to AWS and CNCF',
     // optional: the first one is on the event's ticket, all of them take turns on the photo screen in the New Seminar Hall
