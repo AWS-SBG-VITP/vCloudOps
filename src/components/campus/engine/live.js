@@ -690,6 +690,7 @@ export async function makeLive(
     },
     size,
     way,
+    setArenaEvent: (event) => rooms.old.setArenaEvent(event),
     settle,
     slide: rooms.old.slide, // which event is on the screen of the Old Seminar Hall
     screen: [screen.min, screen.max].map((p) => p.applyMatrix4(doors.old.I.clone().invert())), // its corners

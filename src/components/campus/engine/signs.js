@@ -62,6 +62,7 @@ function pill(x, text, left, top, fill, color) {
   x.roundRect(left, top, width + 72, 92, 14)
   x.fill()
   write(x, text, left + 36, top + 65, 52, MONO, color, Infinity, 700)
+  return width + 72
 }
 
 function gradient(x, w, h, stops) {
@@ -172,7 +173,24 @@ export const signs = {
     write(x, b, 84, 600, 226, COMIC, '#fff', 1430)
     if (!event) return canvas
     write(x, event.topics.join('  /  '), 92, 690, 54, PLAIN, '#fff', 1420, 700)
-    pill(x, 'DATE: ' + event.dateLabel.toUpperCase(), 92, 735, '#ffe14d', '#2a1033')
+    const onlinePillWidth = pill(
+      x,
+      'ONLINE: ' + event.dateLabel.toUpperCase(),
+      92,
+      735,
+      '#ffe14d',
+      '#2a1033',
+    )
+    if (event.finals) {
+      pill(
+        x,
+        'OFFLINE: ' + event.finals.dateLabel.toUpperCase(),
+        92 + onlinePillWidth + 24,
+        735,
+        '#ffe14d',
+        '#2a1033',
+      )
+    }
     return canvas
   },
 
