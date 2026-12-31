@@ -63,6 +63,7 @@ export async function makeRoom(kind, kit, U, events, rest) {
       ),
     P = { iA: [], iB: [], iC: [], iS: [], iT: [], iK: [] },
     photos = [],
+    slides = [],
     chairs = []
   const low = kind === 'hall' ? -0.96 : 0,
     side = (z, col, f, y0 = low, y1 = h, x0 = 0, x1 = L, i = 0) =>
@@ -484,9 +485,13 @@ export async function makeRoom(kind, kit, U, events, rest) {
     back.visible = false
     scene.add(back)
   }
+  const slide = (index) => slides.forEach((p, i) => (p.visible = i === index))
+  slide(0)
   return {
     scene,
     back,
+    slides,
+    slide,
     o,
     door: { class: [2.1, 2.55], hall: [2.3, 2.7], old: [2.5, 2.6] }[kind],
     D,

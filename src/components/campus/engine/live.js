@@ -680,6 +680,7 @@ export async function makeLive(
       fov: cover(c[5], w, h),
     }
   }
+  const screen = new THREE.Box3().setFromObject(rooms.old.slides[0])
   return {
     draw,
     tour,
@@ -691,5 +692,7 @@ export async function makeLive(
     way,
     setArenaEvent: (event) => rooms.old.setArenaEvent(event),
     settle,
+    slide: rooms.old.slide, // which event is on the screen of the Old Seminar Hall
+    screen: [screen.min, screen.max].map((p) => p.applyMatrix4(doors.old.I.clone().invert())), // its corners
   }
 }

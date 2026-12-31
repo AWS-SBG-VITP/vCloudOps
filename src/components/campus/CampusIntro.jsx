@@ -26,19 +26,19 @@ function Walk({ touch }) {
 
 function Events({ events }) {
   const rows = [
-    [1, events.classroom],
-    [2, events.hall],
-    [3, events.next],
-  ].filter(([, event]) => event)
+    [1, events.classroom?.headline],
+    [2, events.hall?.headline],
+    [3, events.arena.map((event) => event.headline).join(', ')],
+  ].filter(([, names]) => names)
   return (
     <>
       <MapPin size={34} aria-hidden="true" />
       <h2 id="campus-intro-title">Every event has a place</h2>
       <ul>
-        {rows.map(([stop, event]) => (
+        {rows.map(([stop, names]) => (
           <li key={stop}>
             <small data-tag={STOPS[stop].tagShort}>{STOPS[stop].tag}</small>
-            <b>{event.headline}</b>
+            <b>{names}</b>
             {STOPS[stop].name}
           </li>
         ))}

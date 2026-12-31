@@ -45,11 +45,6 @@ function Ticket({ event, past, picture, onVisit }) {
           {times && `, ${clock.formatRange(times.start, times.end)} IST`}
         </p>
         <p>{event.description}</p>
-        <ul className="event-topics" aria-label="Topics">
-          {event.topics.map((topic) => (
-            <li key={topic}>{topic}</li>
-          ))}
-        </ul>
         {(open || times) && (
           <div className="event-actions">
             {open && (
@@ -63,7 +58,7 @@ function Ticket({ event, past, picture, onVisit }) {
         )}
       </div>
       {image && onVisit && event.place && (
-        <button className="event-picture" onClick={() => onVisit(event.place)}>
+        <button className="event-picture" onClick={() => onVisit(event.place, event.id)}>
           <img src={image} alt="" />
           <span>
             3D tour: {STOPS[event.place].name}
@@ -81,14 +76,14 @@ function Ticket({ event, past, picture, onVisit }) {
 }
 
 /**
- * All events as tickets. Over the 3D campus it gets pictures of the stops and onVisit, which flies to one.
+ * All events as tickets. Over the 3D campus it gets a picture for each event and onVisit, which flies to its place.
  * On its own it is the backup page for visitors without the 3D campus.
  */
-export default function EventsSection({ pictures = [], onVisit }) {
+export default function EventsSection({ pictures = {}, onVisit }) {
   const { upcoming, past } = useMemo(() => campusEvents().list, [])
   const tickets = (events, isPast) =>
     events.map((event) => (
-      <Ticket key={event.id} event={event} past={isPast} picture={pictures[event.place]} onVisit={onVisit} />
+      <Ticket key={event.id} event={event} past={isPast} picture={pictures[event.id]} onVisit={onVisit} />
     ))
   return (
     <section id="events" className="events" aria-labelledby="events-title">

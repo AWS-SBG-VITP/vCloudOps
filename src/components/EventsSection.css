@@ -117,17 +117,6 @@
 .event-venue svg {
   flex: none;
 }
-.event-topics {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-.event-topics li {
-  padding: 3px 10px;
-  border-radius: 6px;
-  background: rgba(201, 182, 255, 0.12);
-  font-size: 13px;
-}
 .event-actions {
   display: flex;
   flex-wrap: wrap;
