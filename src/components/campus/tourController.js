@@ -568,17 +568,8 @@ export function createTour({ host, pins, arrows, events, reduced, onProgress, on
     fail('This browser could not open the 3D campus, so here is the event list.')
   })
 
-  return {
-    enter,
-    goTo,
-    step,
-    skipFlight,
-    toggleAuto,
-    setGuide,
-    setPaused,
-    setArenaEvent: (event) => live?.setArenaEvent(event),
-    launch,
-    attachInput,
-    destroy,
-  }
+  // the arrows in the Old Seminar Hall: puts one of its events on the screen
+  const slide = (index) => live?.slide(index)
+
+  return { enter, slide, goTo, step, skipFlight, toggleAuto, setGuide, setPaused, launch, attachInput, destroy }
 }
